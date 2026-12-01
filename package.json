@@ -1,7 +1,7 @@
 {
   "name": "vscode-colaview",
   "displayName": "ColaView MD",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "publisher": "bytechain",
   "description": "ColaMD Preview — Rich Markdown Preview & PDF/HTML Export for VSCode",
   "icon": "icon.png",
@@ -19,9 +19,15 @@
   "activationEvents": [
     "onLanguage:markdown",
     "onCommand:colaview.showPreview",
+    "onCommand:colaview.showSlides",
+    "onCommand:colaview.presentDocument",
+    "onCommand:colaview.presentSlides",
     "onCommand:colaview.exportPDF",
     "onCommand:colaview.exportHTML",
-    "onCommand:colaview.exportWord"
+    "onCommand:colaview.exportWord",
+    "onCommand:colaview.exportSlidesPDF",
+    "onCommand:colaview.exportSlidesHTML",
+    "onCommand:colaview.exportPPTX"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -30,6 +36,19 @@
         "command": "colaview.showPreview",
         "title": "Show Preview",
         "icon": "$(open-preview)"
+      },
+      {
+        "command": "colaview.showSlides",
+        "title": "Show Slides Preview",
+        "icon": "$(preview)"
+      },
+      {
+        "command": "colaview.presentDocument",
+        "title": "Present: Document Fullscreen"
+      },
+      {
+        "command": "colaview.presentSlides",
+        "title": "Present: Slides Fullscreen"
       },
       {
         "command": "colaview.exportPDF",
@@ -47,6 +66,18 @@
         "icon": "$(export)"
       },
       {
+        "command": "colaview.exportSlidesPDF",
+        "title": "Export Slides to PDF..."
+      },
+      {
+        "command": "colaview.exportSlidesHTML",
+        "title": "Export Slides to HTML..."
+      },
+      {
+        "command": "colaview.exportPPTX",
+        "title": "Export to PPTX..."
+      },
+      {
         "command": "colaview.switchTheme",
         "title": "Switch Preview Theme..."
       },
@@ -60,11 +91,27 @@
         {
           "command": "colaview.showPreview",
           "group": "navigation"
+        },
+        {
+          "command": "colaview.showSlides",
+          "group": "navigation"
         }
       ],
       "editor/context": [
         {
           "command": "colaview.showPreview",
+          "group": "1_colaview"
+        },
+        {
+          "command": "colaview.showSlides",
+          "group": "1_colaview"
+        },
+        {
+          "command": "colaview.presentDocument",
+          "group": "1_colaview"
+        },
+        {
+          "command": "colaview.presentSlides",
           "group": "1_colaview"
         },
         {

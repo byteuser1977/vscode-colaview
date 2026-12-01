@@ -50,6 +50,14 @@
         #editor .cm-scroller {
             overflow: auto;
         }
+        /* ── 幻灯片模式：文档编辑器让位给幻灯片舞台 ── */
+        #slides-host {
+            display: none;
+            padding: 24px 0 40px;
+        }
+        body.slides-mode #editor { display: none !important; }
+        body.slides-mode #slides-host { display: block; }
+        body.slides-mode { overflow-y: auto; }
         /* mermaid 图画在页面底色上（与 ColaMD-extend 一致）：围栏是整块替换，
            没有代码块底，图表配色按页面底色/正文色推导。引擎的
            `.cm-content .cm-md-mermaid` 以代码块配色推导 --pele-*，这里用
@@ -141,6 +149,7 @@
 </head>
 <body>
     <div id="editor"></div>
+    <div id="slides-host"></div>
     <script src="app.js"></script>
 </body>
 </html>

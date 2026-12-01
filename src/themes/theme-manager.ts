@@ -145,6 +145,30 @@ export class ThemeManager {
     }
 
     /**
+     * 加载幻灯片版式表（上游 slides.css）：预览/放映/PDF 共用同一份。
+     */
+    static loadSlidesCSS(): string {
+        const cssPath = path.join(getResDir(this.context, 'slides'), 'slides.css');
+        if (fs.existsSync(cssPath)) {
+            return fs.readFileSync(cssPath, 'utf-8');
+        }
+        return '';
+    }
+
+    /** 主题主色（`--link-color` / `--accent-color`），供 PPTX / Word 导出取色。 */
+    static getAccentColor(css: string): string | undefined {
+        const match = /--(?:link|accent)-color\s*:\s*([^;}\n]+)/.exec(css);
+        return match ? match[1].trim() : undefined;
+    }
+
+    /** 主题正文字体栈（`--font-family-base` / `--font-body`），供文档导出取字体。 */
+    static getBodyFontFamily(css: string): string | undefined {
+        const match = /--(?:font-(?:family-)?base|font-body)\s*:\s*([^;}\n]+)/.exec(css);
+        if (!match) return undefined;
+        return match[1].split(',')[0]?.replace(/["']/g, '').trim();
+    }
+
+    /**
      * 导入自定义主题 — 复制到 .themes 目录并缓存
      * @param uri 源 CSS 文件 URI
      */

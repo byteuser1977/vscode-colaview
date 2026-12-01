@@ -10,15 +10,17 @@ Rich Markdown preview & PDF/HTML/Word export for VS Code — powered by [ColaMD]
 ## Features
 
 - **WYSIWYG Preview** — CodeMirror 6 powered read-only editor renders Markdown as rich text in real-time, with source buffer as the single source of truth
+- **Slide Preview & Presenting** — a separate render layer reusing the upstream `slides.css` line contract; pages split by `<!-- slide: cover -->`-style directives at 1920×1080, with fullscreen presenting (←/→ paging, `F` fullscreen) for both documents and slides
 - **Math Formulas** — KaTeX integration for inline `$...$` and display `$$...$$` expressions (fonts inlined via base64)
 - **Mermaid Diagrams** — 17+ chart types: flowcharts, sequence, class, state, ER, Gantt, mind maps, etc.
-- **PDF Export** — Puppeteer headless Chrome renders A4 PDF with full theme styling
-- **HTML Export** — Standalone `.html` with embedded CSS and fonts, zero-dependency sharing
+- **PDF Export** — Puppeteer headless Chrome renders A4 PDF with full theme styling (slides: one 1920×1080 page each)
+- **HTML Export** — Standalone `.html` with embedded CSS and fonts, zero-dependency sharing (slides: `.slides.html` with paging and fullscreen)
 - **Word Export** — High-fidelity `.docx` with headings, lists, tables, images, code blocks, footnotes, and rasterized KaTeX/Mermaid
+- **PPTX Export** — Native PowerPoint (16:9), one slide per page, zero-dependency OOXML
 - **Theme-Faithful Export** — PDF/HTML/Word exports inherit the current preview theme's fonts, accent colors, table styling and blockquote padding
 - **12 Built-in Themes** — Light, Dark, Elegant, Sepia, Notion, Bear, Writer, Solarized Dark, Nord, Gruvbox, Dracula, Midnight
 - **Custom Theme Directory** — Drop `.css` files into `.themes/` folder in your workspace root; they appear automatically in the theme menu
-- **Right-click Context Menu** — Export HTML/PDF, switch theme (with submenu), import custom theme — all from within the preview panel
+- **Right-click Context Menu** — Present (fullscreen) first, then export / theme (with submenu) / import theme; export entries follow the current document/slides mode
 - **Live Sync** — 150ms debounced update while editing, experimental scroll sync between editor and preview
 - **Source Buffer Fidelity** — Raw Markdown bytes are preserved exactly; export uses the buffer content directly, no serialization loss
 
@@ -27,7 +29,7 @@ Rich Markdown preview & PDF/HTML/Word export for VS Code — powered by [ColaMD]
 1. Install the extension
 2. Open a `.md` file in VS Code
 3. `Ctrl+Shift+P` → **"ColaView MD: Show Preview"**
-4. Preview opens in a side panel with rich rendering
+4. Preview opens in a side panel with rich rendering; use **"Show Slides Preview"** for the deck
 
 ## Commands & Usage
 
@@ -36,23 +38,30 @@ Rich Markdown preview & PDF/HTML/Word export for VS Code — powered by [ColaMD]
 | Command | Description |
 |---------|-------------|
 | `ColaView MD: Show Preview` | Open or focus the preview panel |
+| `ColaView MD: Show Slides Preview` | Open the slide preview |
+| `ColaView MD: Present: Document Fullscreen` | Present the document fullscreen |
+| `ColaView MD: Present: Slides Fullscreen` | Present the slides fullscreen |
 | `ColaView MD: Export to PDF...` | Export current file as A4 PDF |
 | `ColaView MD: Export to HTML...` | Export as standalone HTML |
 | `ColaView MD: Export to Word...` | Export current file as `.docx` Word document |
+| `ColaView MD: Export Slides to PDF...` | Export slides as 1920×1080 PDF |
+| `ColaView MD: Export Slides to HTML...` | Export slides as standalone `.slides.html` |
+| `ColaView MD: Export to PPTX...` | Export slides as native PowerPoint |
 | `ColaView MD: Switch Preview Theme...` | Choose from 12 built-in + custom themes |
 | `ColaView MD: Import Custom Theme...` | Load a `.css` file as custom theme |
 
 ### Right-click Context Menu (in Preview)
 
-When the preview is open, right-click anywhere to access:
+When the preview is open, right-click anywhere to access (**Present (Fullscreen)** is always first):
 
-| Menu Item | Description |
-|-----------|-------------|
-| **Export HTML** | Export current preview as standalone HTML |
-| **Export PDF** | Export current preview as A4 PDF |
-| **Export Word** | Export current preview as `.docx` Word document |
-| **Theme ▸** | Submenu listing all built-in + custom themes (✓ marks active) |
-| **Import Theme...** | Open file picker to import a `.css` file |
+| Document mode | Slides mode |
+|---------------|-------------|
+| **Present (Fullscreen)** | **Present (Fullscreen)** |
+| Export to PDF | Export to PDF |
+| Export to HTML | Export to HTML |
+| Export to Word | Export to PPTX |
+| Theme ▸ | Theme ▸ |
+| Import Theme… | Import Theme… |
 
 ## Themes
 
@@ -210,7 +219,14 @@ The project uses **esbuild** for bundling — the extension side (`out/extension
 
 ## Changelog
 
-### v0.3.3 (Current)
+### v0.3.4 (Current)
+
+- **🎬 Slide Preview & Presenting** — a dedicated render layer (`src/slides/`) reuses the upstream `slides.css` line contract, splits pages by `<!-- slide: cover -->`-style directives at 1920×1080, and switches modes inside the preview panel.
+- **🖥️ Fullscreen Presenting** — documents and slides are handed to the system browser (`src/present/`): ←/→ paging, `F` to toggle fullscreen, click either half to navigate.
+- **📤 Slide Exports** — PDF (1920×1080 per page), standalone `.slides.html` with paging/fullscreen, and PPTX (16:9, zero-dependency OOXML).
+- **🌐 Localized Preview Menu** — context-menu labels follow `vscode.env.language`; **Present (Fullscreen)** is pinned first and export entries follow the document/slides mode (Word for documents, PPTX for slides).
+
+### v0.3.3
 
 - **🔧 Engine Upgrade — ColaMD 2.7.13-rc.1, No More Patches** — the CM6 whole-line replace-decoration fix (`block: true`, previously a `patch-package` patch) is now native to the engine and extended to tables and HTML blocks; the `patches/` directory is gone. The engine's mermaid palette is page-based as well.
 - **🎨 Mermaid Diagrams Drawn on the Page** — preview and HTML/PDF exports derive the `--pele-*` tokens from page colors (`--bg-color`/`--text-color`, 18%/28%/45% mixes) instead of code-block colors, and no longer paint a code-block background behind diagrams — matching ColaMD-extend 2.7.13-rc.1. Most visible with Elegant/Bear, which previously drew pale lines on the dark code block.

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.4] - 2026-12-01
+
+### Added
+- **幻灯片预览与放映（合入 0.2.x 分支的能力，适配 0.3.3 的 CodeMirror 6 预览层）** — 复用上游 `slides.css` 行级契约的独立渲染层（`src/slides/`），按 `<!-- slide: cover -->` 等指令分页，每页固定 1920×1080；预览面板内可在文档/幻灯片两种模式间切换。
+- **全屏放映** — 文档与幻灯片都交给系统浏览器放映（`src/present/`）：幻灯片 ←/→ 翻页、`F` 切换全屏、点击左右半屏翻页。
+- **幻灯片导出** — PDF（每页 1920×1080）、独立 HTML（`.slides.html`，自带翻页与全屏）、PPTX（16:9，零依赖 OOXML）。
+- **中英双语的预览菜单** — 右键菜单文案由扩展宿主按 `vscode.env.language` 下发；「全屏显示」固定置顶，导出项按文档/幻灯片模式区分（文档给 Word，幻灯片给 PPTX）。
+
 ## [0.3.3] - 2026-11-14
 
 ### Changed

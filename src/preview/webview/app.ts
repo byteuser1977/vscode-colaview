@@ -15,6 +15,73 @@ let currentTheme = 'elegant';
 let themeListData: { builtins: string[]; customs: string[]; current: string } | null = null;
 let scrollDebounceTimer: number | null = null;
 let receivedScrollFromEditor = false;
+/** 当前预览模式：整篇文档（CodeMirror）/ 幻灯片（扩展侧渲染好的舞台 HTML）。 */
+let mode: 'document' | 'slides' = 'document';
+
+/** 右键菜单文案（扩展宿主按 VS Code 显示语言下发，缺省英文）。 */
+interface MenuLabels {
+    present: string;
+    exportPdf: string;
+    exportHtml: string;
+    exportWord: string;
+    exportPptx: string;
+    theme: string;
+    importTheme: string;
+    loading: string;
+}
+
+let labels: MenuLabels = {
+    present: 'Present (Fullscreen)',
+    exportPdf: 'Export to PDF',
+    exportHtml: 'Export to HTML',
+    exportWord: 'Export to Word',
+    exportPptx: 'Export to PPTX',
+    theme: 'Theme',
+    importTheme: 'Import Theme…',
+    loading: 'Loading…',
+};
+
+/** 幻灯片样式表只注入一次（几十 KB，逐键更新时不重复下发）。 */
+function injectSlidesCss(css: string | undefined): void {
+    if (!css) return;
+    let el = document.getElementById('colaview-slides-css');
+    if (!el) {
+        el = document.createElement('style');
+        el.id = 'colaview-slides-css';
+        document.head.appendChild(el);
+    }
+    el.textContent = css;
+}
+
+/** 整副牌按面板宽度整体缩放（纸面固定 1920×1080，缩放只改视觉尺寸）。 */
+function fitSlidesStage(): void {
+    const host = document.getElementById('slides-host');
+    const stage = host?.querySelector<HTMLElement>('.ct-stage');
+    if (!host || !stage) return;
+    const available = host.clientWidth || window.innerWidth;
+    const scale = Math.min(1, Math.max(0.1, (available - 32) / 1920));
+    stage.style.setProperty('--deck-scale', scale.toFixed(4));
+}
+
+function renderSlides(html: string): void {
+    const host = document.getElementById('slides-host');
+    if (!host) return;
+    host.innerHTML = html;
+    fitSlidesStage();
+}
+
+function setMode(next: 'document' | 'slides'): void {
+    mode = next;
+    document.body.classList.toggle('slides-mode', mode === 'slides');
+    if (mode === 'slides') {
+        fitSlidesStage();
+        window.scrollTo(0, 0);
+    }
+}
+
+window.addEventListener('resize', () => {
+    if (mode === 'slides') fitSlidesStage();
+});
 
 function getScrollContainer(): HTMLElement | null {
     // CodeMirror 6 把滚动放在 .cm-scroller 上，#editor 本身不动
@@ -120,6 +187,7 @@ window.addEventListener('message', async (event: MessageEvent) => {
         case 'init': {
             try {
                 currentTheme = data.theme || 'elegant';
+                if (data.labels) labels = { ...labels, ...data.labels };
                 injectThemeCSS(data.themeCSS, currentTheme, !!(data.customCSS && data.theme));
 
                 // 2.7.9 API: 先创建编辑器（options 中不含 theme）
@@ -143,10 +211,26 @@ window.addEventListener('message', async (event: MessageEvent) => {
                 }
 
                 setupScrollSync();
+                if (data.mode === 'slides') setMode('slides');
             } catch (e) {
                 console.error('[ColaView] init failed:', e);
                 vscode.postMessage({ type: 'error', message: String(e) });
             }
+            break;
+        }
+        case 'mode': {
+            setMode(data.mode === 'slides' ? 'slides' : 'document');
+            break;
+        }
+        case 'slides': {
+            injectSlidesCss(data.css);
+            if (data.bodyClass) {
+                document.body.classList
+                    .forEach((cls) => { if (cls.startsWith('theme-')) document.body.classList.remove(cls); });
+                document.body.classList.add(data.bodyClass);
+            }
+            setMode('slides');
+            renderSlides(data.html || '');
             break;
         }
         case 'update': {
@@ -263,7 +347,7 @@ function buildThemeSubmenu(): HTMLElement {
         vscode.postMessage({ type: 'requestThemeList' });
         const loading = document.createElement('div');
         loading.className = 'ctx-menu-item ctx-menu-disabled';
-        loading.textContent = 'Loading...';
+        loading.textContent = labels.loading;
         submenu.appendChild(loading);
         return submenu;
     }
@@ -320,29 +404,41 @@ function showMenu(x: number, y: number): void {
     menu.style.top = y + 'px';
     menuEl = menu;
 
-    menu.appendChild(createMenuItem('Export HTML', () => {
-        vscode.postMessage({ type: 'requestExportHTML' });
+    // 全屏显示固定排在最前面；导出项按当前模式区分（文档给 Word，幻灯片给 PPTX）。
+    menu.appendChild(createMenuItem(labels.present, () => {
+        vscode.postMessage({ type: 'requestPresent', mode });
     }));
+    menu.appendChild(createMenuSeparator());
 
-    menu.appendChild(createMenuItem('Export PDF', () => {
+    menu.appendChild(createMenuItem(labels.exportPdf, () => {
         vscode.postMessage({ type: 'requestExportPDF' });
     }));
 
-    menu.appendChild(createMenuItem('Export Word', () => {
-        vscode.postMessage({ type: 'requestExportWord' });
+    menu.appendChild(createMenuItem(labels.exportHtml, () => {
+        vscode.postMessage({ type: 'requestExportHTML' });
     }));
+
+    if (mode === 'slides') {
+        menu.appendChild(createMenuItem(labels.exportPptx, () => {
+            vscode.postMessage({ type: 'requestExportPPTX' });
+        }));
+    } else {
+        menu.appendChild(createMenuItem(labels.exportWord, () => {
+            vscode.postMessage({ type: 'requestExportWord' });
+        }));
+    }
 
     menu.appendChild(createMenuSeparator());
 
     const themeItem = document.createElement('div');
     themeItem.className = 'ctx-menu-item ctx-menu-has-submenu';
-    themeItem.textContent = 'Theme';
+    themeItem.textContent = labels.theme;
     themeItem.appendChild(buildThemeSubmenu());
     menu.appendChild(themeItem);
 
     menu.appendChild(createMenuSeparator());
 
-    menu.appendChild(createMenuItem('Import Theme...', () => {
+    menu.appendChild(createMenuItem(labels.importTheme, () => {
         vscode.postMessage({ type: 'requestImportTheme' });
     }));
 
