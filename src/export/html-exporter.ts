@@ -6,9 +6,15 @@ import * as vscode from 'vscode';
  * fullHTML 由 WebView 的 buildExportHTML() 生成，已包含所有 CSS 和主题。
  */
 export async function exportHTML(document: vscode.TextDocument, fullHTML: string): Promise<void> {
-    const defaultName = document.fileName.replace(/\.md$/, '.html');
+    await exportStandaloneHTML(document.fileName.replace(/\.md$/, '.html'), fullHTML);
+}
+
+/**
+ * 导出已生成好的完整 HTML 文档（幻灯片放映页走这条通道：渲染层已内联全部 CSS）。
+ */
+export async function exportStandaloneHTML(defaultFileName: string, fullHTML: string): Promise<void> {
     const uri = await vscode.window.showSaveDialog({
-        defaultUri: vscode.Uri.file(defaultName),
+        defaultUri: vscode.Uri.file(defaultFileName),
         filters: { 'HTML Files': ['html'] },
     });
     if (uri) {

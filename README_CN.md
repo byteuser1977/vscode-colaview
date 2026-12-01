@@ -1,4 +1,4 @@
-# ColaView MD
+﻿# ColaView MD
 
 [![VS Code](https://img.shields.io/badge/VS_Code-1.85%2B-007ACC?logo=visual-studio-code)](https://code.visualstudio.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript)](https://www.typescriptlang.org/)
@@ -10,15 +10,17 @@ VS Code 富文本 Markdown 预览与 PDF/HTML/Word 导出扩展 — 基于 [Cola
 ## 功能特性
 
 - **所见即所得预览** — CodeMirror 6 驱动的只读编辑器，实时渲染 Markdown 富文本。源码缓冲区是唯一真相，导出零序列化损耗
+- **幻灯片预览与放映** — 复用上游 `slides.css` 行级契约的独立渲染层，按 `<!-- slide: cover -->` 等指令分页、每页固定 1920×1080；文档与幻灯片都能全屏放映（←/→ 翻页、`F` 切换全屏）
 - **数学公式** — KaTeX 集成，支持行内 `$...$` 和块级 `$$...$$` 公式（字体通过 base64 内联）
 - **Mermaid 图表** — 17+ 种图表：流程图、时序图、类图、状态图、ER 图、甘特图、思维导图等
-- **PDF 导出** — Puppeteer 无头 Chrome 生成 A4 PDF，完整保留主题样式
-- **HTML 导出** — 独立 `.html` 文件，内嵌 CSS 和字体，零依赖分享
+- **PDF 导出** — Puppeteer 无头 Chrome 生成 A4 PDF，完整保留主题样式（幻灯片为每页 1920×1080）
+- **HTML 导出** — 独立 `.html` 文件，内嵌 CSS 和字体，零依赖分享（幻灯片另存为 `.slides.html`，自带翻页与全屏）
 - **Word 导出** — 高保真 `.docx`，支持标题、列表、表格、图片、代码块、脚注，及 KaTeX/Mermaid 转图
+- **PPTX 导出** — 原生 PowerPoint（16:9），逐页幻灯片，零依赖 OOXML
 - **导出保留主题样式** — PDF/HTML/Word 导出继承当前预览主题的字体、强调色、表格样式和引用块内边距
 - **12 套内置主题** — Light、Dark、Elegant、Sepia、Notion、Bear、Writer、Solarized Dark、Nord、Gruvbox、Dracula、Midnight
 - **自定义主题目录** — 在工作区根目录 `.themes/` 文件夹中放入 `.css` 文件即可自动识别
-- **右键上下文菜单** — 预览面板内直接导出 HTML/PDF、切换主题（含子菜单）、导入自定义主题
+- **右键上下文菜单** — 「全屏显示」置顶，其后导出项按文档/幻灯片模式区分，另有主题子菜单与导入主题
 - **实时同步** — 编辑后 150ms 防抖更新，实验性编辑器/预览滚动同步
 - **源码保真** — 原始 Markdown 字节原样保留；导出直接使用缓冲区内容，无序列化损耗
 
@@ -27,7 +29,7 @@ VS Code 富文本 Markdown 预览与 PDF/HTML/Word 导出扩展 — 基于 [Cola
 1. 安装扩展
 2. 在 VS Code 中打开 `.md` 文件
 3. `Ctrl+Shift+P` → **"ColaView MD: Show Preview"**
-4. 侧边栏打开富文本预览
+4. 侧边栏打开富文本预览；需要放映时执行 **"Show Slides Preview"**
 
 ## 命令与使用方式
 
@@ -36,23 +38,30 @@ VS Code 富文本 Markdown 预览与 PDF/HTML/Word 导出扩展 — 基于 [Cola
 | 命令 | 说明 |
 |------|------|
 | `ColaView MD: Show Preview` | 打开或聚焦预览面板 |
+| `ColaView MD: Show Slides Preview` | 打开幻灯片预览 |
+| `ColaView MD: Present: Document Fullscreen` | 文档模式全屏放映 |
+| `ColaView MD: Present: Slides Fullscreen` | 幻灯片模式全屏放映 |
 | `ColaView MD: Export to PDF...` | 导出为 A4 PDF |
 | `ColaView MD: Export to HTML...` | 导出为独立 HTML |
 | `ColaView MD: Export to Word...` | 导出为 `.docx` Word 文档 |
+| `ColaView MD: Export Slides to PDF...` | 幻灯片导出为 1920×1080 PDF |
+| `ColaView MD: Export Slides to HTML...` | 幻灯片导出为独立的 `.slides.html` |
+| `ColaView MD: Export to PPTX...` | 幻灯片导出为原生 PowerPoint |
 | `ColaView MD: Switch Preview Theme...` | 切换主题：12 套内置 + 自定义 |
 | `ColaView MD: Import Custom Theme...` | 导入 `.css` 自定义主题 |
 
 ### 右键上下文菜单（预览面板内）
 
-预览面板打开后，任意位置右键可访问：
+预览面板打开后，任意位置右键可访问（**全屏显示**固定置顶）：
 
-| 菜单项 | 说明 |
-|--------|------|
-| **Export HTML** | 将当前预览导出为独立 HTML |
-| **Export PDF** | 将当前预览导出为 A4 PDF |
-| **Export Word** | 将当前预览导出为 `.docx` Word 文档 |
-| **Theme ▸** | 子菜单列出所有内置 + 自定义主题（✓ 标记当前激活） |
-| **Import Theme...** | 打开文件选择器导入 `.css` 文件 |
+| 文档模式 | 幻灯片模式 |
+|----------|------------|
+| **Present (Fullscreen)** | **Present (Fullscreen)** |
+| Export to PDF | Export to PDF |
+| Export to HTML | Export to HTML |
+| Export to Word | Export to PPTX |
+| Theme ▸ | Theme ▸ |
+| Import Theme… | Import Theme… |
 
 ## 主题
 
@@ -217,6 +226,13 @@ npm run package
 - **🐛 主题变量真正生效** — 引擎把同一批变量写在 `body.theme-x`（特异性 0,1,1）上，永远压过注入的 `:root`（0,1,0），主题文件里的变量值在预览中一直被忽略。主题 CSS 现以 `:root, body.theme-x` 注入；导出端同样处理。
 - **🎨 12 套内置主题与 ColaMD-extend 同步** — 全部主题边框色微调；Dark/Midnight/Writer 新增加粗/行内代码强调色；Notion 以 strong/URL 颜色替代链接下划线；引用块覆盖规则精简；Elegant 移除失效的 `--table-border` 变量。
 - **🎨 Word 导出：白纸上的可读配色** — 深色主题整体回落浅色板；浅色主题配深色代码块（Elegant/Bear）时图表以白底 + 正文色绘制。
+
+### v0.3.4
+
+- **🎬 幻灯片预览与放映** — 独立渲染层（`src/slides/`）复用上游 `slides.css` 行级契约，按 `<!-- slide: cover -->` 等指令分页、每页 1920×1080，预览面板内可直接切换文档/幻灯片模式
+- **🖥️ 全屏放映** — 文档与幻灯片交给系统浏览器（`src/present/`）：←/→ 翻页、`F` 切换全屏、点击左右半屏翻页
+- **📤 幻灯片导出** — PDF（每页 1920×1080）、独立 `.slides.html`（自带翻页与全屏）、PPTX（16:9，零依赖 OOXML）
+- **🌐 预览菜单本地化** — 右键菜单文案随 `vscode.env.language` 下发；「全屏显示」置顶，导出项按文档/幻灯片模式区分（文档给 Word，幻灯片给 PPTX）
 
 ### v0.3.2
 

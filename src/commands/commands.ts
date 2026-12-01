@@ -24,6 +24,54 @@ export function registerCommands(
             previewManager.showPreview();
         }),
 
+        vscode.commands.registerCommand('colaview.showSlides', () => {
+            if (!previewManager) {
+                vscode.window.showErrorMessage('ColaView: Preview manager not available');
+                return;
+            }
+            previewManager.showSlides();
+        }),
+
+        vscode.commands.registerCommand('colaview.presentDocument', async () => {
+            if (!previewManager) {
+                vscode.window.showErrorMessage('ColaView: Preview manager not available');
+                return;
+            }
+            await previewManager.handlePresent('document');
+        }),
+
+        vscode.commands.registerCommand('colaview.presentSlides', async () => {
+            if (!previewManager) {
+                vscode.window.showErrorMessage('ColaView: Preview manager not available');
+                return;
+            }
+            await previewManager.handlePresent('slides');
+        }),
+
+        vscode.commands.registerCommand('colaview.exportSlidesPDF', async () => {
+            if (!previewManager) {
+                vscode.window.showErrorMessage('ColaView: Preview manager not available');
+                return;
+            }
+            await previewManager.exportSlidesPDFToFile();
+        }),
+
+        vscode.commands.registerCommand('colaview.exportSlidesHTML', async () => {
+            if (!previewManager) {
+                vscode.window.showErrorMessage('ColaView: Preview manager not available');
+                return;
+            }
+            await previewManager.exportSlidesHTMLToFile();
+        }),
+
+        vscode.commands.registerCommand('colaview.exportPPTX', async () => {
+            if (!previewManager) {
+                vscode.window.showErrorMessage('ColaView: Preview manager not available');
+                return;
+            }
+            await previewManager.exportPPTXFile();
+        }),
+
         vscode.commands.registerCommand('colaview.exportHTML', async () => {
             const editor = vscode.window.activeTextEditor;
             if (!editor || editor.document.languageId !== 'markdown') {
