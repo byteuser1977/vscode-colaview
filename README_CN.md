@@ -3,7 +3,7 @@
 [![VS Code](https://img.shields.io/badge/VS_Code-1.85%2B-007ACC?logo=visual-studio-code)](https://code.visualstudio.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.3.3-orange)](package.json)
+[![Version](https://img.shields.io/badge/Version-0.4.0-orange)](package.json)
 
 VS Code 富文本 Markdown 预览与 PDF/HTML/Word 导出扩展 — 基于 [ColaMD](https://github.com/byteuser1977/ColaMD-extend) 渲染引擎（CodeMirror 6 内核）。
 
@@ -210,7 +210,7 @@ npm run package
 
 ## 更新日志
 
-### v0.3.3（当前版本）
+### v0.4.0（当前版本）
 
 - **🔧 引擎升级 — ColaMD 2.7.13-rc.1，告别补丁** — CM6 整行 replace 装饰的 `block: true` 修复（此前靠 `patch-package` 固化）已随引擎原生发布，并扩展到表格与 HTML 块；`patches/` 目录已移除。引擎自身的 mermaid 配色也已页面化。
 - **🎨 Mermaid 图画在页面上** — 预览与 HTML/PDF 导出的 `--pele-*` 令牌改由页面颜色（`--bg-color`/`--text-color`，18%/28%/45% 混合）推导，不再按代码块配色、不再给图铺代码块底色，与 ColaMD-extend 2.7.13-rc.1 一致。Elegant/Bear 此前把浅色线条画在深色代码块上，差异最明显。

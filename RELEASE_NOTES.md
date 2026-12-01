@@ -1,6 +1,6 @@
 # Release Notes
 
-## v0.3.3 (2026-11-14)
+## v0.4.0 (2026-12-01)
 
 ### 🔧 Engine Upgrade — ColaMD 2.7.13-rc.1, No More Patches
 
