@@ -1,0 +1,14 @@
+{
+	"colaview.commands.showPreview": "Show Preview",
+	"colaview.commands.showSlides": "Show Slides Preview",
+	"colaview.commands.presentDocument": "Present: Document Fullscreen",
+	"colaview.commands.presentSlides": "Present: Slides Fullscreen",
+	"colaview.commands.exportPDF": "Export to PDF...",
+	"colaview.commands.exportHTML": "Export to HTML...",
+	"colaview.commands.exportWord": "Export to Word...",
+	"colaview.commands.exportSlidesPDF": "Export Slides to PDF...",
+	"colaview.commands.exportSlidesHTML": "Export Slides to HTML...",
+	"colaview.commands.exportPPTX": "Export to PPTX...",
+	"colaview.commands.switchTheme": "Switch Preview Theme...",
+	"colaview.commands.importTheme": "Import Custom Theme..."
+}

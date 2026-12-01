@@ -8,7 +8,7 @@ import * as fs from 'fs';
 /**
  * 查找系统中已安装的 Chrome 或 Edge 可执行文件路径
  */
-function findChromePath(): string | null {
+export function findChromePath(): string | null {
     const platform = process.platform;
     const candidates: string[] = [];
 
@@ -44,6 +44,71 @@ function findChromePath(): string | null {
         if (fs.existsSync(p)) return p;
     }
     return null;
+}
+
+/**
+ * 导出幻灯片 PDF：每页一张 1920×1080 纸（20×11.25in @96dpi）。
+ *
+ * fullHTML 由幻灯片渲染层生成，已内联主题与 slides.css，并用
+ * `@page { size: 1920px 1080px }` 声明纸面，因此打印时用 preferCSSPageSize，
+ * 不再传 format（传了也会被忽略）。
+ */
+export async function exportSlidesPDF(document: vscode.TextDocument, fullHTML: string): Promise<void> {
+    const tmpDir = os.tmpdir();
+    const tmpHtmlPath = path.join(tmpDir, `colaview-slides-${Date.now()}.html`);
+    fs.writeFileSync(tmpHtmlPath, fullHTML, 'utf-8');
+
+    const defaultName = document.fileName.replace(/\.md$/, '.slides.pdf');
+    const uri = await vscode.window.showSaveDialog({
+        defaultUri: vscode.Uri.file(defaultName),
+        filters: { 'PDF Files': ['pdf'] },
+    });
+    if (!uri) {
+        try { fs.unlinkSync(tmpHtmlPath); } catch { /* ignore */ }
+        return;
+    }
+
+    await vscode.window.withProgress(
+        {
+            location: vscode.ProgressLocation.Notification,
+            title: 'Exporting slides PDF...',
+            cancellable: false,
+        },
+        async () => {
+            try {
+                const chromePath = findChromePath();
+                if (!chromePath) {
+                    throw new Error('Chrome or Edge not found. Please install Google Chrome or Microsoft Edge.');
+                }
+
+                const puppeteer = require('puppeteer-core');
+                const browser = await puppeteer.launch({ headless: true, executablePath: chromePath });
+                const page = await browser.newPage();
+                await page.setViewport({ width: 1920, height: 1080 });
+                await page.goto(`file://${tmpHtmlPath.replace(/\\/g, '/')}`, { waitUntil: 'networkidle0' });
+                // 打印媒体下的盒模型与屏幕略有差异（容器查询单位、分页），切过去再打。
+                await page.emulateMediaType('print');
+                await page.evaluate('document.fonts && document.fonts.ready ? document.fonts.ready.then(() => true) : true');
+                await new Promise(r => setTimeout(r, 300));
+
+                const pdfBuffer = await page.pdf({
+                    printBackground: true,
+                    margin: { top: '0', right: '0', bottom: '0', left: '0' },
+                    preferCSSPageSize: true,
+                });
+
+                await browser.close();
+                await vscode.workspace.fs.writeFile(uri, pdfBuffer);
+                vscode.window.showInformationMessage(`Exported to ${uri.fsPath}`);
+            } catch (e) {
+                vscode.window.showErrorMessage(
+                    `Slides PDF export failed: ${e instanceof Error ? e.message : String(e)}`
+                );
+            } finally {
+                try { fs.unlinkSync(tmpHtmlPath); } catch { /* ignore */ }
+            }
+        }
+    );
 }
 
 /**

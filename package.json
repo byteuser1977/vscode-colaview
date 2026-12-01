@@ -1,7 +1,7 @@
 {
   "name": "vscode-colaview",
   "displayName": "ColaView MD",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "publisher": "bytechain",
   "description": "ColaMD Preview — Rich Markdown Preview & PDF/HTML Export for VSCode",
   "icon": "icon.png",
@@ -19,40 +19,80 @@
   "activationEvents": [
     "onLanguage:markdown",
     "onCommand:colaview.showPreview",
+    "onCommand:colaview.showSlides",
+    "onCommand:colaview.presentDocument",
+    "onCommand:colaview.presentSlides",
     "onCommand:colaview.exportPDF",
-    "onCommand:colaview.exportHTML"
+    "onCommand:colaview.exportHTML",
+    "onCommand:colaview.exportWord",
+    "onCommand:colaview.exportSlidesPDF",
+    "onCommand:colaview.exportSlidesHTML",
+    "onCommand:colaview.exportPPTX"
   ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
         "command": "colaview.showPreview",
-        "title": "Show Preview",
+        "title": "%colaview.commands.showPreview%",
         "icon": "$(open-preview)"
       },
       {
+        "command": "colaview.showSlides",
+        "title": "%colaview.commands.showSlides%",
+        "icon": "$(preview)"
+      },
+      {
+        "command": "colaview.presentDocument",
+        "title": "%colaview.commands.presentDocument%"
+      },
+      {
+        "command": "colaview.presentSlides",
+        "title": "%colaview.commands.presentSlides%"
+      },
+      {
         "command": "colaview.exportPDF",
-        "title": "Export to PDF...",
+        "title": "%colaview.commands.exportPDF%",
         "icon": "$(export)"
       },
       {
         "command": "colaview.exportHTML",
-        "title": "Export to HTML...",
+        "title": "%colaview.commands.exportHTML%",
         "icon": "$(export)"
       },
       {
+        "command": "colaview.exportWord",
+        "title": "%colaview.commands.exportWord%"
+      },
+      {
+        "command": "colaview.exportSlidesPDF",
+        "title": "%colaview.commands.exportSlidesPDF%"
+      },
+      {
+        "command": "colaview.exportSlidesHTML",
+        "title": "%colaview.commands.exportSlidesHTML%"
+      },
+      {
+        "command": "colaview.exportPPTX",
+        "title": "%colaview.commands.exportPPTX%"
+      },
+      {
         "command": "colaview.switchTheme",
-        "title": "Switch Preview Theme..."
+        "title": "%colaview.commands.switchTheme%"
       },
       {
         "command": "colaview.importTheme",
-        "title": "Import Custom Theme..."
+        "title": "%colaview.commands.importTheme%"
       }
     ],
     "menus": {
       "editor/title": [
         {
           "command": "colaview.showPreview",
+          "group": "navigation"
+        },
+        {
+          "command": "colaview.showSlides",
           "group": "navigation"
         }
       ],
@@ -62,11 +102,7 @@
           "group": "1_colaview"
         },
         {
-          "command": "colaview.exportPDF",
-          "group": "1_colaview"
-        },
-        {
-          "command": "colaview.exportHTML",
+          "command": "colaview.showSlides",
           "group": "1_colaview"
         }
       ],
@@ -77,6 +113,14 @@
         },
         {
           "command": "colaview.exportHTML",
+          "group": "1_colaview"
+        },
+        {
+          "command": "colaview.exportSlidesPDF",
+          "group": "1_colaview"
+        },
+        {
+          "command": "colaview.exportPPTX",
           "group": "1_colaview"
         }
       ]

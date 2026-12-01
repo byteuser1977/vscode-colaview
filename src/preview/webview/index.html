@@ -22,6 +22,14 @@
             min-height: 100vh;
         }
         #editor > :first-child { margin-top: 0; }
+        /* ── 幻灯片模式：文档编辑器让位给幻灯片舞台 ── */
+        #slides-host {
+            display: none;
+            padding: 24px 0 40px;
+        }
+        body.slides-mode #editor { display: none !important; }
+        body.slides-mode #slides-host { display: block; }
+        body.slides-mode { overflow-y: auto; }
         /* Read-only mode: hide cursor, disable selection highlights */
         .colamd-readonly .ProseMirror {
             cursor: default;
@@ -102,6 +110,7 @@
 </head>
 <body>
     <div id="editor"></div>
+    <div id="slides-host"></div>
     <script src="app.js"></script>
 </body>
 </html>

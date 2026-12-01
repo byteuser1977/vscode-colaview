@@ -3,20 +3,25 @@
 [![VS Code](https://img.shields.io/badge/VS_Code-1.85%2B-007ACC?logo=visual-studio-code)](https://code.visualstudio.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.2.1-orange)](package.json)
+[![Version](https://img.shields.io/badge/Version-0.2.2-orange)](package.json)
 
-VS Code 富文本 Markdown 预览与 PDF/HTML 导出扩展 — 基于 [ColaMD](https://github.com/byteuser1977/ColaMD-extend) 渲染引擎（Milkdown 所见即所得）。
+VS Code 富文本 Markdown 预览、幻灯片放映与 PDF/HTML/Word/PPTX 导出扩展 — 基于 [ColaMD](https://github.com/byteuser1977/ColaMD-extend) 渲染引擎（Milkdown 所见即所得）。
 
 ## 功能特性
 
 - **所见即所得预览** — 基于 Milkdown 的只读编辑器，实时渲染 Markdown 富文本
+- **幻灯片预览** — 自有渲染层（复用上游 `slides.css` 行级契约），按 `<!-- slide: cover -->` 一类指令分页，每页固定 1920×1080
+- **全屏放映** — 文档与幻灯片都可全屏演示：幻灯片 ←/→ 翻页、`F` 切换全屏、点击左右半屏翻页
 - **数学公式** — KaTeX 集成，支持行内 `$...$` 和块级 `$$...$$` 公式
 - **Mermaid 图表** — 17+ 种图表：流程图、时序图、类图、状态图、ER 图、甘特图、思维导图等
-- **PDF 导出** — Puppeteer 无头 Chrome 生成 A4 PDF，完整保留主题样式
-- **HTML 导出** — 独立 `.html` 文件，内嵌 CSS，零依赖分享
+- **PDF 导出** — Puppeteer 无头 Chrome 生成 A4 PDF（幻灯片为 1920×1080 每页一张），完整保留主题样式
+- **HTML 导出** — 独立 `.html` 文件，内嵌 CSS，零依赖分享（幻灯片另存为 `.slides.html`，自带翻页与全屏）
+- **Word 导出** — 零依赖 OOXML 生成 `.docx`，保留标题层级、列表、表格、代码块与引用
+- **PPTX 导出** — 原生 PowerPoint（16:9），逐页幻灯片，零依赖
 - **4 套内置主题** — Light、Dark、Elegant、Newsprint + 2 套自定义主题（学术论文、Trae Blue）
 - **自定义主题目录** — 在工作区根目录 `.themes/` 文件夹中放入 `.css` 文件即可自动识别
-- **右键上下文菜单** — 预览面板内直接导出 HTML/PDF、切换主题（含子菜单）、导入自定义主题
+- **右键上下文菜单** — 预览面板内直接全屏显示、导出、切换主题（含子菜单）、导入自定义主题
+- **中英双语** — 命令与预览菜单按 VS Code 显示语言自动切换（`package.nls.json` / `package.nls.zh-cn.json`）
 - **插件开关** — 通过设置在运行时动态启用/禁用数学公式和 Mermaid 渲染，配置变更实时同步到预览
 - **实时同步** — 编辑后 150ms 防抖更新，实验性编辑器/预览滚动同步
 
@@ -24,31 +29,49 @@ VS Code 富文本 Markdown 预览与 PDF/HTML 导出扩展 — 基于 [ColaMD](h
 
 1. 安装扩展
 2. 在 VS Code 中打开 `.md` 文件
-3. `Ctrl+Shift+P` → **"ColaView MD: Show Preview"**
-4. 侧边栏打开富文本预览
+3. `Ctrl+Shift+P` → **"ColaView MD: Show Preview"（预览）**
+4. 侧边栏打开富文本预览；需要放映时执行 **"幻灯片预览"**
 
 ## 命令与使用方式
 
 ### 命令面板 (`Ctrl+Shift+P`)
 
-| 命令 | 说明 |
+| 命令（中文界面 / 英文界面） | 说明 |
 |------|------|
-| `ColaView MD: Show Preview` | 打开或聚焦预览面板 |
-| `ColaView MD: Export to PDF...` | 导出为 A4 PDF |
-| `ColaView MD: Export to HTML...` | 导出为独立 HTML |
-| `ColaView MD: Switch Preview Theme...` | 切换主题：Light / Dark / Elegant / Newsprint |
-| `ColaView MD: Import Custom Theme...` | 导入 `.css` 自定义主题 |
+| `预览` / `Show Preview` | 打开或聚焦预览面板 |
+| `幻灯片预览` / `Show Slides Preview` | 打开幻灯片预览 |
+| `全屏显示：文档` / `Present: Document Fullscreen` | 文档模式全屏放映 |
+| `全屏显示：幻灯片` / `Present: Slides Fullscreen` | 幻灯片模式全屏放映 |
+| `导出到 PDF...` / `Export to PDF...` | 导出为 A4 PDF |
+| `导出到 HTML...` / `Export to HTML...` | 导出为独立 HTML |
+| `导出到 Word...` / `Export to Word...` | 导出为 `.docx` |
+| `幻灯片导出到 PDF...` / `Export Slides to PDF...` | 幻灯片导出为 1920×1080 PDF |
+| `幻灯片导出到 HTML...` / `Export Slides to HTML...` | 幻灯片导出为带翻页/全屏的独立 HTML |
+| `导出到 PPTX...` / `Export to PPTX...` | 幻灯片导出为原生 PowerPoint |
+| `切换预览主题...` / `Switch Preview Theme...` | 切换主题：Light / Dark / Elegant / Newsprint + 自定义 |
+| `导入自定义主题...` / `Import Custom Theme...` | 导入 `.css` 自定义主题 |
 
-### 右键上下文菜单（预览面板内）
+### Markdown 源码页右键菜单
 
-预览面板打开后，任意位置右键可访问：
+在 `.md` 编辑器内右键只显示两项：
 
 | 菜单项 | 说明 |
 |--------|------|
-| **Export HTML** | 将当前预览导出为独立 HTML |
-| **Export PDF** | 将当前预览导出为 A4 PDF |
-| **Theme ▸** | 子菜单列出所有内置 + 自定义主题（✓ 标记当前激活） |
-| **Import Theme...** | 打开文件选择器导入 `.css` 文件 |
+| **预览** | 打开文档预览面板 |
+| **幻灯片预览** | 打开幻灯片预览 |
+
+### 预览面板右键菜单
+
+预览面板打开后，任意位置右键可访问（**全屏显示**固定排在最前面）：
+
+| 文档模式 | 幻灯片模式 |
+|----------|------------|
+| **全屏显示** | **全屏显示** |
+| 导出到 PDF | 导出到 PDF |
+| 导出到 HTML | 导出到 HTML |
+| 导出到 Word | 导出到 PPTX |
+| 主题 ▸ | 主题 ▸ |
+| 导入主题… | 导入主题… |
 
 ## 主题
 
@@ -157,16 +180,28 @@ WebView 采用严格的内容安全策略（CSP），配合 nonce 机制加载�
 ```
 src/
 ├── extension.ts              # 入口（activate/deactivate），错误隔离
-├── commands/commands.ts      # 命令注册（showPreview, exportHTML, exportPDF 等）
+├── commands/commands.ts      # 命令注册（预览、放映、PDF/HTML/Word/PPTX 导出、主题）
 ├── preview/
-│   ├── preview-manager.ts    # WebView 生命周期、nonce CSP、消息处理、防抖同步
+│   ├── preview-manager.ts    # WebView 生命周期、nonce CSP、消息处理、文档/幻灯片双模式
 │   └── webview/
 │       ├── index.html        # WebView 模板 + 右键菜单样式
-│       └── app.ts            # Milkdown/ColaMD 初始化 + 右键菜单逻辑
+│       └── app.ts            # Milkdown/ColaMD 初始化 + 右键菜单（按模式出项）
+├── slides/
+│   ├── deck.ts               # `<!-- slide: … -->` 指令 → 分页后的幻灯片 AST
+│   ├── markdown.ts           # 轻量 Markdown 解析（行内/块级 AST，幻灯片与导出共用）
+│   ├── render.ts             # 舞台 HTML 渲染 + slides.css 选择器映射 + 独立文档
+│   └── slides.css            # 上游幻灯片版式表
+├── present/presenter.ts      # 全屏放映窗口（交给系统浏览器，拿得到真全屏）
 ├── export/
-│   ├── pdf-exporter.ts       # Puppeteer PDF 生成（A4、保留背景）
+│   ├── pdf-exporter.ts       # Puppeteer PDF（A4 文稿 / 1920×1080 幻灯片）
 │   ├── html-exporter.ts      # 独立 HTML 导出（内嵌 CSS）
+│   ├── docx-exporter.ts      # Word 导出（块级 AST → DOCX）
+│   ├── pptx-exporter.ts      # PowerPoint 导出（幻灯片 AST → PPTX）
 │   └── css-collector.ts      # CSS 变量提取（用于导出文档）
+├── docx/docx-builder.ts      # 零依赖 WordprocessingML 生成
+├── pptx/
+│   ├── pptx-builder.ts       # 零依赖 PresentationML 生成
+│   └── zip.ts                # STORE 方式 ZIP 打包（OOXML 包体共用）
 ├── themes/
 │   ├── theme-manager.ts      # 主题加载、切换、.themes/ 目录扫描、导入
 │   ├── foundation.css        # 基础 CSS 变量层（颜色、间距）
@@ -199,7 +234,15 @@ npm run package
 
 ## 更新日志
 
-### v0.2.0（当前版本）
+### v0.2.2（当前版本）
+
+- **🎬 幻灯片预览** — 自有渲染层按上游 `slides.css` 行级契约排版，1920×1080 固定纸面，`<!-- slide: cover -->` 等指令分页
+- **🖥️ 全屏放映** — 文档与幻灯片均可全屏演示：←/→ 翻页、`F` 切换全屏、点击左右半屏翻页
+- **📤 新增导出格式** — Word（`.docx`，零依赖 OOXML）、幻灯片 HTML（`.slides.html`，自带翻页与全屏）、幻灯片 PDF（1920×1080）与 PPTX（16:9）
+- **🧭 菜单调整** — 源码页右键只保留「预览 / 幻灯片预览」；预览面板内「全屏显示」置顶，导出项按文档/幻灯片模式区分
+- **🌐 中英双语** — 命令标题走 `package.nls.json` / `package.nls.zh-cn.json`，预览菜单文案随 VS Code 显示语言下发
+
+### v0.2.0
 
 - **🏗️ 架构重构** — 激活流程错误隔离、PreviewManager 重构、math/mermaid 设置变更自动实时同步
 - **🖱️ 右键上下文菜单** — 预览面板内直接导出 HTML/PDF、切换主题（含子菜单）、导入自定义主题

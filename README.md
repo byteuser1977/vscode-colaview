@@ -3,20 +3,25 @@
 [![VS Code](https://img.shields.io/badge/VS_Code-1.85%2B-007ACC?logo=visual-studio-code)](https://code.visualstudio.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.2.1-orange)](package.json)
+[![Version](https://img.shields.io/badge/Version-0.2.2-orange)](package.json)
 
-Rich Markdown preview & PDF/HTML export for VS Code — powered by [ColaMD](https://github.com/byteuser1977/ColaMD-extend) rendering engine (Milkdown-based WYSIWYG).
+Rich Markdown preview, slide deck and fullscreen presentation for VS Code — with PDF/HTML/Word/PPTX export, powered by [ColaMD](https://github.com/byteuser1977/ColaMD-extend) rendering engine (Milkdown-based WYSIWYG).
 
 ## Features
 
 - **WYSIWYG Preview** — Milkdown-powered read-only editor renders Markdown as rich text in real-time
+- **Slide Preview** — dedicated render layer reusing the upstream `slides.css` line contract; pages are split by `<!-- slide: cover -->`-style directives at a fixed 1920×1080
+- **Fullscreen Presentation** — present documents or slides fullscreen: ←/→ to page, `F` to toggle fullscreen, click either half to navigate
 - **Math Formulas** — KaTeX integration for inline `$...$` and display `$$...$$` expressions
 - **Mermaid Diagrams** — 17+ chart types: flowcharts, sequence, class, state, ER, Gantt, mind maps, etc.
-- **PDF Export** — Puppeteer headless Chrome renders A4 PDF with full theme styling
-- **HTML Export** — Standalone `.html` with embedded CSS, zero-dependency sharing
+- **PDF Export** — Puppeteer headless Chrome renders A4 PDF (slides: one 1920×1080 page each) with full theme styling
+- **HTML Export** — Standalone `.html` with embedded CSS, zero-dependency sharing (slides are saved as `.slides.html` with built-in paging and fullscreen)
+- **Word Export** — Zero-dependency OOXML `.docx` keeping heading levels, lists, tables, code blocks and quotes
+- **PPTX Export** — Native PowerPoint (16:9), one slide per page, zero dependencies
 - **4 Built-in Themes** — Light, Dark, Elegant, Newsprint + 2 custom themes (Academic Paper, Trae Blue)
 - **Custom Theme Directory** — Drop `.css` files into `.themes/` folder in your workspace root; they appear automatically in the theme menu
-- **Right-click Context Menu** — Export HTML/PDF, switch theme (with submenu), import custom theme — all from within the preview panel
+- **Right-click Context Menu** — Present, export, switch theme (with submenu), import custom theme — all from within the preview panel
+- **Bilingual UI** — Command titles and preview menu labels follow the VS Code display language (`package.nls.json` / `package.nls.zh-cn.json`)
 - **Plugin Toggle** — Enable/disable math and mermaid rendering via settings, changes sync to preview in real-time
 - **Live Sync** — 150ms debounced update while editing, experimental scroll sync between editor and preview
 
@@ -25,30 +30,48 @@ Rich Markdown preview & PDF/HTML export for VS Code — powered by [ColaMD](http
 1. Install the extension
 2. Open a `.md` file in VS Code
 3. `Ctrl+Shift+P` → **"ColaView MD: Show Preview"**
-4. Preview opens in a side panel with rich rendering
+4. Preview opens in a side panel; use **"Show Slides Preview"** for the slide deck
 
 ## Commands & Usage
 
 ### Command Palette (`Ctrl+Shift+P`)
 
-| Command | Description |
+| Command (Chinese UI / English UI) | Description |
 |---------|-------------|
-| `ColaView MD: Show Preview` | Open or focus the preview panel |
-| `ColaView MD: Export to PDF...` | Export current file as A4 PDF |
-| `ColaView MD: Export to HTML...` | Export as standalone HTML |
-| `ColaView MD: Switch Preview Theme...` | Choose from Light / Dark / Elegant / Newsprint |
-| `ColaView MD: Import Custom Theme...` | Load a `.css` file as custom theme |
+| `预览` / `Show Preview` | Open or focus the preview panel |
+| `幻灯片预览` / `Show Slides Preview` | Open the slide preview |
+| `全屏显示：文档` / `Present: Document Fullscreen` | Present the document fullscreen |
+| `全屏显示：幻灯片` / `Present: Slides Fullscreen` | Present the slides fullscreen |
+| `导出到 PDF...` / `Export to PDF...` | Export current file as A4 PDF |
+| `导出到 HTML...` / `Export to HTML...` | Export as standalone HTML |
+| `导出到 Word...` / `Export to Word...` | Export as `.docx` |
+| `幻灯片导出到 PDF...` / `Export Slides to PDF...` | Export slides as 1920×1080 PDF |
+| `幻灯片导出到 HTML...` / `Export Slides to HTML...` | Export slides as standalone HTML with paging/fullscreen |
+| `导出到 PPTX...` / `Export to PPTX...` | Export slides as native PowerPoint |
+| `切换预览主题...` / `Switch Preview Theme...` | Choose from Light / Dark / Elegant / Newsprint + custom |
+| `导入自定义主题...` / `Import Custom Theme...` | Load a `.css` file as custom theme |
 
-### Right-click Context Menu (in Preview)
+### Markdown Source Context Menu
 
-When the preview is open, right-click anywhere to access:
+Right-click inside a `.md` editor shows only two entries:
 
 | Menu Item | Description |
 |-----------|-------------|
-| **Export HTML** | Export current preview as standalone HTML |
-| **Export PDF** | Export current preview as A4 PDF |
-| **Theme ▸** | Submenu listing all built-in + custom themes (✓ marks active) |
-| **Import Theme...** | Open file picker to import a `.css` file |
+| **预览 / Preview** | Open the document preview panel |
+| **幻灯片预览 / Slides Preview** | Open the slide preview |
+
+### Preview Panel Context Menu
+
+Right-click anywhere inside the preview panel (**Present (Fullscreen)** is always first):
+
+| Document mode | Slides mode |
+|---------------|-------------|
+| **Present (Fullscreen)** | **Present (Fullscreen)** |
+| Export to PDF | Export to PDF |
+| Export to HTML | Export to HTML |
+| Export to Word | Export to PPTX |
+| Theme ▸ | Theme ▸ |
+| Import Theme… | Import Theme… |
 
 ## Themes
 
@@ -157,16 +180,28 @@ The WebView uses a strict Content-Security-Policy (CSP) with nonce-based script 
 ```
 src/
 ├── extension.ts              # Entry point (activate/deactivate), error isolation
-├── commands/commands.ts      # Command registration (showPreview, exportHTML, exportPDF, etc.)
+├── commands/commands.ts      # Command registration (preview, present, PDF/HTML/Word/PPTX export, themes)
 ├── preview/
-│   ├── preview-manager.ts    # WebView lifecycle, nonce CSP, message handling, debounce sync
+│   ├── preview-manager.ts    # WebView lifecycle, nonce CSP, message handling, document/slides modes
 │   └── webview/
 │       ├── index.html        # WebView template + context menu styles
-│       └── app.ts            # Milkdown/ColaMD init + context menu logic
+│       └── app.ts            # Milkdown/ColaMD init + context menu (per-mode entries)
+├── slides/
+│   ├── deck.ts               # `<!-- slide: … -->` directives → paginated slide AST
+│   ├── markdown.ts           # Lightweight Markdown parser (inline/block AST, shared with exports)
+│   ├── render.ts             # Stage HTML renderer + slides.css selector mapping + standalone doc
+│   └── slides.css            # Upstream slide layout stylesheet
+├── present/presenter.ts      # Fullscreen present window (system browser for real fullscreen)
 ├── export/
-│   ├── pdf-exporter.ts       # Puppeteer PDF generation (A4, print background)
+│   ├── pdf-exporter.ts       # Puppeteer PDF (A4 document / 1920×1080 slides)
 │   ├── html-exporter.ts      # Standalone HTML export (embedded CSS)
+│   ├── docx-exporter.ts      # Word export (block AST → DOCX)
+│   ├── pptx-exporter.ts      # PowerPoint export (slide AST → PPTX)
 │   └── css-collector.ts      # CSS variable extraction for export documents
+├── docx/docx-builder.ts      # Zero-dependency WordprocessingML builder
+├── pptx/
+│   ├── pptx-builder.ts       # Zero-dependency PresentationML builder
+│   └── zip.ts                # STORE-only ZIP packer (shared OOXML container)
 ├── themes/
 │   ├── theme-manager.ts      # Theme loading, switching, .themes/ directory scanning, import
 │   ├── foundation.css        # Base CSS variables (colors, spacing)
@@ -199,7 +234,15 @@ The project uses **esbuild** for bundling — all dependencies (including `@byte
 
 ## Changelog
 
-### v0.2.0 (Current)
+### v0.2.2 (Current)
+
+- **🎬 Slide Preview** — Dedicated render layer following the upstream `slides.css` line contract, fixed 1920×1080 pages split by `<!-- slide: cover -->`-style directives
+- **🖥️ Fullscreen Presentation** — Present documents or slides fullscreen: ←/→ to page, `F` to toggle fullscreen, click either half to navigate
+- **📤 New Export Formats** — Word (`.docx`, zero-dependency OOXML), slides HTML (`.slides.html` with paging/fullscreen), slides PDF (1920×1080) and PPTX (16:9)
+- **🧭 Menu Reorganization** — Source editor context menu keeps only Preview / Slides Preview; preview panel puts Present (Fullscreen) first and swaps export entries per document/slides mode
+- **🌐 Bilingual UI** — Command titles via `package.nls.json` / `package.nls.zh-cn.json`, preview menu labels sent by the extension host per VS Code display language
+
+### v0.2.0
 
 - **🏗️ Architecture Overhaul** — Error-isolated activation, refactored PreviewManager, runtime plugin toggle sync for math/mermaid settings
 - **🖱️ Right-Click Context Menu** — Export HTML/PDF, switch theme (with submenu), import custom theme — directly in the preview panel

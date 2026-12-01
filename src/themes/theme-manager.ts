@@ -145,6 +145,37 @@ export class ThemeManager {
     }
 
     /**
+     * 加载幻灯片版式表（上游 ColaMD-extend 的 slides.css）。
+     * 幻灯片预览、放映与 PDF 导出共用这一份，选择器映射在渲染层完成。
+     */
+    static loadSlidesCSS(): string {
+        const cssPath = path.join(getResDir(this.context, 'slides'), 'slides.css');
+        if (fs.existsSync(cssPath)) {
+            return fs.readFileSync(cssPath, 'utf-8');
+        }
+        return '';
+    }
+
+    /** 当前主题的合成 CSS（基础变量层 + 主题层）。 */
+    static loadThemeCSSForPreview(): string {
+        return this.loadFoundationCSS() + this.loadThemeCSS(this.getCurrentTheme());
+    }
+
+    /** 从已加载的主题 CSS 里取一个主色，供 PPTX 的 accent1 使用。 */
+    static getAccentColor(css: string): string | undefined {
+        const match = /--(?:accent-color|color-accent|link-color)\s*:\s*(#[0-9a-fA-F]{3,8})/.exec(css);
+        return match ? match[1] : undefined;
+    }
+
+    /** 从已加载的主题 CSS 里取正文字族（PPTX 字体名只认第一个具体的字族）。 */
+    static getBodyFontFamily(css: string): string | undefined {
+        const match = /--(?:font-body|font-family-base)\s*:\s*([^;]+);/.exec(css);
+        if (!match) return undefined;
+        const first = (match[1] ?? '').split(',')[0]?.trim().replace(/^["']|["']$/g, '');
+        return first && !/^(?:system-ui|-apple-system|sans-serif|serif|inherit)$/i.test(first) ? first : undefined;
+    }
+
+    /**
      * 导入自定义主题 — 复制到 .themes 目录并缓存
      * @param uri 源 CSS 文件 URI
      */

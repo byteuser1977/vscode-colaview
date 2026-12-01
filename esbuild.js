@@ -56,6 +56,8 @@ function copyResources() {
         { src: 'src/preview/webview/index.html', dst: 'out/preview/webview/index.html' },
         { src: 'src/themes/foundation.css', dst: 'out/themes/foundation.css' },
         { src: 'src/themes/built-in', dst: 'out/themes/built-in' },
+        // 幻灯片版式表（上游 slides.css）：预览/放映/PDF 共用
+        { src: 'src/slides/slides.css', dst: 'out/slides/slides.css' },
     ];
 
     // Copy ColaMD renderer CSS if available
