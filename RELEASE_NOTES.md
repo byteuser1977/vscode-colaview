@@ -2,15 +2,15 @@
 
 ## v0.4.0 (2026-12-01)
 
-### 🔧 Engine Upgrade — ColaMD 2.7.13-rc.1, No More Patches
+### 🔧 Engine Upgrade — ColaMD 2.8.2, No More Patches
 
-`@bytechain.cn/colamd` bumped from 2.7.12 to 2.7.13-rc.1. The CM6 multi-line replace-decoration fix (`block: true` for whole-line replace decorations — previously carried as a `patch-package` patch) is now native to the engine, extended upstream to tables and HTML blocks as well. The `patches/` directory is gone; `patch-package` remains wired through `postinstall` but finds nothing to apply.
+`@bytechain.cn/colamd` bumped from 2.7.11 to 2.8.2. The CM6 multi-line replace-decoration fix (`block: true` for whole-line replace decorations — previously carried as a `patch-package` patch) is now native to the engine, extended upstream to tables and HTML blocks as well. The `patches/` directory is gone; `patch-package` remains wired through `postinstall` but finds nothing to apply.
 
 ### 🎨 Mermaid Diagrams Drawn on the Page
 
 Diagrams used to sit on the theme's code-block background with colors derived from `--code-block-bg`/`--code-block-text`. But a mermaid fence is a whole-block replacement — there is no code block behind it — so Elegant and Bear (light pages with dark code blocks) rendered pale lines on the dark block, washed out against the page.
 
-Preview and HTML/PDF exports now derive the `--pele-*` tokens from the page colors (`--bg-color`/`--text-color`, mixed at 18%/28%/45% — the same ratios as the engine) and no longer paint a background behind the diagram, matching ColaMD-extend 2.7.13-rc.1. Light themes get dark lines on paper; dark themes get light lines on the dark page.
+Preview and HTML/PDF exports now derive the `--pele-*` tokens from the page colors (`--bg-color`/`--text-color`, mixed at 18%/28%/45% — the same ratios as the engine) and no longer paint a background behind the diagram, matching ColaMD-extend. Light themes get dark lines on paper; dark themes get light lines on the dark page.
 
 ### 🐛 Theme Variables Actually Apply Now
 
