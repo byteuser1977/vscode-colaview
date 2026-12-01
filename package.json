@@ -1,7 +1,7 @@
 {
   "name": "vscode-colaview",
   "displayName": "ColaView MD",
-  "version": "0.2.2",
+  "version": "0.3.3",
   "publisher": "bytechain",
   "description": "ColaMD Preview — Rich Markdown Preview & PDF/HTML Export for VSCode",
   "icon": "icon.png",
@@ -19,80 +19,46 @@
   "activationEvents": [
     "onLanguage:markdown",
     "onCommand:colaview.showPreview",
-    "onCommand:colaview.showSlides",
-    "onCommand:colaview.presentDocument",
-    "onCommand:colaview.presentSlides",
     "onCommand:colaview.exportPDF",
     "onCommand:colaview.exportHTML",
-    "onCommand:colaview.exportWord",
-    "onCommand:colaview.exportSlidesPDF",
-    "onCommand:colaview.exportSlidesHTML",
-    "onCommand:colaview.exportPPTX"
+    "onCommand:colaview.exportWord"
   ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
         "command": "colaview.showPreview",
-        "title": "%colaview.commands.showPreview%",
+        "title": "Show Preview",
         "icon": "$(open-preview)"
       },
       {
-        "command": "colaview.showSlides",
-        "title": "%colaview.commands.showSlides%",
-        "icon": "$(preview)"
-      },
-      {
-        "command": "colaview.presentDocument",
-        "title": "%colaview.commands.presentDocument%"
-      },
-      {
-        "command": "colaview.presentSlides",
-        "title": "%colaview.commands.presentSlides%"
-      },
-      {
         "command": "colaview.exportPDF",
-        "title": "%colaview.commands.exportPDF%",
+        "title": "Export to PDF...",
         "icon": "$(export)"
       },
       {
         "command": "colaview.exportHTML",
-        "title": "%colaview.commands.exportHTML%",
+        "title": "Export to HTML...",
         "icon": "$(export)"
       },
       {
         "command": "colaview.exportWord",
-        "title": "%colaview.commands.exportWord%"
-      },
-      {
-        "command": "colaview.exportSlidesPDF",
-        "title": "%colaview.commands.exportSlidesPDF%"
-      },
-      {
-        "command": "colaview.exportSlidesHTML",
-        "title": "%colaview.commands.exportSlidesHTML%"
-      },
-      {
-        "command": "colaview.exportPPTX",
-        "title": "%colaview.commands.exportPPTX%"
+        "title": "Export to Word...",
+        "icon": "$(export)"
       },
       {
         "command": "colaview.switchTheme",
-        "title": "%colaview.commands.switchTheme%"
+        "title": "Switch Preview Theme..."
       },
       {
         "command": "colaview.importTheme",
-        "title": "%colaview.commands.importTheme%"
+        "title": "Import Custom Theme..."
       }
     ],
     "menus": {
       "editor/title": [
         {
           "command": "colaview.showPreview",
-          "group": "navigation"
-        },
-        {
-          "command": "colaview.showSlides",
           "group": "navigation"
         }
       ],
@@ -102,7 +68,15 @@
           "group": "1_colaview"
         },
         {
-          "command": "colaview.showSlides",
+          "command": "colaview.exportPDF",
+          "group": "1_colaview"
+        },
+        {
+          "command": "colaview.exportHTML",
+          "group": "1_colaview"
+        },
+        {
+          "command": "colaview.exportWord",
           "group": "1_colaview"
         }
       ],
@@ -116,11 +90,7 @@
           "group": "1_colaview"
         },
         {
-          "command": "colaview.exportSlidesPDF",
-          "group": "1_colaview"
-        },
-        {
-          "command": "colaview.exportPPTX",
+          "command": "colaview.exportWord",
           "group": "1_colaview"
         }
       ]
@@ -130,43 +100,27 @@
       "properties": {
         "colaview.theme": {
           "type": "string",
-          "default": "light",
+          "default": "elegant",
           "enum": [
             "light",
             "dark",
             "elegant",
-            "newsprint"
+            "sepia",
+            "notion",
+            "bear",
+            "writer",
+            "solarized-dark",
+            "nord",
+            "gruvbox",
+            "dracula",
+            "midnight"
           ],
           "description": "Visual theme for preview and export"
-        },
-        "colaview.plugins.math": {
-          "type": "boolean",
-          "default": true,
-          "description": "Enable KaTeX math formula rendering"
-        },
-        "colaview.plugins.mermaid": {
-          "type": "boolean",
-          "default": true,
-          "description": "Enable Mermaid diagram rendering"
-        },
-        "colaview.pdfMethod": {
-          "type": "string",
-          "default": "puppeteer",
-          "enum": [
-            "puppeteer",
-            "webviewPrint"
-          ],
-          "description": "PDF export method"
         },
         "colaview.autoPreview": {
           "type": "boolean",
           "default": false,
           "description": "Auto show preview on opening Markdown"
-        },
-        "colaview.customThemesPath": {
-          "type": "string",
-          "default": "",
-          "description": "Custom theme CSS directory path"
         },
         "colaview.scrollSync": {
           "type": "boolean",
@@ -183,12 +137,18 @@
     "watch": "node esbuild.js --watch",
     "pretest": "npm run build",
     "test": "node ./out/test/runTest.js",
-    "package": "vsce package"
+    "package": "vsce package",
+    "postinstall": "patch-package"
   },
   "dependencies": {
-    "@bytechain.cn/colamd": "^1.5.2",
+    "@bytechain.cn/colamd": "2.7.13-rc.1",
+    "docx": "^9.15.2",
+    "katex": "^0.16.47",
     "mermaid": "^11.15.0",
-    "puppeteer-core": "^25.1.0"
+    "puppeteer-core": "^25.1.0",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5"
   },
   "devDependencies": {
     "@types/katex": "^0.16.8",
@@ -198,6 +158,7 @@
     "@vscode/vsce": "^3.0.0",
     "esbuild": "^0.28.0",
     "eslint": "^9.0.0",
+    "patch-package": "^8.0.1",
     "typescript": "^5.7.0"
   }
 }

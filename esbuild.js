@@ -54,7 +54,6 @@ async function build() {
 function copyResources() {
     const copies = [
         { src: 'src/preview/webview/index.html', dst: 'out/preview/webview/index.html' },
-        { src: 'src/themes/foundation.css', dst: 'out/themes/foundation.css' },
         { src: 'src/themes/built-in', dst: 'out/themes/built-in' },
         // 幻灯片版式表（上游 slides.css）：预览/放映/PDF 共用
         { src: 'src/slides/slides.css', dst: 'out/slides/slides.css' },
@@ -64,6 +63,24 @@ function copyResources() {
     const colamdCss = 'node_modules/@bytechain.cn/colamd/dist/lib/colamd.css';
     if (fs.existsSync(colamdCss)) {
         copies.push({ src: colamdCss, dst: 'out/preview/webview/colamd.css' });
+    }
+
+    // Copy static assets needed by the host-side renderers (Word export).
+    // These live in node_modules, which .vscodeignore strips from the vsix,
+    // so they must be copied into out/assets/ to survive packaging.
+    const katexCss = 'node_modules/katex/dist/katex.min.css';
+    if (fs.existsSync(katexCss)) {
+        copies.push({ src: katexCss, dst: 'out/assets/katex.min.css' });
+    }
+    // KaTeX 字体：Word 导出的公式截图页会把 katex.min.css 内联进 data: 页面，
+    // 相对字体 URL 解析不到，必须带上字体文件（运行时转 base64 内联）。
+    const katexFonts = 'node_modules/katex/dist/fonts';
+    if (fs.existsSync(katexFonts)) {
+        copies.push({ src: katexFonts, dst: 'out/assets/katex-fonts' });
+    }
+    const mermaidJs = 'node_modules/mermaid/dist/mermaid.min.js';
+    if (fs.existsSync(mermaidJs)) {
+        copies.push({ src: mermaidJs, dst: 'out/assets/mermaid.min.js' });
     }
 
     for (const { src, dst } of copies) {

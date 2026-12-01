@@ -1,5 +1,219 @@
 # Release Notes
 
+## v0.3.3 (2026-11-14)
+
+### 🔧 Engine Upgrade — ColaMD 2.7.13-rc.1, No More Patches
+
+`@bytechain.cn/colamd` bumped from 2.7.12 to 2.7.13-rc.1. The CM6 multi-line replace-decoration fix (`block: true` for whole-line replace decorations — previously carried as a `patch-package` patch) is now native to the engine, extended upstream to tables and HTML blocks as well. The `patches/` directory is gone; `patch-package` remains wired through `postinstall` but finds nothing to apply.
+
+### 🎨 Mermaid Diagrams Drawn on the Page
+
+Diagrams used to sit on the theme's code-block background with colors derived from `--code-block-bg`/`--code-block-text`. But a mermaid fence is a whole-block replacement — there is no code block behind it — so Elegant and Bear (light pages with dark code blocks) rendered pale lines on the dark block, washed out against the page.
+
+Preview and HTML/PDF exports now derive the `--pele-*` tokens from the page colors (`--bg-color`/`--text-color`, mixed at 18%/28%/45% — the same ratios as the engine) and no longer paint a background behind the diagram, matching ColaMD-extend 2.7.13-rc.1. Light themes get dark lines on paper; dark themes get light lines on the dark page.
+
+### 🐛 Theme Variables Actually Apply Now
+
+The built-in and custom theme files declare their variables on `:root`, but the engine writes the same variables on `body.theme-x` — higher specificity — so the theme files' values were silently ignored in the preview (their element rules did apply, giving a mix of old variables and new rules). Theme CSS is now injected as `:root, body.theme-x` so the file wins, and exports apply the same scoping.
+
+### 🎨 All 12 Built-in Themes Synced with ColaMD-extend
+
+The 12 theme files are byte-identical with ColaMD-extend's (the 2.7.12+ theme contract): refined border colors everywhere, Dark/Midnight/Writer gain strong and inline-code accent colors, Notion swaps link underlines for strong/URL colors, blockquote overrides trimmed (Dracula/Gruvbox/Nord/Midnight), Elegant drops the dead `--table-border` variable and horizontal blockquote padding (as do Sepia).
+
+### 🎨 Word Export: Readable Colors on White Paper
+
+Two rules mirrored from ColaMD-extend's `docx-style.ts`: dark themes fall back entirely to the light palette (light text on white paper is invisible), and light themes with a dark code block (Elegant/Bear) draw diagrams on white with the body text color instead of pale code-block text.
+
+## v0.3.2 (2026-11-07)
+
+### 🐛 PDF/HTML Export Fixed: `md is not defined`
+
+Exporting to PDF (or HTML) failed with "PDF export failed: md is not defined".
+
+**Root cause:** the export CSS injected by `patchExportHTML` is built as a JavaScript template literal, and a CSS comment inside it contained unescaped backticks (`` `.cm-md-mermaid` ``). The first backtick closed the template literal early, so the rest of the comment was parsed as JavaScript (`…template.cm - md - mermaid…`), throwing `ReferenceError: md is not defined` the moment an export ran.
+
+**Fix:** the backticks in the comment are escaped. The comment stays a comment and the export CSS is emitted verbatim.
+
+### 🐛 PDF/HTML Export: Mermaid Diagrams Centered Again
+
+Mermaid diagrams looked centered in the preview but sat flush against the left edge on paper.
+
+**Root cause:** the engine serializes a mermaid block as a class-stripped `<p><svg class="pele pele-…">…</svg></p>`. The export CSS added in v0.3.1 targeted `div:has(> svg.pele)`, which can never match a `<p>` wrapper, so its `text-align: center` was inert.
+
+**Fix:** centering now lives on `svg.pele` itself (`display: block; margin: 0 auto`), so it works regardless of whether the serializer emits a `<p>` or a `<div>`.
+
+### 🎨 Mermaid Diagram Background Matches ColaMD-extend
+
+Diagram colors are derived from the theme's code-block background (`--code-block-bg`), and in ColaMD the diagram is drawn on that block background. ColaView's preview and exports instead floated the diagram on the plain page background — most visible with Elegant and Bear, whose light pages pair with dark code blocks, so the dark diagram stood on white instead of on the dark block.
+
+The preview (`index.html`) now paints `.cm-md-mermaid` with the code-block background (6px radius, `0.8em 1em` padding), and the export CSS (`preview-manager.ts`) applies the same block to the serialized mermaid wrapper, so preview, PDF and HTML exports match ColaMD.
+
+### 🎨 Mermaid Colors Now Match the Preview in Every Theme
+
+With non-Elegant themes, diagrams in exported PDF/HTML used a different color set than the preview — nodes, edges and labels drifted toward pele's built-in light palette instead of the theme's own tones.
+
+**Root cause:** the export stylesheet re-declared the `--pele-*` color tokens on `div:has(> svg.pele)`, a selector that never matches the serialized `<p><svg class="pele">…</svg></p>` markup. The declarations were dead, and diagrams fell back to pele's defaults.
+
+**Fix:** exports now use the tokens that `buildExportHTML` already collects from the preview's `.cm-md-mermaid` into `:root` — those are the exact colors the preview renders with, including any explicit overrides from custom themes. The derived token block is injected only when the runtime values are missing (e.g. no rendered mermaid node at export time), so no theme-aware value is ever overwritten.
+
+### 🧹 Removed Ineffective Settings
+
+Four entries in the settings page did nothing, and they are now gone:
+
+- `colaview.plugins.math` / `colaview.plugins.mermaid` — no-ops since v0.3.0, because math and Mermaid are built into the engine and cannot be toggled.
+- `colaview.pdfMethod` / `colaview.customThemesPath` — never read by the extension (PDF always uses the local Chrome pipeline, themes always come from the workspace `.themes` directory).
+
+The dead `togglePlugin` message plumbing and no-op configuration listeners were removed with them. The settings page now shows only `colaview.theme`, `colaview.autoPreview` and `colaview.scrollSync`.
+
+### 🐛 Preview: Blocks No Longer Vanish After Viewing Their Source
+
+Clicking a rendered mermaid diagram or block formula reveals its source (per ColaMD-extend's block-widget rule); clicking away is supposed to re-render it — but the whole block silently disappeared instead.
+
+**Root cause:** the engine rendered mermaid diagrams and multi-line block math as *inline* replace decorations spanning multiple lines. CodeMirror 6 only honors such decorations when the tree is built from scratch (initial load); on incremental updates the widget is never recreated — the decoration comparison even reports the change, but the render layer skips it, leaving an empty block.
+
+**Fix:** whole-line-covering replace decorations now use `block: true` (mermaid always; block math when the range covers full lines). Verified in a headless browser: mermaid / multi-line math / tables all reveal source and restore correctly. Applied via `patch-package` (`patches/@bytechain.cn+colamd+2.7.11.patch`, wired through `postinstall`) and committed upstream to ColaMD-extend's `live-preview.ts`.
+
+### 🐛 Word Export: Formulas & Diagrams Now Render Correctly
+
+Two independent bugs made every formula/diagram image in the exported `.docx` broken:
+
+1. **Corrupt image data** — puppeteer v25's `screenshot()` returns a `Uint8Array`; `Uint8Array.toString('base64')` ignores the argument and emits a comma-joined decimal byte string (`137,80,78,…`), which is not base64. The `.docx` image parser rejected it, so formulas/diagrams appeared as `[公式 1]` placeholder text. Screenshots are now converted with `Buffer.from()`.
+2. **Wrong glyph fonts** — the screenshot page inlines `katex.min.css`, but its relative `url(fonts/*.woff2)` references cannot resolve on a `page.setContent` page (about:blank base URL), so KaTeX fell back to system fonts. KaTeX fonts are now inlined as base64 data URIs at render time; the build also copies the font files to `out/assets/katex-fonts/` for packaged installs.
+
+### 🎨 Exports Match the Preview's Theme Colors
+
+The engine's `colamd.css` carries per-theme body rules (`body.theme-x .cm-content .cm-md-strong`, inline code colors, heading colors, table header styling) that the exported semantic HTML could not match. These rules are now extracted from `colamd.css`, translated to semantic selectors (`body.theme-x .colamd-document strong` …), and injected into HTML/PDF exports — so exports match the preview (and ColaMD-extend) for all 12 built-in themes, including the ones whose accent rules only exist in the engine layer (sepia / dark / notion / midnight / writer).
+
+---
+
+## v0.3.1 (2026-11-07)
+
+### 🔧 Engine Upgrade — ColaMD 2.7.11
+
+`@bytechain.cn/colamd` bumped from 2.7.9 to 2.7.11, bringing upstream fixes: inline math inside table cells rendered as formulas, list indent handled purely by CSS, cursor alignment with multi-digit ordered lists, block-level widget layout (diagram height re-measured after async render), and Enter/Backspace restored to official CodeMirror commands.
+
+### 🐛 Windows Word Code Blocks Fixed (ColaMD-extend #202)
+
+Three Windows-only symptoms, one module:
+
+1. **Garbled code** — the mono font was written into all four `w:rFonts` slots; a macOS-only font made Word substitute the whole run with symbol glyphs. Now uses a platform mono font (Menlo / Consolas / DejaVu Sans Mono) plus a dedicated CJK `eastAsia` font so Chinese comments render properly.
+2. **Explicit left alignment** — code paragraphs inherited justified alignment, stretching every line to full width. Now explicitly left-aligned, single line spacing, with a light border and shading.
+3. **No spell-check squiggles** — `noProof` added to inline code and code block runs.
+
+### 🎨 Word Mermaid Diagrams Follow the Preview Theme
+
+Exported diagrams were hardcoded to mermaid's `neutral` theme. Diagram colors are now derived from the current theme's tokens — surface/border mixes at 18% / 28% / 45%, the same ratios the editor uses — with dark themes falling back to the light palette (same rule as body text).
+
+### 🐛 Inline Formulas No Longer Wrap in Word
+
+The rasterization viewport was widened to 2000px before measuring, so slightly-wide formulas are no longer line-wrapped by KaTeX inside the capture (port of ColaMD-extend's `MEASURE_WIDTH` fix).
+
+### 🐛 HTML/PDF Diagrams Follow Theme + No Zoom Controls
+
+- Export CSS now matches the serialized `<div><svg class="pele pele-…">` wrappers to restore the `--pele-*` variable mapping, so diagrams keep the theme's colors (port of ColaMD-extend a25b3f8).
+- The editor-only diagram zoom controls (`.pele-zoom`) are hidden in exports — Chromium print doesn't run scripts, so pele never gets the chance to remove them and they overlapped diagrams in PDFs (port of `print-layout.ts`).
+
+---
+
+## v0.3.0 (2026-11-06)
+
+### 🎨 Theme-Faithful Export
+
+Exports now inherit the current preview theme's visual styling. Previously, theme CSS targeted editor-only DOM selectors (`#editor .cm-content .cm-md-*`), which could not match the semantic HTML (`<h1>`, `<strong>`, `<code>`, `<table>`, `<blockquote>`...) produced by PDF/HTML/Word export — causing fonts, accent colors, table header styling and blockquote padding to fall back to defaults.
+
+The new `src/export/theme-style.ts` conversion layer fixes this by:
+
+- Mapping `.cm-md-*` decoration classes to semantic HTML tags (e.g. `.cm-md-strong` → `strong`, `.cm-md-inlinecode` → `code`, `.cm-md-atxheading1` → `h1`)
+- Extracting `:root` CSS variables and `.cm-content` font family / line-height tokens from the theme
+- Injecting the converted styles into PDF, HTML and Word exports so the output faithfully reflects the active preview theme
+
+### 📝 Word Export — `.docx`
+
+Reference implementation ported from [ColaMD-extend](https://github.com/byteuser1977/ColaMD-extend)'s `docx-export.ts`. Export any Markdown document to a high-fidelity Word document:
+
+- **Full structure** — headings, paragraphs, blockquotes, horizontal rules
+- **Inline styles** — bold, italic, strikethrough, inline code, links, `==highlight==`, footnotes
+- **Code blocks** — monospace with shaded background
+- **Lists** — ordered (with correct numbering), unordered, and task lists (`☑`/`☐`)
+- **Tables** — GFM tables with header shading and column alignment
+- **Images** — local, `data:` and remote (`http(s)`) images embedded natively
+- **KaTeX formulas** — inline/display math rasterized to images via headless Chrome + KaTeX
+- **Mermaid diagrams** — rasterized to images via headless Chrome + Mermaid
+
+The Word export runs entirely in the extension host (`docx` v9 → OOXML), parsing Markdown with `unified`/`remark-parse`/`remark-gfm`. Electron's `nativeImage` has been replaced with a pure-JS image dimension sniffer (`sniffImage`), so no DOM is required.
+
+**Usage** — Command Palette → "ColaView MD: Export to Word...", editor/explorer context menu, or preview right-click menu.
+
+New direct dependencies: `docx`, `katex`, `remark-parse`, `remark-gfm`, `unified`.
+
+### 🐛 PDF Blank Export Fixed
+
+The exported PDF was blank because `colamd.css`'s Electron desktop print rule
+
+```css
+@media print {
+  body > :not(#editor-region), #editor .code-copy-btn, ... { display: none !important }
+}
+```
+
+hides the entire exported `<article>` (which lives inside `<body>` without an `#editor-region` wrapper). The rule is now stripped from the inlined CSS at source, so both PDF and HTML export render correctly.
+
+### 🔧 Engine Upgrade — ColaMD 2.7.9 (CodeMirror 6)
+
+This release upgrades the entire rendering engine from Milkdown/ProseMirror to **CodeMirror 6** via `@bytechain.cn/colamd@2.7.9`. This is a major version jump (from `^1.5.2` to `^2.7.9`) with fundamentally different architecture:
+
+**Source Buffer as Single Source of Truth** — Unlike ProseMirror's document model which could silently serialize Markdown back, CodeMirror 6 treats the raw source buffer as the canonical state. Export operations use buffer content directly, guaranteeing zero serialization loss.
+
+**Async Export Pipeline** — `buildExportHTML()` now returns a Promise. Internally it calls `ensureAllPluginsRendered()` first, waiting for Mermaid diagrams and KaTeX fonts to finish before producing the final HTML. The WebView → extension handshake remains identical (message passing), but the WebView side now properly awaits completion.
+
+**New CM6 DOM Structure** — The preview container changed from `.ProseMirror` to `.cm-editor` / `.cm-scroller` / `.cm-content`. Scroll sync had to be retargeted from `#editor` to `.cm-scroller`.
+
+### 🎨 12 Built-in Themes
+
+| Theme | Style |
+|-------|-------|
+| **Light** | Clean white, blue accents |
+| **Dark** | GitHub Dark palette |
+| **Elegant** *(new default)* | Warm serif, beige tones |
+| **Sepia** | Warm sepia, paper texture |
+| **Notion** | Not.so MCP minimalism |
+| **Bear** | Bear.app note style |
+| **Writer** | Monospace-friendly |
+| **Solarized Dark** | Ethan Schoonover palette |
+| **Nord** | Arctic blue |
+| **Gruvbox** | Retro 80s terminal |
+| **Dracula** | Zeno Rocha vibrant dark |
+| **Midnight** | Deep navy + gold |
+
+*Newsprint was removed* — it is not part of ColaMD 2.7.9. Users with `colaview.theme: "newsprint"` will get the default ("elegant").
+
+### 🗑️ Plugin Toggle Deprecated
+
+`colaview.plugins.math` and `colaview.plugins.mermaid` are now **no-ops**. Math and Mermaid are integral parts of the CodeMirror 6 engine — they cannot be independently disabled. The settings remain in `package.json` for backward compatibility but have no effect at runtime.
+
+### 📦 Build Size
+
+| | v0.2.0 | v0.3.0 |
+|--|-------|-------|
+| Extension (`out/extension.js`) | ~28KB | ~30KB |
+| WebView (`out/preview/webview/app.js`) | ~50KB | ~3.4MB |
+| WebView (gzip) | ~15KB | ~400KB |
+
+The WebView bundle grew significantly because it now includes the full CodeMirror 6 + Mermaid + KaTeX rendering engine inlined via esbuild IIFE. The extension side stays lean.
+
+### ⚠️ Security Model Change
+
+CSP was relaxed from nonce-based to `'unsafe-inline'` for both `style-src` and `script-src`. This is required by CodeMirror 6 (dynamic inline styles) and esbuild IIFE format. Sandbox isolation via `asWebviewUri()` remains intact.
+
+### 📄 KaTeX Fonts
+
+No more font resource path management headaches. KaTeX fonts are base64-encoded inside `colamd.css` — they work in WebView preview, HTML export, and PDF export without any additional configuration.
+
+### Files Changed
+10 files changed — 2,438 insertions, 912 deletions
+
+---
+
 ## v0.2.0 (2025-05-30)
 
 ### 🏗️ Architecture Overhaul

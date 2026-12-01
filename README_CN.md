@@ -3,75 +3,56 @@
 [![VS Code](https://img.shields.io/badge/VS_Code-1.85%2B-007ACC?logo=visual-studio-code)](https://code.visualstudio.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.2.2-orange)](package.json)
+[![Version](https://img.shields.io/badge/Version-0.3.3-orange)](package.json)
 
-VS Code 富文本 Markdown 预览、幻灯片放映与 PDF/HTML/Word/PPTX 导出扩展 — 基于 [ColaMD](https://github.com/byteuser1977/ColaMD-extend) 渲染引擎（Milkdown 所见即所得）。
+VS Code 富文本 Markdown 预览与 PDF/HTML/Word 导出扩展 — 基于 [ColaMD](https://github.com/byteuser1977/ColaMD-extend) 渲染引擎（CodeMirror 6 内核）。
 
 ## 功能特性
 
-- **所见即所得预览** — 基于 Milkdown 的只读编辑器，实时渲染 Markdown 富文本
-- **幻灯片预览** — 自有渲染层（复用上游 `slides.css` 行级契约），按 `<!-- slide: cover -->` 一类指令分页，每页固定 1920×1080
-- **全屏放映** — 文档与幻灯片都可全屏演示：幻灯片 ←/→ 翻页、`F` 切换全屏、点击左右半屏翻页
-- **数学公式** — KaTeX 集成，支持行内 `$...$` 和块级 `$$...$$` 公式
+- **所见即所得预览** — CodeMirror 6 驱动的只读编辑器，实时渲染 Markdown 富文本。源码缓冲区是唯一真相，导出零序列化损耗
+- **数学公式** — KaTeX 集成，支持行内 `$...$` 和块级 `$$...$$` 公式（字体通过 base64 内联）
 - **Mermaid 图表** — 17+ 种图表：流程图、时序图、类图、状态图、ER 图、甘特图、思维导图等
-- **PDF 导出** — Puppeteer 无头 Chrome 生成 A4 PDF（幻灯片为 1920×1080 每页一张），完整保留主题样式
-- **HTML 导出** — 独立 `.html` 文件，内嵌 CSS，零依赖分享（幻灯片另存为 `.slides.html`，自带翻页与全屏）
-- **Word 导出** — 零依赖 OOXML 生成 `.docx`，保留标题层级、列表、表格、代码块与引用
-- **PPTX 导出** — 原生 PowerPoint（16:9），逐页幻灯片，零依赖
-- **4 套内置主题** — Light、Dark、Elegant、Newsprint + 2 套自定义主题（学术论文、Trae Blue）
+- **PDF 导出** — Puppeteer 无头 Chrome 生成 A4 PDF，完整保留主题样式
+- **HTML 导出** — 独立 `.html` 文件，内嵌 CSS 和字体，零依赖分享
+- **Word 导出** — 高保真 `.docx`，支持标题、列表、表格、图片、代码块、脚注，及 KaTeX/Mermaid 转图
+- **导出保留主题样式** — PDF/HTML/Word 导出继承当前预览主题的字体、强调色、表格样式和引用块内边距
+- **12 套内置主题** — Light、Dark、Elegant、Sepia、Notion、Bear、Writer、Solarized Dark、Nord、Gruvbox、Dracula、Midnight
 - **自定义主题目录** — 在工作区根目录 `.themes/` 文件夹中放入 `.css` 文件即可自动识别
-- **右键上下文菜单** — 预览面板内直接全屏显示、导出、切换主题（含子菜单）、导入自定义主题
-- **中英双语** — 命令与预览菜单按 VS Code 显示语言自动切换（`package.nls.json` / `package.nls.zh-cn.json`）
-- **插件开关** — 通过设置在运行时动态启用/禁用数学公式和 Mermaid 渲染，配置变更实时同步到预览
+- **右键上下文菜单** — 预览面板内直接导出 HTML/PDF、切换主题（含子菜单）、导入自定义主题
 - **实时同步** — 编辑后 150ms 防抖更新，实验性编辑器/预览滚动同步
+- **源码保真** — 原始 Markdown 字节原样保留；导出直接使用缓冲区内容，无序列化损耗
 
 ## 快速开始
 
 1. 安装扩展
 2. 在 VS Code 中打开 `.md` 文件
-3. `Ctrl+Shift+P` → **"ColaView MD: Show Preview"（预览）**
-4. 侧边栏打开富文本预览；需要放映时执行 **"幻灯片预览"**
+3. `Ctrl+Shift+P` → **"ColaView MD: Show Preview"**
+4. 侧边栏打开富文本预览
 
 ## 命令与使用方式
 
 ### 命令面板 (`Ctrl+Shift+P`)
 
-| 命令（中文界面 / 英文界面） | 说明 |
+| 命令 | 说明 |
 |------|------|
-| `预览` / `Show Preview` | 打开或聚焦预览面板 |
-| `幻灯片预览` / `Show Slides Preview` | 打开幻灯片预览 |
-| `全屏显示：文档` / `Present: Document Fullscreen` | 文档模式全屏放映 |
-| `全屏显示：幻灯片` / `Present: Slides Fullscreen` | 幻灯片模式全屏放映 |
-| `导出到 PDF...` / `Export to PDF...` | 导出为 A4 PDF |
-| `导出到 HTML...` / `Export to HTML...` | 导出为独立 HTML |
-| `导出到 Word...` / `Export to Word...` | 导出为 `.docx` |
-| `幻灯片导出到 PDF...` / `Export Slides to PDF...` | 幻灯片导出为 1920×1080 PDF |
-| `幻灯片导出到 HTML...` / `Export Slides to HTML...` | 幻灯片导出为带翻页/全屏的独立 HTML |
-| `导出到 PPTX...` / `Export to PPTX...` | 幻灯片导出为原生 PowerPoint |
-| `切换预览主题...` / `Switch Preview Theme...` | 切换主题：Light / Dark / Elegant / Newsprint + 自定义 |
-| `导入自定义主题...` / `Import Custom Theme...` | 导入 `.css` 自定义主题 |
+| `ColaView MD: Show Preview` | 打开或聚焦预览面板 |
+| `ColaView MD: Export to PDF...` | 导出为 A4 PDF |
+| `ColaView MD: Export to HTML...` | 导出为独立 HTML |
+| `ColaView MD: Export to Word...` | 导出为 `.docx` Word 文档 |
+| `ColaView MD: Switch Preview Theme...` | 切换主题：12 套内置 + 自定义 |
+| `ColaView MD: Import Custom Theme...` | 导入 `.css` 自定义主题 |
 
-### Markdown 源码页右键菜单
+### 右键上下文菜单（预览面板内）
 
-在 `.md` 编辑器内右键只显示两项：
+预览面板打开后，任意位置右键可访问：
 
 | 菜单项 | 说明 |
 |--------|------|
-| **预览** | 打开文档预览面板 |
-| **幻灯片预览** | 打开幻灯片预览 |
-
-### 预览面板右键菜单
-
-预览面板打开后，任意位置右键可访问（**全屏显示**固定排在最前面）：
-
-| 文档模式 | 幻灯片模式 |
-|----------|------------|
-| **全屏显示** | **全屏显示** |
-| 导出到 PDF | 导出到 PDF |
-| 导出到 HTML | 导出到 HTML |
-| 导出到 Word | 导出到 PPTX |
-| 主题 ▸ | 主题 ▸ |
-| 导入主题… | 导入主题… |
+| **Export HTML** | 将当前预览导出为独立 HTML |
+| **Export PDF** | 将当前预览导出为 A4 PDF |
+| **Export Word** | 将当前预览导出为 `.docx` Word 文档 |
+| **Theme ▸** | 子菜单列出所有内置 + 自定义主题（✓ 标记当前激活） |
+| **Import Theme...** | 打开文件选择器导入 `.css` 文件 |
 
 ## 主题
 
@@ -82,7 +63,15 @@ VS Code 富文本 Markdown 预览、幻灯片放映与 PDF/HTML/Word/PPTX 导出
 | **Light** | 干净白底，蓝色调 | 通用、文档 |
 | **Dark** | GitHub Dark 配色 | 夜间编程 |
 | **Elegant** | 暖色衬线，米色基调 | 学术论文、长文 |
-| **Newsprint** | 衬线排版，印刷质感 | 打印、正式文档 |
+| **Sepia** | 暖褐色调，纸质质感 | 长时间阅读、护眼 |
+| **Notion** | Not.so MCP 风格 | 类 Notion 极简风 |
+| **Bear** | Bear.app 笔记风格 | 笔记、随笔 |
+| **Writer** | 等宽友好 | 技术文档、含代码多的文档 |
+| **Solarized Dark** | Ethan Schoonover 调色板 | 低对比深色编码 |
+| **Nord** | 北极蓝调色板 | 沉静专注写作 |
+| **Gruvbox** | 复古 80 年代终端风 | 怀旧、高对比 |
+| **Dracula** | Zeno Rocha 调色板 | 活力深色主题 |
+| **Midnight** | 深蓝 + 金色点缀 | 夜间写作、高级感 |
 
 ### 自定义主题
 
@@ -106,7 +95,7 @@ my-project/
 通过命令面板或设置切换：
 
 ```json
-{ "colaview.theme": "dark" }
+{ "colaview.theme": "nord" }
 ```
 
 导入自定义 CSS：`Ctrl+Shift+P` → "ColaView MD: Import Custom Theme..." 或右键菜单 → "Import Theme..."
@@ -115,12 +104,8 @@ my-project/
 
 | 配置 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
-| `colaview.theme` | `string` | `"light"` | 预览主题：`light`、`dark`、`elegant`、`newsprint` 或任意自定义主题名 |
-| `colaview.plugins.math` | `boolean` | `true` | 启用 KaTeX 数学公式渲染 |
-| `colaview.plugins.mermaid` | `boolean` | `true` | 启用 Mermaid 图表渲染 |
-| `colaview.pdfMethod` | `string` | `"puppeteer"` | PDF 引擎：`puppeteer` 或 `webviewPrint` |
+| `colaview.theme` | `string` | `"elegant"` | 预览主题：`light`、`dark`、`elegant`、`sepia`、`notion`、`bear`、`writer`、`solarized-dark`、`nord`、`gruvbox`、`dracula`、`midnight` 或任意自定义主题名 |
 | `colaview.autoPreview` | `boolean` | `false` | 打开 `.md` 文件时自动显示预览 |
-| `colaview.customThemesPath` | `string` | `""` | 自定义主题 CSS 目录路径 |
 | `colaview.scrollSync` | `boolean` | `false` | **实验性功能** — 启用编辑器与预览面板的滚动同步 |
 
 ## 支持的语法
@@ -156,22 +141,22 @@ graph LR
 ```
 ┌─────────────┐     postMessage      ┌──────────────────┐
 │  Extension   │ ◄──────────────────► │    WebView        │
-│  (Node.js)   │                      │  (Milkdown/       │
-│              │   raw markdown ──►   │   ColaMD editor)  │
+│  (Node.js)   │                      │  (CodeMirror 6/  │
+│              │   raw markdown ──►   │   ColaMD 渲染器)  │
 │  ThemeManager│   theme/css ──►      │                   │
-│  Exporters   │   ◄── rendered HTML  │  只读 WYSIWYG     │
-│              │                      │  + 右键上下文菜单  │
+│  Exporters   │   ◄── 完整 HTML      │  只读富文本预览    │
+│              │                      │  + 右键上下文菜单   │
 └─────────────┘                      └──────────────────┘
 ```
 
-**核心设计：** 扩展端将原始 Markdown 发送到 WebView，由 Milkdown（通过 ColaMD）渲染为只读所见即所得编辑器。导出时，WebView 将渲染后的 HTML 返回给扩展端。WebView 同时承载右键上下文菜单，提供快捷的导出和主题操作入口。
+**核心设计：** 扩展端将原始 Markdown 发送到 WebView，由 ColaMD（CodeMirror 6 内核）渲染为只读富文本预览。源码缓冲区是唯一真相，导出时直接使用缓冲区内容，零序列化损耗。导出时，WebView 异步构建完整独立 HTML（含 KaTeX 字体、Mermaid SVG、主题 CSS），返回给扩展端。
 
 ### 安全模型
 
-WebView 采用严格的内容安全策略（CSP），配合 nonce 机制加载脚本：
+WebView 采用严格的内容安全策略（CSP）：
 
-1. 扩展每次创建面板时生成随机 `nonce` 值
-2. CSP 仅允许匹配该特定 `nonce` 的脚本执行
+1. `style-src 'unsafe-inline'` — CodeMirror 6 动态样式和 KaTeX 内联字体需要
+2. `script-src 'unsafe-inline'` — esbuild IIFE 打包格式需要
 3. 所有资源 URI 通过 `webview.asWebviewUri()` 解析，实现沙箱隔离
 4. 即使 Markdown 内容包含恶意脚本也能防止 XSS 注入
 
@@ -180,33 +165,24 @@ WebView 采用严格的内容安全策略（CSP），配合 nonce 机制加载�
 ```
 src/
 ├── extension.ts              # 入口（activate/deactivate），错误隔离
-├── commands/commands.ts      # 命令注册（预览、放映、PDF/HTML/Word/PPTX 导出、主题）
+├── commands/commands.ts      # 命令注册（showPreview, exportHTML, exportPDF 等）
 ├── preview/
-│   ├── preview-manager.ts    # WebView 生命周期、nonce CSP、消息处理、文档/幻灯片双模式
+│   ├── preview-manager.ts    # WebView 生命周期、消息处理、防抖同步
 │   └── webview/
 │       ├── index.html        # WebView 模板 + 右键菜单样式
-│       └── app.ts            # Milkdown/ColaMD 初始化 + 右键菜单（按模式出项）
-├── slides/
-│   ├── deck.ts               # `<!-- slide: … -->` 指令 → 分页后的幻灯片 AST
-│   ├── markdown.ts           # 轻量 Markdown 解析（行内/块级 AST，幻灯片与导出共用）
-│   ├── render.ts             # 舞台 HTML 渲染 + slides.css 选择器映射 + 独立文档
-│   └── slides.css            # 上游幻灯片版式表
-├── present/presenter.ts      # 全屏放映窗口（交给系统浏览器，拿得到真全屏）
+│       └── app.ts            # ColaMD (CM6) 初始化 + 右键菜单 + 滚动同步
 ├── export/
-│   ├── pdf-exporter.ts       # Puppeteer PDF（A4 文稿 / 1920×1080 幻灯片）
+│   ├── pdf-exporter.ts       # Puppeteer PDF 生成（A4、保留背景）
 │   ├── html-exporter.ts      # 独立 HTML 导出（内嵌 CSS）
-│   ├── docx-exporter.ts      # Word 导出（块级 AST → DOCX）
-│   ├── pptx-exporter.ts      # PowerPoint 导出（幻灯片 AST → PPTX）
-│   └── css-collector.ts      # CSS 变量提取（用于导出文档）
-├── docx/docx-builder.ts      # 零依赖 WordprocessingML 生成
-├── pptx/
-│   ├── pptx-builder.ts       # 零依赖 PresentationML 生成
-│   └── zip.ts                # STORE 方式 ZIP 打包（OOXML 包体共用）
+│   ├── docx-exporter.ts      # Word (.docx) 导出（docx + remark-parse/remark-gfm）
+│   ├── render-export-images.ts # KaTeX/Mermaid → PNG（无头 Chrome）用于 Word 导出
+│   └── theme-style.ts        # 主题 CSS → 语义化 HTML 样式转换器（供导出使用）
 ├── themes/
 │   ├── theme-manager.ts      # 主题加载、切换、.themes/ 目录扫描、导入
 │   ├── foundation.css        # 基础 CSS 变量层（颜色、间距）
-│   └── built-in/             # light.css, dark.css, elegant.css, newsprint.css
-└── types.ts                  # 共享类型定义
+│   └── built-in/             # 12 套内置主题（light.css, dark.css, elegant.css, sepia.css, ...）
+└── types/
+    └── colamd-renderer.d.ts  # ColaMD 2.7.9 npm 包本地类型声明
 ```
 
 ## 开发
@@ -217,12 +193,12 @@ cd vscode-colaview
 npm install
 
 # 构建（esbuild 将所有依赖打包到 out/）
-npm run compile
+npm run build
 
 # 监听模式
 npm run watch
 
-# 打包 .vsix（约 206KB，无需 node_modules）
+# 打包 .vsix
 npm run package
 
 # 调试：在 VS Code 中按 F5 启动扩展开发宿主
@@ -230,17 +206,53 @@ npm run package
 
 ### 构建系统
 
-项目使用 **esbuild** 打包 — 所有依赖（包括 `@bytechain.cn/colamd`、`katex`、`mermaid`、`puppeteer`）均内联到 `out/extension.js`。构建时自动复制资源文件（CSS、WebView HTML/JS）到 `out/` 目录。最终 VSIX 约 206KB，零外部依赖。
+项目使用 **esbuild** 打包 — 扩展端（`out/extension.js`）是一个仅依赖 VS Code API 的小型 CJS bundle。WebView 端（`out/preview/webview/app.js`）是包含完整 ColaMD 2.7.13-rc.1 渲染引擎（CodeMirror 6 + Mermaid + KaTeX）的 IIFE bundle — 未压缩约 3.5MB，gzip 后约 400KB。构建时自动复制资源文件（CSS、WebView HTML、KaTeX 样式表、Mermaid 脚本）到 `out/` 目录，确保打包安装后功能正常。
 
 ## 更新日志
 
-### v0.2.2（当前版本）
+### v0.3.3（当前版本）
 
-- **🎬 幻灯片预览** — 自有渲染层按上游 `slides.css` 行级契约排版，1920×1080 固定纸面，`<!-- slide: cover -->` 等指令分页
-- **🖥️ 全屏放映** — 文档与幻灯片均可全屏演示：←/→ 翻页、`F` 切换全屏、点击左右半屏翻页
-- **📤 新增导出格式** — Word（`.docx`，零依赖 OOXML）、幻灯片 HTML（`.slides.html`，自带翻页与全屏）、幻灯片 PDF（1920×1080）与 PPTX（16:9）
-- **🧭 菜单调整** — 源码页右键只保留「预览 / 幻灯片预览」；预览面板内「全屏显示」置顶，导出项按文档/幻灯片模式区分
-- **🌐 中英双语** — 命令标题走 `package.nls.json` / `package.nls.zh-cn.json`，预览菜单文案随 VS Code 显示语言下发
+- **🔧 引擎升级 — ColaMD 2.7.13-rc.1，告别补丁** — CM6 整行 replace 装饰的 `block: true` 修复（此前靠 `patch-package` 固化）已随引擎原生发布，并扩展到表格与 HTML 块；`patches/` 目录已移除。引擎自身的 mermaid 配色也已页面化。
+- **🎨 Mermaid 图画在页面上** — 预览与 HTML/PDF 导出的 `--pele-*` 令牌改由页面颜色（`--bg-color`/`--text-color`，18%/28%/45% 混合）推导，不再按代码块配色、不再给图铺代码块底色，与 ColaMD-extend 2.7.13-rc.1 一致。Elegant/Bear 此前把浅色线条画在深色代码块上，差异最明显。
+- **🐛 主题变量真正生效** — 引擎把同一批变量写在 `body.theme-x`（特异性 0,1,1）上，永远压过注入的 `:root`（0,1,0），主题文件里的变量值在预览中一直被忽略。主题 CSS 现以 `:root, body.theme-x` 注入；导出端同样处理。
+- **🎨 12 套内置主题与 ColaMD-extend 同步** — 全部主题边框色微调；Dark/Midnight/Writer 新增加粗/行内代码强调色；Notion 以 strong/URL 颜色替代链接下划线；引用块覆盖规则精简；Elegant 移除失效的 `--table-border` 变量。
+- **🎨 Word 导出：白纸上的可读配色** — 深色主题整体回落浅色板；浅色主题配深色代码块（Elegant/Bear）时图表以白底 + 正文色绘制。
+
+### v0.3.2
+
+- **🐛 修复 PDF/HTML 导出失败（`md is not defined`）** — 导出时报 "PDF export failed: md is not defined"：导出样式模板字符串里的一段 CSS 注释含未转义的反引号，提前闭合了模板字面量，剩余注释被当成 JavaScript 解析。现已转义反引号，注释保持为注释。
+- **🐛 修复 PDF/HTML 导出中 Mermaid 图未居中** — 引擎把 mermaid 块序列化成不带类名的 `<p><svg class="pele pele-…">…</svg></p>`，此前的 `div:has(> svg.pele)` 导出规则匹配不到，居中在纸面上失效。现把居中规则落到 `svg.pele` 自身（`display: block; margin: 0 auto`），与父级是 `<p>` 还是 `<div>` 无关。
+- **🎨 Mermaid 图背景色与 ColaMD-extend 一致** — 图表配色按主题的代码块底色（`--code-block-bg`）推导，ColaMD 中图就画在这块底色上。预览与 HTML/PDF 导出现在同样给图加代码块底色（6px 圆角、`0.8em 1em` 内边距），不再浮在浅色页面上；Elegant/Bear（浅色页面配深色代码块）此前差异最明显。
+- **🎨 修复非 Elegant 主题导出后 Mermaid 图内配色与预览不一致** — 导出端此前在 `div:has(> svg.pele)` 上重新声明 `--pele-*`，而引擎序列化出来的是 `<p><svg class="pele">` 结构，选择器从不命中，图只能落回 pele 内置浅色配色（深色主题下节点/连线/文字明显偏色）。现改为直接使用 `buildExportHTML` 从预览 `.cm-md-mermaid` 收集进 `:root` 的运行时令牌；仅在确实缺失时才按引擎同一公式补一份兜底。
+- **🧹 移除无效配置项** — `colaview.plugins.math` / `colaview.plugins.mermaid`（自 v0.3.0 起无实际作用）与 `colaview.pdfMethod` / `colaview.customThemesPath`（从未被读取）已移除；保留 `colaview.theme`、`colaview.autoPreview`、`colaview.scrollSync`。
+- **🐛 修复预览中块级内容「看源码后消失」** — 引擎 bug（跨行 inline replace 装饰在 CM6 增量更新时不会被重建）：点击 mermaid 图 / 多行块公式查看源码后再点走，整块内容不再消失。通过 `patch-package` 固化补丁，修复同步提交到 ColaMD-extend 上游。
+- **🐛 修复 Word 导出图片损坏** — puppeteer v25 截图返回 `Uint8Array`，此前的 base64 转换产出的是逗号十进制串，`.docx` 里公式/图表全部变成占位文本。现改用 `Buffer.from()` 转换。
+- **🐛 修复 Word 公式字形错乱** — KaTeX 字体以 base64 内联进截图页（相对 `fonts/*.woff2` 路径无法解析），公式以正确的 KaTeX 字体渲染。
+- **🎨 导出正文颜色与预览一致** — 引擎 colamd.css 中各主题的正文差异化规则（加粗/行内代码/标题配色）被翻译为语义化选择器并注入 HTML/PDF 导出，覆盖全部 12 套主题。
+
+### v0.3.1
+
+- **🔧 引擎升级 — ColaMD 2.7.11** — 表格单元格内的行内公式成图、列表缩进纯 CSS 分派、块级 widget 布局修复、回车/退格回归 CM6 官方命令。
+- **🎨 Word 导出 Mermaid 配色跟随主题** — 图表配色从当前预览主题令牌推导（深色主题回落浅色），替代原来写死的 mermaid `neutral`。
+- **🐛 修复 Windows 下 Word 代码块乱码** — 等宽字体写入全部四个 `w:rFonts` 槽位 + 单独的 CJK `eastAsia` 中文字体、显式左对齐、浅色边框、`noProof`（移植 ColaMD-extend #202）。
+- **🐛 修复行内公式在 Word 导出中被折行** — 截图前测量视口加宽到 2000px。
+- **🐛 HTML/PDF 导出图表配色跟随主题 + 不再带缩放控件** — 导出 CSS 命中序列化后的 pele SVG 包裹结构恢复 `--pele-*` 变量映射；纸面上隐藏编辑器专属缩放控件。
+
+### v0.3.0
+
+- **📝 Word 导出（`.docx`）** — 从 ColaMD-extend 移植。高保真 Word 导出，支持标题、段落、行内样式、代码块、列表、表格、引用块、水平线、图片、脚注，以及 KaTeX/Mermaid 转图。
+- **🎨 导出保留主题样式** — 新增 `theme-style.ts` 转换模块，将编辑器专属选择器（`#editor .cm-content .cm-md-*`）映射为语义化 HTML 选择器，PDF/HTML/Word 导出继承当前预览主题的字体、强调色、表格表头样式和引用块内边距。
+- **🐛 修复 PDF 导出空白** — 剥离 ColaMD 的 Electron `@media print` 规则（该规则会隐藏导出的 `<article>` 元素），PDF（和 HTML）导出不再空白。
+- **🐛 修复 HTML 导出主题样式失效** — 修复导出 HTML 因编辑器专属选择器无法匹配而丢失主题样式的问题。
+- **📦 新增依赖** — `docx`、`katex`、`remark-parse`、`remark-gfm`、`unified`。
+- **🔧 引擎升级 — ColaMD 2.7.9（CodeMirror 6）** — 从 Milkdown/ProseMirror 迁移到 CodeMirror 6。源码缓冲区成为唯一真相，导出零序列化损耗
+- **🎨 12 套内置主题** — 从 4 套扩展到 12 套：Light、Dark、Elegant、Sepia、Notion、Bear、Writer、Solarized Dark、Nord、Gruvbox、Dracula、Midnight。默认主题改为 Elegant
+- **📤 异步 HTML 导出** — `buildExportHTML()` 变为异步，自动等待 Mermaid 图表和 KaTeX 字体渲染完成后再产出最终 HTML
+- **🗑️ 移除插件开关** — 数学公式和 Mermaid 已内置于 ColaMD 引擎；`colaview.plugins.math` 和 `colaview.plugins.mermaid` 配置项不再生效
+- **📰 移除 Newsprint 主题** — Newsprint 在 ColaMD 2.7.9 中不存在
+- **🔄 DOM 结构变更** — 预览容器使用 `.cm-editor` / `.cm-scroller` / `.cm-content` 替代 `.ProseMirror`。滚动同步目标更新为 `.cm-scroller`
+- **📦 依赖升级** — `@bytechain.cn/colamd` 从 `^1.5.2` 升级到 `^2.7.9`。2.7.9 npm 包未发布 `.d.ts` 文件，本地补充类型声明
+- **🖼️ KaTeX 字体内联** — KaTeX 字体 base64 编码在 `colamd.css` 中，PDF 导出无需额外资源路径
 
 ### v0.2.0
 

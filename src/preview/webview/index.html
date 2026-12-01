@@ -3,40 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://cdn.jsdelivr.net vscode-webview-resource:; script-src 'unsafe-inline' vscode-webview-resource:; font-src https://cdn.jsdelivr.net vscode-webview-resource: data:; img-src file: data: vscode-webview-resource: https:; connect-src https: vscode-webview-resource:;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' vscode-webview-resource:; script-src 'unsafe-inline' vscode-webview-resource:; font-src vscode-webview-resource: data:; img-src file: data: vscode-webview-resource: https:; connect-src https: vscode-webview-resource:;">
     <link rel="stylesheet" href="colamd.css" id="colamd-css">
+    <!-- 变量名对齐 ColaMD 2.7.9 主题契约: --bg-color / --text-color / --border-color 等 -->
     <style>
         html, body {
             height: 100%;
             margin: 0;
             padding: 0;
-            overflow-y: auto;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: var(--bg-color, var(--color-bg, #fff)) !important;
-            color: var(--text-color, var(--color-text, #24292f)) !important;
+            background: var(--bg-color, #fff) !important;
+            color: var(--text-color, #24292f) !important;
         }
+        /* CodeMirror 6 编辑器容器 */
         #editor {
-            max-width: 780px;
-            margin: 0 auto;
-            padding: 20px 40px 40px;
             min-height: 100vh;
         }
-        #editor > :first-child { margin-top: 0; }
-        /* ── 幻灯片模式：文档编辑器让位给幻灯片舞台 ── */
-        #slides-host {
-            display: none;
-            padding: 24px 0 40px;
+        /* CodeMirror 焦点轮廓去除 */
+        #editor.cm-editor.cm-focused {
+            outline: none;
         }
-        body.slides-mode #editor { display: none !important; }
-        body.slides-mode #slides-host { display: block; }
-        body.slides-mode { overflow-y: auto; }
-        /* Read-only mode: hide cursor, disable selection highlights */
-        .colamd-readonly .ProseMirror {
+        #editor .cm-content {
+            padding: 20px 40px 40px;
+            max-width: 780px;
+            margin: 0 auto;
+            min-height: calc(100vh - 60px);
             cursor: default;
-            outline: none;
         }
-        .colamd-readonly .ProseMirror .ProseMirror-selectednode {
-            outline: none;
+        #editor .cm-editor.cm-focused > .cm-scroller > .cm-content,
+        #editor .cm-editor.cm-focused > .cm-scroller > .cm-gutters {
+            cursor: default;
+        }
+        /* 隐藏光标和选区高亮（只读预览） */
+        #editor .cm-cursor,
+        #editor .cm-selectionBackground,
+        #editor.cm-focused .cm-selectionBackground,
+        #editor .cm-content ::selection {
+            opacity: 0 !important;
+        }
+        /* CodeMirror 6 默认不换行，Markdown 预览必须换行 */
+        #editor .cm-content {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        /* 滚动容器 */
+        #editor .cm-scroller {
+            overflow: auto;
+        }
+        /* mermaid 图画在页面底色上（与 ColaMD-extend 一致）：围栏是整块替换，
+           没有代码块底，图表配色按页面底色/正文色推导。引擎的
+           `.cm-content .cm-md-mermaid` 以代码块配色推导 --pele-*，这里用
+           #editor 提高特异性覆盖。background 铺页面色是为了盖住 2.7.x 引擎
+           可能残留的代码块行底色。 */
+        #editor .cm-md-mermaid {
+            background: var(--bg-color);
+            border-radius: 0;
+            padding: 0.8em 0;
+            --pele-bg: var(--bg-color);
+            --pele-fg: var(--text-color);
+            --pele-muted: color-mix(in srgb, var(--text-color) 70%, var(--bg-color));
+            --pele-line: var(--text-color);
+            --pele-surface: color-mix(in srgb, var(--text-color) 18%, var(--bg-color));
+            --pele-surface-alt: color-mix(in srgb, var(--text-color) 28%, var(--bg-color));
+            --pele-border: color-mix(in srgb, var(--text-color) 45%, var(--bg-color));
+            --pele-accent: var(--link-color);
+            --pele-radius: 6px;
         }
 
         /* ── Context Menu ── */
@@ -44,9 +75,9 @@
             position: fixed;
             z-index: 9999;
             min-width: 180px;
-            background: var(--bg-color, var(--color-bg, #fff));
-            color: var(--text-color, var(--color-text, #24292f));
-            border: 1px solid var(--border-color, var(--color-border, #d0d7de));
+            background: var(--bg-color, #fff);
+            color: var(--text-color, #24292f);
+            border: 1px solid var(--border-color, #d0d7de);
             border-radius: 8px;
             box-shadow: 0 4px 16px rgba(0,0,0,0.12);
             padding: 4px 0;
@@ -61,11 +92,11 @@
             white-space: nowrap;
         }
         .ctx-menu-item:hover {
-            background: var(--accent-light, var(--color-accent-light, #ddf4ff));
-            color: var(--link-color, var(--color-accent, #0969da));
+            background: var(--code-bg, rgba(0,0,0,0.06));
+            color: var(--link-color, #0969da);
         }
         .ctx-menu-disabled {
-            color: var(--text-muted, var(--color-text-muted, #8b949e));
+            color: var(--text-muted, #8b949e);
             pointer-events: none;
         }
         .ctx-menu-active {
@@ -79,7 +110,7 @@
         .ctx-menu-separator {
             height: 1px;
             margin: 4px 0;
-            background: var(--border-color, var(--color-border, #d0d7de));
+            background: var(--border-color, #d0d7de);
         }
         .ctx-menu-has-submenu {
             padding-right: 28px;
@@ -88,16 +119,16 @@
             content: '▸';
             position: absolute;
             right: 10px;
-            color: var(--text-muted, var(--color-text-muted, #8b949e));
+            color: var(--text-muted, #8b949e);
         }
         .ctx-menu-submenu {
             position: absolute;
             top: -4px;
             left: 100%;
             min-width: 160px;
-            background: var(--bg-color, var(--color-bg, #fff));
-            color: var(--text-color, var(--color-text, #24292f));
-            border: 1px solid var(--border-color, var(--color-border, #d0d7de));
+            background: var(--bg-color, #fff);
+            color: var(--text-color, #24292f);
+            border: 1px solid var(--border-color, #d0d7de);
             border-radius: 8px;
             box-shadow: 0 4px 16px rgba(0,0,0,0.12);
             padding: 4px 0;
@@ -110,7 +141,6 @@
 </head>
 <body>
     <div id="editor"></div>
-    <div id="slides-host"></div>
     <script src="app.js"></script>
 </body>
 </html>

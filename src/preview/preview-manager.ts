@@ -1,17 +1,12 @@
-// 预览面板管理器 — WebView 面板生命周期管理 + Milkdown 编辑器同步 + 幻灯片模式
+// 预览面板管理器 — WebView 面板生命周期管理 + Milkdown 编辑器同步
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
 import { ThemeManager } from '../themes/theme-manager';
-import { exportHTML, exportStandaloneHTML } from '../export/html-exporter';
-import { exportPDF, exportSlidesPDF } from '../export/pdf-exporter';
-import { exportPPTX } from '../export/pptx-exporter';
-import { exportDOCX } from '../export/docx-exporter';
-import { composeDeckCss, decoratePresentDocument, renderDeckStage, renderSlidesDocument, rewriteImageSources } from '../slides/render';
-import { openPresentWindow } from '../present/presenter';
-
-/** 预览模式：整篇文档（Milkdown）/ 幻灯片（自有渲染层）。 */
-type PreviewMode = 'document' | 'slides';
+import { exportHTML } from '../export/html-exporter';
+import { exportPDF } from '../export/pdf-exporter';
+import { exportWord } from '../export/docx-exporter';
+import { translateThemeCssForExport, translateEngineThemeCssForExport } from '../export/theme-style';
 
 function getNonce(): string {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -45,13 +40,10 @@ export class PreviewManager {
     private pendingDocument: vscode.TextDocument | null = null;
     private exportResolve: ((html: string) => void) | null = null;
     private editorScrollDelay = Date.now();
-    /** 当前面板处于文档模式还是幻灯片模式。 */
-    private mode: PreviewMode = 'document';
 
     constructor(private context: vscode.ExtensionContext) {
         this.registerActiveEditorListener();
         this.registerScrollSyncListeners();
-        this.registerConfigurationListener();
     }
 
     private registerActiveEditorListener(): void {
@@ -142,18 +134,6 @@ export class PreviewManager {
         }
     }
 
-    private registerConfigurationListener(): void {
-        try {
-            vscode.workspace.onDidChangeConfiguration((event) => {
-                if (event.affectsConfiguration('colaview.scrollSync')) {
-                    // config changed, no action needed — will be checked on next scroll event
-                }
-            }, null, this.disposables);
-        } catch (e) {
-            console.error('[ColaView] registerConfigurationListener failed:', e);
-        }
-    }
-
     private isScrollSyncEnabled(): boolean {
         try {
             return vscode.workspace.getConfiguration('colaview').get<boolean>('scrollSync', false);
@@ -170,12 +150,9 @@ export class PreviewManager {
         }
 
         this.currentUri = editor.document.uri;
-        this.mode = 'document';
 
         if (this.panel) {
-            this.panel.title = `Preview: ${path.basename(editor.document.fileName)}`;
             this.panel.reveal(vscode.ViewColumn.Two);
-            this.pushMode();
             this.updatePreview(editor.document);
         } else {
             this.panel = vscode.window.createWebviewPanel(
@@ -196,7 +173,7 @@ export class PreviewManager {
             this.panel.webview.html = this.buildWebViewHTML();
             this.panel.onDidDispose(() => { this.panel = null; }, null, this.disposables);
 
-            this.panel.webview.onDidReceiveMessage((msg: { type: string; html?: string; message?: string; name?: string; scrollPercent?: number; mode?: string }) => {
+            this.panel.webview.onDidReceiveMessage((msg: { type: string; html?: string; message?: string; name?: string; scrollPercent?: number }) => {
                 switch (msg.type) {
                     case 'ready': {
                         const theme = ThemeManager.getCurrentTheme();
@@ -204,22 +181,17 @@ export class PreviewManager {
                         const builtins = ThemeManager.getBuiltinThemes();
                         const isCustom = !builtins.includes(theme);
                         const customCSS = isCustom ? ThemeManager.loadThemeCSS(theme) : undefined;
-                        const themeCSS = ThemeManager.loadFoundationCSS() + ThemeManager.loadThemeCSS(theme);
+                        const themeCSS = ThemeManager.loadThemeCSS(theme);
                         this.panel?.webview.postMessage({
                             type: 'init',
                             markdown,
                             theme,
                             customCSS,
                             themeCSS,
-                            mode: this.mode,
-                            labels: this.menuLabels(),
                         });
                         this.pendingDocument = null;
                         const list = ThemeManager.getThemeList();
                         this.panel?.webview.postMessage({ type: 'themeList', ...list });
-                        if (this.mode === 'slides' && this.pendingDocument === null) {
-                            void this.pushSlides(true);
-                        }
                         break;
                     }
                     case 'exportHTMLResult': {
@@ -234,34 +206,15 @@ export class PreviewManager {
                         break;
                     }
                     case 'requestExportHTML': {
-                        // 文档模式导出 Milkdown 渲染的独立 HTML；幻灯片模式导出放映文档。
-                        if (this.mode === 'slides') void this.exportSlidesHTMLToFile();
-                        else this.handleExportHTML();
+                        this.handleExportHTML();
                         break;
                     }
                     case 'requestExportPDF': {
-                        if (this.mode === 'slides') void this.exportSlidesPDFToFile();
-                        else this.handleExportPDF();
+                        this.handleExportPDF();
                         break;
                     }
                     case 'requestExportWord': {
-                        void this.exportDocxFile();
-                        break;
-                    }
-                    case 'requestSlides': {
-                        this.showSlides();
-                        break;
-                    }
-                    case 'requestDocument': {
-                        this.showPreview();
-                        break;
-                    }
-                    case 'requestExportPPTX': {
-                        void this.exportPPTXFile();
-                        break;
-                    }
-                    case 'requestPresent': {
-                        void this.handlePresent(msg.mode === 'slides' ? 'slides' : 'document');
+                        this.handleExportWord();
                         break;
                     }
                     case 'requestImportTheme': {
@@ -280,7 +233,9 @@ export class PreviewManager {
                         break;
                     }
                     case 'scrollSync': {
-                        this.handleScrollSync(msg);
+                        if (msg.scrollPercent !== undefined) {
+                            this.handleScrollSync({ scrollPercent: msg.scrollPercent });
+                        }
                         break;
                     }
                 }
@@ -335,104 +290,28 @@ export class PreviewManager {
         }
     }
 
+    private async handleExportWord(): Promise<void> {
+        if (!this.currentUri) {
+            vscode.window.showWarningMessage('No Markdown file is open');
+            return;
+        }
+        try {
+            const document = await vscode.workspace.openTextDocument(this.currentUri);
+            await exportWord(document);
+        } catch (e) {
+            vscode.window.showErrorMessage(`Word export failed: ${e instanceof Error ? e.message : String(e)}`);
+        }
+    }
+
     private async handleSwitchTheme(name: string): Promise<void> {
         await ThemeManager.switchTheme(name);
         const builtins = ThemeManager.getBuiltinThemes();
         const isCustom = !builtins.includes(name);
         const customCSS = isCustom ? ThemeManager.loadThemeCSS(name) : undefined;
-        const themeCSS = ThemeManager.loadFoundationCSS() + ThemeManager.loadThemeCSS(name);
+        const themeCSS = ThemeManager.loadThemeCSS(name);
         this.panel?.webview.postMessage({ type: 'updateTheme', theme: name, customCSS, themeCSS });
         const list = ThemeManager.getThemeList();
         this.panel?.webview.postMessage({ type: 'themeList', ...list });
-        if (this.mode === 'slides') void this.pushSlides(true);
-    }
-
-    /** 切到幻灯片模式（同一面板内切换，保留当前文档与主题）。 */
-    showSlides(): void {
-        const editor = vscode.window.activeTextEditor;
-        if (!editor || editor.document.languageId !== 'markdown') {
-            vscode.window.showWarningMessage('No Markdown file is open');
-            return;
-        }
-        if (!this.panel) {
-            this.showPreview();
-        }
-        if (!this.panel) return;
-
-        this.mode = 'slides';
-        this.currentUri = editor.document.uri;
-        this.panel.title = `Slides: ${path.basename(editor.document.fileName)}`;
-        this.panel.reveal(vscode.ViewColumn.Two);
-        this.pushMode();
-        void this.pushSlides(true);
-    }
-
-    private pushMode(): void {
-        this.panel?.webview.postMessage({ type: 'mode', mode: this.mode });
-    }
-
-    /**
-     * WebView 右键菜单文案：VS Code 侧的命令标题走 package.nls.json，
-     * 面板内的菜单由扩展宿主按 `vscode.env.language` 下发，保证两处语言一致。
-     */
-    private menuLabels(): Record<string, string> {
-        const zh = vscode.env.language.toLowerCase().startsWith('zh');
-        return zh
-            ? {
-                present: '全屏显示',
-                exportPdf: '导出到 PDF',
-                exportHtml: '导出到 HTML',
-                exportWord: '导出到 Word',
-                exportPptx: '导出到 PPTX',
-                theme: '主题',
-                importTheme: '导入主题…',
-                loading: '加载中…',
-            }
-            : {
-                present: 'Present (Fullscreen)',
-                exportPdf: 'Export to PDF',
-                exportHtml: 'Export to HTML',
-                exportWord: 'Export to Word',
-                exportPptx: 'Export to PPTX',
-                theme: 'Theme',
-                importTheme: 'Import Theme…',
-                loading: 'Loading…',
-            };
-    }
-
-    /** 主题 body 类名：内置主题用 `theme-<name>`，自定义主题统一走 `theme-custom`。 */
-    private themeBodyClass(): string {
-        const theme = ThemeManager.getCurrentTheme();
-        return ThemeManager.getBuiltinThemes().includes(theme) ? `theme-${theme}` : 'theme-custom';
-    }
-
-    private documentTitle(document: vscode.TextDocument): string {
-        return path.basename(document.fileName).replace(/\.md$/i, '');
-    }
-
-    /**
-     * 把当前文档渲染成幻灯片舞台推给 WebView。
-     * `withCss` 只在切模式/换主题时为真，逐键更新的消息里不再重复几十 KB 样式表。
-     */
-    private async pushSlides(withCss: boolean): Promise<void> {
-        if (!this.panel || !this.currentUri) return;
-        try {
-            const document = await vscode.workspace.openTextDocument(this.currentUri);
-            const stage = renderDeckStage(document.getText(), this.documentTitle(document), 'flow');
-            const html = rewriteImageSources(stage.html, path.dirname(document.fileName));
-            const payload: Record<string, unknown> = {
-                type: 'slides',
-                html,
-                pageCount: stage.pageCount,
-            };
-            if (withCss) {
-                payload.css = composeDeckCss(ThemeManager.loadThemeCSSForPreview(), ThemeManager.loadSlidesCSS());
-                payload.bodyClass = this.themeBodyClass();
-            }
-            this.panel.webview.postMessage(payload);
-        } catch (e) {
-            console.error('[ColaView] pushSlides failed:', e);
-        }
     }
 
     private updatePreview(document: vscode.TextDocument): void {
@@ -442,7 +321,7 @@ export class PreviewManager {
         const builtins = ThemeManager.getBuiltinThemes();
         const isCustom = !builtins.includes(theme);
         const customCSS = isCustom ? ThemeManager.loadThemeCSS(theme) : undefined;
-        const themeCSS = ThemeManager.loadFoundationCSS() + ThemeManager.loadThemeCSS(theme);
+        const themeCSS = ThemeManager.loadThemeCSS(theme);
         this.panel.webview.postMessage({
             type: 'update',
             markdown,
@@ -450,143 +329,18 @@ export class PreviewManager {
             customCSS,
             themeCSS,
         });
-        if (this.mode === 'slides') void this.pushSlides(false);
-    }
-
-    /** 当前预览/活动编辑器对应的 Markdown 文档。 */
-    private async currentMarkdownDocument(): Promise<vscode.TextDocument | null> {
-        if (this.currentUri) {
-            try {
-                return await vscode.workspace.openTextDocument(this.currentUri);
-            } catch {
-                /* 落回活动编辑器 */
-            }
-        }
-        const editor = vscode.window.activeTextEditor;
-        return editor && editor.document.languageId === 'markdown' ? editor.document : null;
-    }
-
-    /** 生成自包含的幻灯片文档（打印=每页一张纸；放映=一次一页 + 全屏交互）。 */
-    private buildSlidesDocument(document: vscode.TextDocument, mode: 'print' | 'present'): string {
-        const html = renderSlidesDocument({
-            title: this.documentTitle(document),
-            themeCss: ThemeManager.loadThemeCSSForPreview(),
-            slidesCss: ThemeManager.loadSlidesCSS(),
-            markdown: document.getText(),
-            bodyClass: this.themeBodyClass(),
-            mode,
-        });
-        const localised = rewriteImageSources(html, path.dirname(document.fileName));
-        return mode === 'present' ? decoratePresentDocument(localised) : localised;
-    }
-
-    /** 导出幻灯片 PDF（每页一张 1920×1080 纸）。 */
-    async exportSlidesPDFToFile(): Promise<void> {
-        const document = await this.currentMarkdownDocument();
-        if (!document) {
-            vscode.window.showWarningMessage('No Markdown file is open');
-            return;
-        }
-        try {
-            await exportSlidesPDF(document, this.buildSlidesDocument(document, 'print'));
-        } catch (e) {
-            vscode.window.showErrorMessage(`Slides PDF export failed: ${e instanceof Error ? e.message : String(e)}`);
-        }
-    }
-
-    /** 导出幻灯片 HTML（放映文档：一次一页 + 全屏交互，CSS 全内联）。 */
-    async exportSlidesHTMLToFile(): Promise<void> {
-        const document = await this.currentMarkdownDocument();
-        if (!document) {
-            vscode.window.showWarningMessage('No Markdown file is open');
-            return;
-        }
-        try {
-            const html = this.buildSlidesDocument(document, 'present');
-            await exportStandaloneHTML(document.fileName.replace(/\.md$/i, '.slides.html'), html);
-        } catch (e) {
-            vscode.window.showErrorMessage(`Slides HTML export failed: ${e instanceof Error ? e.message : String(e)}`);
-        }
-    }
-
-    /** 导出 Word 文档（A4 版式，标题/引用沿用当前主题主色与正文字体）。 */
-    async exportDocxFile(): Promise<void> {
-        const document = await this.currentMarkdownDocument();
-        if (!document) {
-            vscode.window.showWarningMessage('No Markdown file is open');
-            return;
-        }
-        try {
-            const themeCSS = ThemeManager.loadThemeCSSForPreview();
-            await exportDOCX(document, document.getText(), {
-                accent: ThemeManager.getAccentColor(themeCSS),
-                fontBody: ThemeManager.getBodyFontFamily(themeCSS),
-                title: this.documentTitle(document),
-            });
-        } catch (e) {
-            vscode.window.showErrorMessage(`Word export failed: ${e instanceof Error ? e.message : String(e)}`);
-        }
-    }
-
-    /** 导出原生 PowerPoint（16:9，逐页幻灯片）。 */
-    async exportPPTXFile(): Promise<void> {
-        const document = await this.currentMarkdownDocument();
-        if (!document) {
-            vscode.window.showWarningMessage('No Markdown file is open');
-            return;
-        }
-        try {
-            const themeCSS = ThemeManager.loadThemeCSSForPreview();
-            await exportPPTX(document, document.getText(), {
-                accent: ThemeManager.getAccentColor(themeCSS),
-                fontBody: ThemeManager.getBodyFontFamily(themeCSS),
-                title: this.documentTitle(document),
-            });
-        } catch (e) {
-            vscode.window.showErrorMessage(`PPTX export failed: ${e instanceof Error ? e.message : String(e)}`);
-        }
-    }
-
-    /**
-     * 全屏演示：幻灯片用自有渲染层的放映文档，文档用 Milkdown 导出的完整 HTML，
-     * 两者都交给系统浏览器（WebView 面板拿不到真正的全屏）。
-     */
-    async handlePresent(mode: PreviewMode): Promise<void> {
-        const document = await this.currentMarkdownDocument();
-        if (!document) {
-            vscode.window.showWarningMessage('No Markdown file is open');
-            return;
-        }
-        try {
-            let html: string;
-            if (mode === 'slides') {
-                html = this.buildSlidesDocument(document, 'present');
-            } else {
-                if (!this.panel) this.showPreview();
-                this.mode = 'document';
-                this.pushMode();
-                // 让 WebView 先把文档编辑器显示出来，Mermaid / KaTeX 才能量到真实尺寸。
-                await new Promise((resolve) => setTimeout(resolve, 150));
-                const exported = await this.getExportHTML();
-                if (!exported) {
-                    vscode.window.showWarningMessage('Could not get rendered HTML from preview');
-                    return;
-                }
-                html = decoratePresentDocument(exported);
-            }
-            await openPresentWindow(this.documentTitle(document), html);
-        } catch (e) {
-            vscode.window.showErrorMessage(`Present failed: ${e instanceof Error ? e.message : String(e)}`);
-        }
     }
 
     async getExportHTML(): Promise<string> {
         if (!this.panel) {
             throw new Error('No preview panel is open. Please open a preview first.');
         }
-        return new Promise<string>((resolve) => {
+        const html = await new Promise<string>((resolve) => {
             this.exportResolve = resolve;
-            this.panel!.webview.postMessage({ type: 'exportHTML' });
+            const title = this.currentUri
+                ? path.basename(this.currentUri.fsPath, '.md')
+                : undefined;
+            this.panel!.webview.postMessage({ type: 'exportHTML', title });
             setTimeout(() => {
                 if (this.exportResolve) {
                     this.exportResolve('');
@@ -594,6 +348,112 @@ export class PreviewManager {
                 }
             }, 30000);
         });
+        return this.patchExportHTML(html);
+    }
+
+    /**
+     * 导出 HTML 后处理：
+     * colamd.css 末尾带一条 Electron 桌面版专用的打印规则
+     *   `@media print { body > :not(#editor-region), ... { display: none !important } }`
+     * 它假定打印时 body 下只保留 #editor-region（ColaMD 桌面版结构），而我们的导出
+     * HTML 是 <body><article class="colamd-document">，没有 #editor-region ——
+     * article 会被整体隐藏，PDF/浏览器打印全部空白（仅剩一页空纸）。
+     *
+     * 覆盖规则用 :not(#_) 抬高特异性：原规则含 ID（:not(#editor-region) = 1,0,1），
+     * 普通 class 选择器（0,1,2）同带 !important 时也输给它；:not(#_) 恒真但贡献
+     * ID 特异性，得到 (1,1,2)，稳定压制原规则。
+     * HTML 导出在浏览器中 Ctrl+P 同样受益。
+     */
+    private patchExportHTML(html: string): string {
+        if (!html) return html;
+
+        // colamd 导出器把 document.body 的 class 原样复制到导出 HTML 的 <body> 上，
+        // 而它收集的主题规则（colamd.css 内置的 body.theme-X 字体/强调色/变量）全部
+        // 以 body.theme-X 为作用域 —— body 缺主题类时这些规则整体失配，导出就只剩
+        // 浅色默认样式。这里兜底把主题类补到导出 body 上。
+        const theme = ThemeManager.getCurrentTheme();
+        const isBuiltin = ThemeManager.getBuiltinThemes().includes(theme);
+        const themeClass = isBuiltin ? ThemeManager.getThemeClass(theme) : 'theme-custom';
+        let patched = html;
+        const bodyTagMatch = /<body[^>]*>/i.exec(patched);
+        if (bodyTagMatch) {
+            const bodyTag = bodyTagMatch[0];
+            if (/\sclass="/.test(bodyTag)) {
+                if (!new RegExp(`\\s${themeClass}[\\s"]`).test(bodyTag)) {
+                    patched = patched.replace(bodyTag, bodyTag.replace(/\sclass="/, ` class="${themeClass} `));
+                }
+            } else {
+                patched = patched.replace(bodyTag, bodyTag.replace(/<body/i, `<body class="${themeClass}"`));
+            }
+        }
+
+        // 自定义主题的规则不在 colamd.css 里（内置主题的翻译规则是冗余兜底），
+        // 翻译成语义选择器后注入到 </head> 前，保证优先级最高。
+        // 变量同样要提到 body.theme-X：引擎把内置主题变量写在 body.theme-X（0,1,1）
+        // 上，裸 :root（0,1,0）压不住它，导出会退回引擎旧值、和预览对不上。
+        const rawThemeCss = translateThemeCssForExport(ThemeManager.loadThemeCSS(theme));
+        const themeOverrideCss = rawThemeCss.replace(/:root\b/g, `:root, body.${themeClass}`);
+        const THEME_FIX = themeOverrideCss ? `<style>${themeOverrideCss}</style>` : '';
+        // colamd.css 里还有一批 body.theme-X .cm-content .cm-md-* 的正文差异化规则
+        // （sepia/dark/notion/midnight/writer 等主题的加粗、行内代码、标题配色只存在于
+        // 这一层），导出文档的语义化结构无法命中原选择器 —— 抽取并翻译后一并注入，
+        // 导出的正文颜色才能跟预览一致。
+        const ENGINE_THEME_FIX = `<style>${translateEngineThemeCssForExport(this.loadEngineColamdCss())}</style>`;
+        const PRINT_FIX = `<style>@media print { body > article.colamd-document:not(#_) { display: block !important; } }</style>`;
+        // 导出文档里 mermaid 块被引擎序列化成不带类名的 `<p><svg class="pele pele-…">…</svg></p>`
+        // （实测 block widget 以非 .cm-line 子节点进入序列化，走段落分支，不是
+        // `hte('mermaid')` 的 `<div>` 分支）—— .cm-md-mermaid 上的居中、--pele-* 令牌
+        // 随之丢掉。所以这里按导出文档的实际结构补一份：<p> 容器补居中与上下留白。
+        // 图不铺底色（与 ColaMD-extend 一致：图画在页面底色上，配色按页面色推导）。
+        // 图上的缩放控件（.pele-zoom）是编辑器的东西，不是文档内容 —— 导出纸面上藏掉
+        // （镜像 colamd-extend print-layout.ts 的修复；Chromium 打印不执行脚本，
+        // pele 没机会收回它们，控件会叠在图上进 PDF）。
+        const MERMAID_FIX = `<style>
+/* 图表配色不要在这里重新推导：buildExportHTML 已经把预览里 \`.cm-md-mermaid\` 上
+   实际生效的 --pele-* 变量（含自定义主题显式覆盖的值）收进导出文档的 :root，
+   那才是“预览中的配色”。导出端只需要补引擎序列化时丢掉的居中与留白。 */
+.colamd-document .cm-md-mermaid,
+.colamd-document p:has(> svg.pele) {
+  padding: 0.8em 0;
+  text-align: center;
+}
+.colamd-document svg.pele {
+  display: block; margin: 0 auto; max-width: 100%; height: auto;
+}
+.colamd-document .pele-zoom { display: none !important; }
+</style>`;
+        // 兜底：导出那一刻文档里没有已渲染的 mermaid 节点（虚拟滚动把它们卸载了）时，
+        // 引擎收集不到 --pele-*，SVG 只能落回 pele 的浅色兜底色 —— 深色主题下整张图
+        // 会明显偏离预览。仅在 :root 确实缺这组令牌时按引擎同一份公式补一次；
+        // 已有运行时值的场景一律不动，避免覆盖预览里的真实配色。
+        const PELE_TOKEN_FALLBACK = /:root\s*\{[^}]*--pele-bg\s*:/i.test(patched)
+            ? ''
+            : `<style>:root {
+  --pele-bg: var(--bg-color);
+  --pele-fg: var(--text-color);
+  --pele-muted: color-mix(in srgb, var(--text-color) 70%, var(--bg-color));
+  --pele-line: var(--text-color);
+  --pele-surface: color-mix(in srgb, var(--text-color) 18%, var(--bg-color));
+  --pele-surface-alt: color-mix(in srgb, var(--text-color) 28%, var(--bg-color));
+  --pele-border: color-mix(in srgb, var(--text-color) 45%, var(--bg-color));
+  --pele-accent: var(--link-color);
+  --pele-radius: 6px;
+}</style>`;
+        return patched.replace('</head>', PRINT_FIX + '\n' + MERMAID_FIX + '\n' + PELE_TOKEN_FALLBACK + '\n' + ENGINE_THEME_FIX + '\n' + THEME_FIX + '\n</head>');
+    }
+
+    /**
+     * 读取引擎自带的 colamd.css（与 WebView 加载的是同一份），供导出侧抽取主题规则。
+     */
+    private loadEngineColamdCss(): string {
+        const outDir = path.join(this.context.extensionPath, 'out', 'preview', 'webview');
+        const srcDir = path.join(this.context.extensionPath, 'src', 'preview', 'webview');
+        const webviewDir = fs.existsSync(outDir) ? outDir : srcDir;
+        try {
+            return fs.readFileSync(path.join(webviewDir, 'colamd.css'), 'utf-8');
+        } catch {
+            return '';
+        }
     }
 
     sendTheme(theme: string): void {
@@ -606,11 +466,10 @@ export class PreviewManager {
         const builtins = ThemeManager.getBuiltinThemes();
         const isCustom = !builtins.includes(name);
         const customCSS = isCustom ? ThemeManager.loadThemeCSS(name) : undefined;
-        const themeCSS = ThemeManager.loadFoundationCSS() + ThemeManager.loadThemeCSS(name);
+        const themeCSS = ThemeManager.loadThemeCSS(name);
         this.panel.webview.postMessage({ type: 'updateTheme', theme: name, customCSS, themeCSS });
         const list = ThemeManager.getThemeList();
         this.panel.webview.postMessage({ type: 'themeList', ...list });
-        if (this.mode === 'slides') void this.pushSlides(true);
     }
 
     refreshThemeList(): void {
@@ -619,16 +478,10 @@ export class PreviewManager {
         this.panel.webview.postMessage({ type: 'themeList', ...list });
     }
 
-    togglePlugin(id: string, enabled: boolean): void {
-        if (!this.panel) return;
-        this.panel.webview.postMessage({ type: 'togglePlugin', id, enabled });
-    }
-
-    private handleScrollSync(msg: { scrollPercent?: number }): void {
+    private handleScrollSync(msg: { scrollPercent: number }): void {
         if (!this.isScrollSyncEnabled()) { return; }
 
         const scrollPercent = msg.scrollPercent;
-        if (typeof scrollPercent !== 'number') { return; }
         const editor = vscode.window.activeTextEditor;
         if (!editor || editor.document.uri.toString() !== this.currentUri?.toString()) {
             return;
@@ -651,9 +504,6 @@ export class PreviewManager {
         const appJsPath = vscode.Uri.file(path.join(webviewDir, 'app.js'));
         const appJsUri = this.panel!.webview.asWebviewUri(appJsPath);
 
-        const colamdCssPath = vscode.Uri.file(path.join(webviewDir, 'colamd.css'));
-        const colamdCssUri = this.panel!.webview.asWebviewUri(colamdCssPath);
-
         const nonce = getNonce();
 
         const indexPath = path.join(webviewDir, 'index.html');
@@ -661,12 +511,20 @@ export class PreviewManager {
 
         html = html.replace(
             /<meta http-equiv="Content-Security-Policy"[^>]*>/,
-            `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://cdn.jsdelivr.net vscode-webview-resource:; script-src 'nonce-${nonce}' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net vscode-webview-resource: data:; img-src file: data: https: vscode-webview-resource:; connect-src https: vscode-webview-resource:;">`
+            `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' vscode-webview-resource:; script-src 'nonce-${nonce}' vscode-webview-resource:; font-src vscode-webview-resource: data:; img-src file: data: https: vscode-webview-resource:; connect-src https: vscode-webview-resource:;">`
         );
 
+        // colamd.css 必须内联为 <style>，不能用 <link>：
+        // 跨源 <link> 的 cssRules 对 CSSOM 不可访问（SecurityError），buildExportHTML 的
+        // collectExportStyles() 会静默丢掉全部渲染样式（1.43MB → 15KB），导出的 HTML/PDF
+        // 就没有排版和 KaTeX 字体了。内联样式对 CSSOM 完全可读，导出管线才能完整带走样式。
+        const colamdCss = fs.readFileSync(path.join(webviewDir, 'colamd.css'), 'utf-8')
+            .replace(/<\/style/gi, '<\\/style') // 防 css 内容意外闭合 style 标签
+            // 剥离 ColaMD 桌面版打印隐藏规则，从源头避免导出 HTML/PDF 里 article 被 display:none
+            .replace(/@media\s*print\s*\{[^}]*\}/gi, (m) => m.includes('#editor-region') ? '' : m);
         html = html.replace(
-            'href="colamd.css" id="colamd-css"',
-            `href="${colamdCssUri}" id="colamd-css"`
+            /<link rel="stylesheet" href="colamd\.css" id="colamd-css">/,
+            `<style id="colamd-css">${colamdCss}</style>`
         );
 
         html = html.replace(
