@@ -28,6 +28,9 @@ interface MenuLabels {
     theme: string;
     importTheme: string;
     loading: string;
+    groupLight: string;
+    groupDark: string;
+    groupCustom: string;
 }
 
 let labels: MenuLabels = {
@@ -39,7 +42,13 @@ let labels: MenuLabels = {
     theme: 'Theme',
     importTheme: 'Import Theme…',
     loading: 'Loading…',
+    groupLight: 'Built-in · Light',
+    groupDark: 'Built-in · Dark',
+    groupCustom: 'Custom',
 };
+
+/** 暗色内置主题集合，用于主题子菜单分组（亮色 = 内置全集 - 暗色）。 */
+const DARK_BUILTIN_THEMES = new Set(['dark', 'solarized-dark', 'nord', 'gruvbox', 'dracula', 'midnight']);
 
 /** 幻灯片样式表只注入一次（几十 KB，逐键更新时不重复下发）。 */
 function injectSlidesCss(css: string | undefined): void {
@@ -163,6 +172,110 @@ function injectThemeCSS(css: string | undefined, themeName: string, isCustom: bo
     // 提升到 body.theme-X：与引擎同特异性且后注入，主题文件里的新值才生效。
     const scope = isCustom ? 'body.theme-custom' : `body.theme-${themeName}`;
     el.textContent = css.replace(/:root\b/g, `:root, ${scope}`);
+    ensureDshBaseCss();
+}
+
+/**
+ * DSH（DeepSeek Harness）插件渲染对齐层。
+ *
+ * DSH 的文档渲染 = 主题令牌（:root）+ BASE_CSS 基础版式，且 BASE_CSS 后注入、
+ * 同特异性下覆盖主题元素规则。这里把 BASE_CSS 翻译到编辑器 DOM（.cm-content
+ * + .cm-md-*），并用 `:where()` 降权，形成三级级联：
+ *
+ *   引擎默认 < 本层（:where，令牌兜底） < 主题文件个性规则
+ *
+ * 令牌与 DSH BASE_CSS 完全同名同兜底值：--font-body / --editor-font-size /
+ * --leading-body(1.78) / --editor-column-width(46rem) / 字距 0.01em /
+ * --type-* 标题度量 / --seed-emphasis / --layout-radius 等。
+ */
+const DSH_BASE_CSS = `
+#editor :where(.cm-content) {
+  font-size: var(--editor-font-size, 16px);
+  line-height: var(--leading-body, 1.78);
+  letter-spacing: 0.01em;
+  width: min(100%, calc(var(--editor-column-width, 46rem) + 4.4rem));
+  padding: 3.4rem 2.2rem 6rem;
+}
+#editor :where(.cm-content) :where(.cm-md-atxheading1, .cm-md-atxheading2, .cm-md-atxheading3, .cm-md-atxheading4, .cm-md-atxheading5, .cm-md-atxheading6) {
+  font-weight: var(--weight-display, 700);
+  line-height: var(--leading-display, 1.3);
+  letter-spacing: var(--tracking-display, -0.01em);
+  border-bottom: none;
+}
+#editor :where(.cm-content) :where(.cm-md-atxheading1) { font-size: var(--type-display, 2rem); }
+#editor :where(.cm-content) :where(.cm-md-atxheading2) { font-size: var(--type-section, 1.5rem); letter-spacing: var(--tracking-section, 0); }
+#editor :where(.cm-content) :where(.cm-md-atxheading3) { font-size: var(--type-subhead, 1.2rem); font-weight: var(--weight-subhead, 650); letter-spacing: var(--tracking-subhead, 0); }
+#editor :where(.cm-content) :where(.cm-md-atxheading4) { font-size: var(--type-body, 1.05rem); }
+#editor :where(.cm-content) :where(.cm-md-strong) {
+  font-weight: var(--weight-body, 700);
+  color: var(--seed-emphasis, inherit);
+}
+#editor :where(.cm-content) :where(.cm-md-strike) { color: var(--text-muted, #8a8a8a); }
+#editor :where(.cm-content) :where(.cm-md-highlight) {
+  background: var(--highlight-bg, rgba(255, 214, 102, 0.42));
+  color: inherit;
+  padding: 0 0.15em;
+  border-radius: 2px;
+}
+#editor :where(.cm-content) :where(.cm-md-link) {
+  color: var(--link-color, #0969da);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+#editor :where(.cm-content) :where(.cm-md-inlinecode) {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 0.9em;
+  background: var(--code-bg, rgba(0, 0, 0, 0.05));
+  padding: 0.15em 0.38em;
+  border-radius: var(--layout-radius, 4px);
+}
+#editor :where(.cm-content) :where(.cm-md-codeblock) {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 0.86em;
+  line-height: 1.62;
+  background: var(--code-block-bg, #23252b);
+  color: var(--code-block-text, #e7e7ea);
+}
+#editor :where(.cm-content) :where(.cm-md-codeblock-first) {
+  border-top-left-radius: var(--layout-radius, 8px);
+  border-top-right-radius: var(--layout-radius, 8px);
+}
+#editor :where(.cm-content) :where(.cm-md-codeblock-last) {
+  border-bottom-left-radius: var(--layout-radius, 8px);
+  border-bottom-right-radius: var(--layout-radius, 8px);
+}
+#editor :where(.cm-content) :where(.cm-md-blockquote) {
+  color: var(--text-secondary, #555555);
+  border-left: 3px solid var(--blockquote-border, var(--seed-accent, #b0401f));
+  background: var(--blockquote-bg, transparent);
+}
+#editor :where(.cm-content) :where(.cm-md-listmark) {
+  color: var(--layout-list-marker, var(--seed-accent, currentColor));
+}
+#editor :where(.cm-content) :where(.cm-md-hr) {
+  border-top: 1px solid var(--border-color, var(--seed-border, #d8d6d2));
+  margin: 2.6em 0;
+}
+#editor :where(.cm-content) :where(.cm-md-table-widget) { font-size: 0.94em; }
+#editor :where(.cm-content) :where(.cm-md-table-widget th) {
+  background: var(--table-header-bg, var(--seed-panel, #eaeae9));
+  font-weight: 650;
+  padding: 0.6em 0.8em;
+}
+#editor :where(.cm-content) :where(.cm-md-table-widget td) { padding: 0.58em 0.8em; }
+::selection { background: var(--selection-bg, rgba(176, 64, 31, 0.18)); }
+`;
+
+/** 保证对齐层存在且位于主题样式之后（DSH 语义：后注入者在同特异性下胜出）。 */
+function ensureDshBaseCss(): void {
+    let el = document.getElementById('colaview-dsh-base');
+    if (!el) {
+        el = document.createElement('style');
+        el.id = 'colaview-dsh-base';
+        el.textContent = DSH_BASE_CSS;
+    }
+    document.head.appendChild(el);
 }
 
 /**
@@ -338,6 +451,26 @@ function createMenuSeparator(): HTMLElement {
     return sep;
 }
 
+function createGroupHeader(label: string): HTMLElement {
+    const header = document.createElement('div');
+    header.className = 'ctx-menu-group';
+    header.textContent = label;
+    return header;
+}
+
+function createThemeItem(name: string, label: string): HTMLElement {
+    const item = document.createElement('div');
+    item.className = 'ctx-menu-item' + (themeListData && name === themeListData.current ? ' ctx-menu-active' : '');
+    item.textContent = label;
+    item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (themeListData) themeListData.current = name;
+        closeMenu();
+        vscode.postMessage({ type: 'switchTheme', name });
+    });
+    return item;
+}
+
 function buildThemeSubmenu(): HTMLElement {
     const submenu = document.createElement('div');
     submenu.className = 'ctx-menu-submenu';
@@ -352,35 +485,25 @@ function buildThemeSubmenu(): HTMLElement {
         return submenu;
     }
 
-    for (const name of themeListData.builtins) {
-        const item = document.createElement('div');
-        item.className = 'ctx-menu-item' + (name === themeListData.current ? ' ctx-menu-active' : '');
-        item.textContent = name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, ' ');
-        item.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (themeListData) themeListData.current = name;
-            closeMenu();
-            vscode.postMessage({ type: 'switchTheme', name });
-        });
-        submenu.appendChild(item);
+    // 内置主题按亮色/暗色分组，自定义主题单独一组；子菜单限高可滚动，项多时不会超出页面。
+    const pretty = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, ' ');
+    const lights = themeListData.builtins.filter((n) => !DARK_BUILTIN_THEMES.has(n));
+    const darks = themeListData.builtins.filter((n) => DARK_BUILTIN_THEMES.has(n));
+
+    submenu.appendChild(createGroupHeader(labels.groupLight));
+    for (const name of lights) {
+        submenu.appendChild(createThemeItem(name, pretty(name)));
+    }
+
+    submenu.appendChild(createGroupHeader(labels.groupDark));
+    for (const name of darks) {
+        submenu.appendChild(createThemeItem(name, pretty(name)));
     }
 
     if (themeListData.customs.length > 0) {
-        const sep = document.createElement('div');
-        sep.className = 'ctx-menu-separator';
-        submenu.appendChild(sep);
-
+        submenu.appendChild(createGroupHeader(labels.groupCustom));
         for (const name of themeListData.customs) {
-            const item = document.createElement('div');
-            item.className = 'ctx-menu-item' + (name === themeListData.current ? ' ctx-menu-active' : '');
-            item.textContent = name;
-            item.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (themeListData) themeListData.current = name;
-                closeMenu();
-                vscode.postMessage({ type: 'switchTheme', name });
-            });
-            submenu.appendChild(item);
+            submenu.appendChild(createThemeItem(name, name));
         }
     }
 

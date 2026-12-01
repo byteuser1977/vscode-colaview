@@ -24,6 +24,36 @@ The 12 theme files are byte-identical with ColaMD-extend's (the 2.7.12+ theme co
 
 Two rules mirrored from ColaMD-extend's `docx-style.ts`: dark themes fall back entirely to the light palette (light text on white paper is invisible), and light themes with a dark code block (Elegant/Bear) draw diagrams on white with the body text color instead of pale code-block text.
 
+### 🧭 Menus Simplified, Theme Submenu Grouped
+
+The editor context menu now offers just "Show Preview" and "Show Slides Preview" — exports and presenting live in the preview panel and the Command Palette. The preview context menu keeps **Present (Fullscreen)** pinned first and scopes exports to the current mode: documents get PDF / HTML / Word, slides get PDF / PPTX.
+
+The theme submenu is grouped into Built-in · Light / Built-in · Dark / Custom with a scrollable max-height (70vh), so a long list of custom `.themes/` files no longer runs off the page.
+
+### 🎯 Rendering Aligned with the DSH Plugin
+
+The preview now follows the same rendering contract as the DSH (DeepSeek Harness) plugin in ColaMD-themes:
+
+- **Themes upgraded to the ColaMD 2.8 contract** — seed palette plus typography tokens (`--font-body`, `--font-mono`, `--editor-font-size`, `--editor-column-width`) in all 12 built-in themes, with JetBrains Mono / Fira Code webfont mirroring (CSP now allows `fonts.gstatic.com`; offline falls back to the theme stacks). Per-theme fonts are preserved: Elegant serif, Sepia Georgia, Writer mono at 15px.
+- **BASE_CSS alignment layer** — the WebView injects the DSH document base translated to the editor DOM via zero-specificity `:where()` rules: 820px content column with 2.2rem gutters, 1.78 body line-height (per-theme values win: Elegant 1.9, Sepia 1.85, Writer 1.8), 0.01em letter-spacing, token-driven heading metrics (h1 2rem / 1.3 / −0.01em, h1/h2 underlines removed — as DSH renders them), plus inline-code / code-block / blockquote / list-marker / HR spacing.
+
+The cascade is engine defaults < alignment layer < theme identity rules, so themes keep their character while the page grid matches DSH.
+
+### 🐛 Slides Mode: Theme Switch No Longer Reverts
+
+Switching themes in the slides preview snapped the deck back to the original theme. Root cause: `switchTheme` wrote `colaview.theme` to user settings, but a workspace value (e.g. `"colaview.theme": "elegant"` in `.vscode/settings.json`) shadows it — `getCurrentTheme()` kept returning the old theme and `pushSlides` recomposed the deck CSS from it. Theme writes now target the workspace when one is open, and theme switches pass the theme name explicitly down to `pushSlides`. Document mode was unaffected because its update message carries the CSS directly.
+
+## v0.3.4 (2026-12-01)
+
+### 🎬 Slide Preview, Presenting & Exports
+
+Merged from the 0.2.x line onto the CodeMirror 6 preview layer (released on main as v0.3.4):
+
+- **Slide preview** — a dedicated render layer (`src/slides/`) reusing the upstream `slides.css` line contract; pages split by `<!-- slide: cover -->`-style directives at 1920×1080, switchable inside the preview panel.
+- **Fullscreen presenting** — documents and slides are handed to the system browser (`src/present/`): ←/→ paging, `F` fullscreen, click either half to navigate.
+- **Slide exports** — PDF (one 1920×1080 page each), standalone `.slides.html` with paging/fullscreen, and PPTX (16:9, zero-dependency OOXML).
+- **Localized preview menu** — context-menu labels follow `vscode.env.language`.
+
 ## v0.3.2 (2026-11-07)
 
 ### 🐛 PDF/HTML Export Fixed: `md is not defined`

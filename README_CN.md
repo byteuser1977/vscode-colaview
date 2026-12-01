@@ -18,9 +18,10 @@ VS Code 富文本 Markdown 预览与 PDF/HTML/Word 导出扩展 — 基于 [Cola
 - **Word 导出** — 高保真 `.docx`，支持标题、列表、表格、图片、代码块、脚注，及 KaTeX/Mermaid 转图
 - **PPTX 导出** — 原生 PowerPoint（16:9），逐页幻灯片，零依赖 OOXML
 - **导出保留主题样式** — PDF/HTML/Word 导出继承当前预览主题的字体、强调色、表格样式和引用块内边距
+- **对齐 DSH 插件渲染** — 字体、820px 内容列宽、行高/字距、标题度量遵循 ColaMD 2.8 契约与 DSH 插件的 BASE_CSS；主题镜像 JetBrains Mono / Fira Code webfont，并保留各自字体个性（Elegant 衬线、Writer 等宽…）
 - **12 套内置主题** — Light、Dark、Elegant、Sepia、Notion、Bear、Writer、Solarized Dark、Nord、Gruvbox、Dracula、Midnight
 - **自定义主题目录** — 在工作区根目录 `.themes/` 文件夹中放入 `.css` 文件即可自动识别
-- **右键上下文菜单** — 「全屏显示」置顶，其后导出项按文档/幻灯片模式区分，另有主题子菜单与导入主题
+- **右键上下文菜单** — 「全屏显示」置顶；导出项按模式区分（文档：PDF/HTML/Word，幻灯片：PDF/PPTX）；主题子菜单按「内置亮色 / 内置暗色 / 自定义」分组、限高可滚动，另有导入主题
 - **实时同步** — 编辑后 150ms 防抖更新，实验性编辑器/预览滚动同步
 - **源码保真** — 原始 Markdown 字节原样保留；导出直接使用缓冲区内容，无序列化损耗
 
@@ -58,10 +59,12 @@ VS Code 富文本 Markdown 预览与 PDF/HTML/Word 导出扩展 — 基于 [Cola
 |----------|------------|
 | **Present (Fullscreen)** | **Present (Fullscreen)** |
 | Export to PDF | Export to PDF |
-| Export to HTML | Export to HTML |
-| Export to Word | Export to PPTX |
-| Theme ▸ | Theme ▸ |
-| Import Theme… | Import Theme… |
+| Export to HTML | Export to PPTX |
+| Export to Word | Theme ▸ |
+| Theme ▸ | Import Theme… |
+| Import Theme… | |
+
+Theme ▸ 子菜单按「内置 · 亮色 / 内置 · 暗色 / 自定义」分组，条目过多时限高滚动。
 
 ## 主题
 
@@ -226,6 +229,9 @@ npm run package
 - **🐛 主题变量真正生效** — 引擎把同一批变量写在 `body.theme-x`（特异性 0,1,1）上，永远压过注入的 `:root`（0,1,0），主题文件里的变量值在预览中一直被忽略。主题 CSS 现以 `:root, body.theme-x` 注入；导出端同样处理。
 - **🎨 12 套内置主题与 ColaMD-extend 同步** — 全部主题边框色微调；Dark/Midnight/Writer 新增加粗/行内代码强调色；Notion 以 strong/URL 颜色替代链接下划线；引用块覆盖规则精简；Elegant 移除失效的 `--table-border` 变量。
 - **🎨 Word 导出：白纸上的可读配色** — 深色主题整体回落浅色板；浅色主题配深色代码块（Elegant/Bear）时图表以白底 + 正文色绘制。
+- **🧭 菜单精简，主题子菜单分组** — 代码页右键菜单只保留 Show Preview / Show Slides Preview；预览菜单「全屏显示」置顶，导出项按模式区分（文档：PDF/HTML/Word，幻灯片：PDF/PPTX）；主题子菜单按「内置亮色 / 内置暗色 / 自定义」分组并限高滚动。
+- **🎯 对齐 DSH 插件渲染** — 12 套主题升级到 ColaMD 2.8 契约（seed 色板、排版令牌、JetBrains Mono/Fira Code webfont 镜像）；WebView 注入 DSH BASE_CSS 对齐层（820px 列宽、1.78 行高、0.01em 字距、令牌化标题度量），层级位于主题个性规则之下。
+- **🐛 修复幻灯片模式切主题回退** — 工作区设置遮蔽了用户级 `colaview.theme`，切换后 deck 仍按旧主题合成；主题写入现在落到当前生效的设置层级，切换时显式传递主题名。
 
 ### v0.3.4
 

@@ -344,7 +344,7 @@ export class PreviewManager {
         this.panel?.webview.postMessage({ type: 'updateTheme', theme: name, customCSS, themeCSS });
         const list = ThemeManager.getThemeList();
         this.panel?.webview.postMessage({ type: 'themeList', ...list });
-        if (this.mode === 'slides') void this.pushSlides(true);
+        if (this.mode === 'slides') void this.pushSlides(true, name);
     }
 
     /** 切到幻灯片模式（同一面板内切换，保留当前文档与主题）。 */
@@ -386,6 +386,9 @@ export class PreviewManager {
                 theme: '主题',
                 importTheme: '导入主题…',
                 loading: '加载中…',
+                groupLight: '内置 · 亮色',
+                groupDark: '内置 · 暗色',
+                groupCustom: '自定义',
             }
             : {
                 present: 'Present (Fullscreen)',
@@ -396,14 +399,17 @@ export class PreviewManager {
                 theme: 'Theme',
                 importTheme: 'Import Theme…',
                 loading: 'Loading…',
+                groupLight: 'Built-in · Light',
+                groupDark: 'Built-in · Dark',
+                groupCustom: 'Custom',
             };
     }
 
     /** 主题 body 类名：内置主题 `theme-<name>`，自定义主题统一 `theme-custom`。 */
-    private themeBodyClass(): string {
-        const theme = ThemeManager.getCurrentTheme();
+    private themeBodyClass(theme?: string): string {
+        const current = theme ?? ThemeManager.getCurrentTheme();
         const builtins = ThemeManager.getBuiltinThemes();
-        return builtins.includes(theme) ? ThemeManager.getThemeClass(theme) : 'theme-custom';
+        return builtins.includes(current) ? ThemeManager.getThemeClass(current) : 'theme-custom';
     }
 
     private documentTitle(document: vscode.TextDocument): string {
@@ -413,8 +419,10 @@ export class PreviewManager {
     /**
      * 把当前文档渲染成幻灯片舞台推给 WebView。
      * `withCss` 只在切模式/换主题时为真，逐键更新的消息里不再重复下发样式表。
+     * `themeName` 显式传入主题（换主题场景）：配置可能被工作区设置遮蔽，
+     * 重读 getCurrentTheme() 会拿到旧值，deck 就会合回原主题。
      */
-    private async pushSlides(withCss: boolean): Promise<void> {
+    private async pushSlides(withCss: boolean, themeName?: string): Promise<void> {
         if (!this.panel || !this.currentUri) return;
         try {
             const document = await vscode.workspace.openTextDocument(this.currentUri);
@@ -426,8 +434,9 @@ export class PreviewManager {
                 pageCount: stage.pageCount,
             };
             if (withCss) {
-                payload.css = composeDeckCss(ThemeManager.loadThemeCSS(ThemeManager.getCurrentTheme()), ThemeManager.loadSlidesCSS());
-                payload.bodyClass = this.themeBodyClass();
+                const theme = themeName ?? ThemeManager.getCurrentTheme();
+                payload.css = composeDeckCss(ThemeManager.loadThemeCSS(theme), ThemeManager.loadSlidesCSS());
+                payload.bodyClass = this.themeBodyClass(theme);
             }
             this.panel.webview.postMessage(payload);
         } catch (e) {
@@ -702,7 +711,7 @@ export class PreviewManager {
         this.panel.webview.postMessage({ type: 'updateTheme', theme: name, customCSS, themeCSS });
         const list = ThemeManager.getThemeList();
         this.panel.webview.postMessage({ type: 'themeList', ...list });
-        if (this.mode === 'slides') void this.pushSlides(true);
+        if (this.mode === 'slides') void this.pushSlides(true, name);
     }
 
     refreshThemeList(): void {
@@ -744,7 +753,7 @@ export class PreviewManager {
 
         html = html.replace(
             /<meta http-equiv="Content-Security-Policy"[^>]*>/,
-            `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' vscode-webview-resource:; script-src 'nonce-${nonce}' vscode-webview-resource:; font-src vscode-webview-resource: data:; img-src file: data: https: vscode-webview-resource:; connect-src https: vscode-webview-resource:;">`
+            `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com vscode-webview-resource:; script-src 'nonce-${nonce}' vscode-webview-resource:; font-src https://fonts.gstatic.com vscode-webview-resource: data:; img-src file: data: https: vscode-webview-resource:; connect-src https: vscode-webview-resource:;">`
         );
 
         // colamd.css 必须内联为 <style>，不能用 <link>：

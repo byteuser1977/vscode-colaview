@@ -194,11 +194,14 @@ export class ThemeManager {
     }
 
     /**
-     * 切换主题并持久化到 VSCode 配置
+     * 切换主题并持久化到 VSCode 配置。
+     * 打开了工作区时写入工作区设置：工作区值会遮蔽用户级值，只写 Global
+     * 会导致 getCurrentTheme() 仍读到旧值（幻灯片模式下 deck 会合回原主题）。
      */
     static async switchTheme(theme: string): Promise<void> {
-        await vscode.workspace.getConfiguration('colaview').update(
-            'theme', theme, vscode.ConfigurationTarget.Global
-        );
+        const target = vscode.workspace.workspaceFolders
+            ? vscode.ConfigurationTarget.Workspace
+            : vscode.ConfigurationTarget.Global;
+        await vscode.workspace.getConfiguration('colaview').update('theme', theme, target);
     }
 }

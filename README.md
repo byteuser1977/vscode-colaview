@@ -18,9 +18,10 @@ Rich Markdown preview & PDF/HTML/Word export for VS Code — powered by [ColaMD]
 - **Word Export** — High-fidelity `.docx` with headings, lists, tables, images, code blocks, footnotes, and rasterized KaTeX/Mermaid
 - **PPTX Export** — Native PowerPoint (16:9), one slide per page, zero-dependency OOXML
 - **Theme-Faithful Export** — PDF/HTML/Word exports inherit the current preview theme's fonts, accent colors, table styling and blockquote padding
+- **DSH-Aligned Rendering** — fonts, 820px content column, line-height/letter-spacing and heading metrics follow the ColaMD 2.8 contract and the DSH plugin's BASE_CSS; themes mirror JetBrains Mono / Fira Code webfonts and keep their own font identity (Elegant serif, Writer mono…)
 - **12 Built-in Themes** — Light, Dark, Elegant, Sepia, Notion, Bear, Writer, Solarized Dark, Nord, Gruvbox, Dracula, Midnight
 - **Custom Theme Directory** — Drop `.css` files into `.themes/` folder in your workspace root; they appear automatically in the theme menu
-- **Right-click Context Menu** — Present (fullscreen) first, then export / theme (with submenu) / import theme; export entries follow the current document/slides mode
+- **Right-click Context Menu** — Present (fullscreen) pinned first; exports follow the current mode (documents: PDF/HTML/Word, slides: PDF/PPTX); grouped theme submenu (Built-in · Light / Dark / Custom, scrollable) and import theme
 - **Live Sync** — 150ms debounced update while editing, experimental scroll sync between editor and preview
 - **Source Buffer Fidelity** — Raw Markdown bytes are preserved exactly; export uses the buffer content directly, no serialization loss
 
@@ -58,10 +59,12 @@ When the preview is open, right-click anywhere to access (**Present (Fullscreen)
 |---------------|-------------|
 | **Present (Fullscreen)** | **Present (Fullscreen)** |
 | Export to PDF | Export to PDF |
-| Export to HTML | Export to HTML |
-| Export to Word | Export to PPTX |
-| Theme ▸ | Theme ▸ |
-| Import Theme… | Import Theme… |
+| Export to HTML | Export to PPTX |
+| Export to Word | Theme ▸ |
+| Theme ▸ | Import Theme… |
+| Import Theme… | |
+
+The Theme ▸ submenu is grouped into Built-in · Light / Built-in · Dark / Custom and scrolls when long.
 
 ## Themes
 
@@ -226,6 +229,9 @@ The project uses **esbuild** for bundling — the extension side (`out/extension
 - **🐛 Theme Variables Actually Apply Now** — the engine's `body.theme-x` variables (specificity 0,1,1) always beat the injected `:root` (0,1,0), so theme-file variable values were ignored in the preview. Theme CSS is now injected as `:root, body.theme-x`; exports apply the same scoping.
 - **🎨 All 12 Built-in Themes Synced with ColaMD-extend** — border colors refined in every theme; Dark/Midnight/Writer add strong/inline-code accents; Notion swaps link underlines for strong/URL colors; blockquote overrides trimmed; Elegant drops the dead `--table-border` variable.
 - **🎨 Word Export: Readable Colors on White Paper** — dark themes fall back entirely to the light palette; light themes with a dark code block (Elegant/Bear) draw diagrams on white with body-text color.
+- **🧭 Menus Simplified, Theme Submenu Grouped** — editor context menu reduced to Show Preview / Show Slides Preview; the preview menu keeps Present (fullscreen) first and scopes exports by mode (documents: PDF/HTML/Word, slides: PDF/PPTX); the theme submenu groups into Built-in · Light / Dark / Custom with a scrollable max-height.
+- **🎯 Rendering Aligned with the DSH Plugin** — 12 themes upgraded to the ColaMD 2.8 contract (seed palette, typography tokens, JetBrains Mono/Fira Code webfont mirroring); the WebView injects the DSH BASE_CSS layer (820px column, 1.78 line-height, 0.01em letter-spacing, token heading metrics) beneath theme identity rules.
+- **🐛 Slides Theme Switch Fixed** — a workspace `colaview.theme` value shadowed the user setting, so slides decks recomposed from the stale theme after switching; theme writes now target the active settings scope and switches pass the theme name explicitly.
 
 ### v0.3.4
 
