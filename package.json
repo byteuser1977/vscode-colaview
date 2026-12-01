@@ -34,56 +34,56 @@
     "commands": [
       {
         "command": "colaview.showPreview",
-        "title": "Show Preview",
+        "title": "%colaview.commands.showPreview%",
         "icon": "$(open-preview)"
       },
       {
         "command": "colaview.showSlides",
-        "title": "Show Slides Preview",
+        "title": "%colaview.commands.showSlides%",
         "icon": "$(preview)"
       },
       {
         "command": "colaview.presentDocument",
-        "title": "Present: Document Fullscreen"
+        "title": "%colaview.commands.presentDocument%"
       },
       {
         "command": "colaview.presentSlides",
-        "title": "Present: Slides Fullscreen"
+        "title": "%colaview.commands.presentSlides%"
       },
       {
         "command": "colaview.exportPDF",
-        "title": "Export to PDF...",
+        "title": "%colaview.commands.exportPDF%",
         "icon": "$(export)"
       },
       {
         "command": "colaview.exportHTML",
-        "title": "Export to HTML...",
+        "title": "%colaview.commands.exportHTML%",
         "icon": "$(export)"
       },
       {
         "command": "colaview.exportWord",
-        "title": "Export to Word...",
+        "title": "%colaview.commands.exportWord%",
         "icon": "$(export)"
       },
       {
         "command": "colaview.exportSlidesPDF",
-        "title": "Export Slides to PDF..."
+        "title": "%colaview.commands.exportSlidesPDF%"
       },
       {
         "command": "colaview.exportSlidesHTML",
-        "title": "Export Slides to HTML..."
+        "title": "%colaview.commands.exportSlidesHTML%"
       },
       {
         "command": "colaview.exportPPTX",
-        "title": "Export to PPTX..."
+        "title": "%colaview.commands.exportPPTX%"
       },
       {
         "command": "colaview.switchTheme",
-        "title": "Switch Preview Theme..."
+        "title": "%colaview.commands.switchTheme%"
       },
       {
         "command": "colaview.importTheme",
-        "title": "Import Custom Theme..."
+        "title": "%colaview.commands.importTheme%"
       }
     ],
     "menus": {
