@@ -404,7 +404,7 @@ function showMenu(x: number, y: number): void {
     menu.style.top = y + 'px';
     menuEl = menu;
 
-    // 全屏显示固定排在最前面；导出项按当前模式区分（文档给 Word，幻灯片给 PPTX）。
+    // 全屏显示固定排在最前面，文档/幻灯片模式均可放映；导出项按当前模式区分：文档给 PDF/HTML/Word，幻灯片只给 PDF/PPTX。
     menu.appendChild(createMenuItem(labels.present, () => {
         vscode.postMessage({ type: 'requestPresent', mode });
     }));
@@ -414,15 +414,14 @@ function showMenu(x: number, y: number): void {
         vscode.postMessage({ type: 'requestExportPDF' });
     }));
 
-    menu.appendChild(createMenuItem(labels.exportHtml, () => {
-        vscode.postMessage({ type: 'requestExportHTML' });
-    }));
-
     if (mode === 'slides') {
         menu.appendChild(createMenuItem(labels.exportPptx, () => {
             vscode.postMessage({ type: 'requestExportPPTX' });
         }));
     } else {
+        menu.appendChild(createMenuItem(labels.exportHtml, () => {
+            vscode.postMessage({ type: 'requestExportHTML' });
+        }));
         menu.appendChild(createMenuItem(labels.exportWord, () => {
             vscode.postMessage({ type: 'requestExportWord' });
         }));
