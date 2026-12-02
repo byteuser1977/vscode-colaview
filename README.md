@@ -29,8 +29,10 @@ Rich Markdown preview & PDF/HTML/Word export for VS Code — powered by [ColaMD]
 
 1. Install the extension
 2. Open a `.md` file in VS Code
-3. `Ctrl+Shift+P` → **"ColaView MD: Show Preview"**
-4. Preview opens in a side panel with rich rendering; use **"Show Slides Preview"** for the deck
+3. `Ctrl+Alt+V` opens the preview (or `Ctrl+Shift+P` → **"Show Preview"**)
+4. The preview opens in a side panel with rich rendering; `Ctrl+Alt+S` switches to the slides deck
+
+Menu and Command Palette labels follow the VS Code display language (English / 简体中文).
 
 ## Commands & Usage
 
@@ -38,8 +40,8 @@ Rich Markdown preview & PDF/HTML/Word export for VS Code — powered by [ColaMD]
 
 | Command | Description |
 |---------|-------------|
-| `ColaView MD: Show Preview` | Open or focus the preview panel |
-| `ColaView MD: Show Slides Preview` | Open the slide preview |
+| `Show Preview` (`Ctrl+Alt+V`) | Open or focus the preview panel |
+| `Show Slides Preview` (`Ctrl+Alt+S`) | Open the slide preview |
 | `ColaView MD: Present: Document Fullscreen` | Present the document fullscreen |
 | `ColaView MD: Present: Slides Fullscreen` | Present the slides fullscreen |
 | `ColaView MD: Export to PDF...` | Export current file as A4 PDF |

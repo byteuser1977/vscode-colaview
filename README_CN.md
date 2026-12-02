@@ -29,8 +29,10 @@ VS Code 富文本 Markdown 预览与 PDF/HTML/Word 导出扩展 — 基于 [Cola
 
 1. 安装扩展
 2. 在 VS Code 中打开 `.md` 文件
-3. `Ctrl+Shift+P` → **"ColaView MD: Show Preview"**
-4. 侧边栏打开富文本预览；需要放映时执行 **"Show Slides Preview"**
+3. `Ctrl+Alt+V` 打开预览（或 `Ctrl+Shift+P` → **「预览」**）
+4. 侧边栏打开富文本预览；`Ctrl+Alt+S` 切换到幻灯片预览
+
+菜单与命令面板文案跟随 VS Code 显示语言（English / 简体中文）。
 
 ## 命令与使用方式
 
@@ -38,8 +40,8 @@ VS Code 富文本 Markdown 预览与 PDF/HTML/Word 导出扩展 — 基于 [Cola
 
 | 命令 | 说明 |
 |------|------|
-| `ColaView MD: Show Preview` | 打开或聚焦预览面板 |
-| `ColaView MD: Show Slides Preview` | 打开幻灯片预览 |
+| `预览`（`Ctrl+Alt+V`） | 打开或聚焦预览面板 |
+| `幻灯片预览`（`Ctrl+Alt+S`） | 打开幻灯片预览 |
 | `ColaView MD: Present: Document Fullscreen` | 文档模式全屏放映 |
 | `ColaView MD: Present: Slides Fullscreen` | 幻灯片模式全屏放映 |
 | `ColaView MD: Export to PDF...` | 导出为 A4 PDF |

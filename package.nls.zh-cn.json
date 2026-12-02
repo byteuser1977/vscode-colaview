@@ -1,6 +1,6 @@
 {
-	"colaview.commands.showPreview": "预览",
-	"colaview.commands.showSlides": "幻灯片预览",
+	"colaview.commands.showPreview": "MD-预览",
+	"colaview.commands.showSlides": "MD-幻灯片预览",
 	"colaview.commands.presentDocument": "全屏显示：文档",
 	"colaview.commands.presentSlides": "全屏显示：幻灯片",
 	"colaview.commands.exportPDF": "导出到 PDF...",

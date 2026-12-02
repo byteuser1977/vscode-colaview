@@ -30,6 +30,8 @@ The editor context menu now offers just "Show Preview" and "Show Slides Preview"
 
 The theme submenu is grouped into Built-in · Light / Built-in · Dark / Custom with a scrollable max-height (70vh), so a long list of custom `.themes/` files no longer runs off the page.
 
+Command titles are localized through `package.nls.json` / `package.nls.zh-cn.json` — menus and the Command Palette follow the VS Code display language. The preview commands also gain conflict-free keybindings: `Ctrl+Alt+V` opens the preview and `Ctrl+Alt+S` the slides preview, both scoped to Markdown files so Save (`Ctrl+S`) keeps working.
+
 ### 🎯 Rendering Aligned with the DSH Plugin
 
 The preview now follows the same rendering contract as the DSH (DeepSeek Harness) plugin in ColaMD-themes:

@@ -30,6 +30,18 @@
     "onCommand:colaview.exportPPTX"
   ],
   "main": "./out/extension.js",
+  "keybindings": [
+    {
+      "command": "colaview.showPreview",
+      "key": "ctrl+alt+v",
+      "when": "editorLangId == markdown"
+    },
+    {
+      "command": "colaview.showSlides",
+      "key": "ctrl+alt+s",
+      "when": "editorLangId == markdown"
+    }
+  ],
   "contributes": {
     "commands": [
       {
