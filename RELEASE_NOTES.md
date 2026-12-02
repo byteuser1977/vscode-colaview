@@ -1,5 +1,19 @@
 # Release Notes
 
+## v0.4.1 (2026-12-03)
+
+### 🎬 Slides Preview: Mermaid & Math Now Render
+
+In the slides deck, ` ```mermaid ` fences and `$$…$$` block math were drawn as raw source lines — the slides render layer is a standalone renderer and had no widget support.
+
+The renderer now emits placeholder containers for both (the source is kept in a hidden node), and the WebView hydrates them after each deck render: mermaid diagrams become inline SVG (upstream `slides.css` `.mermaid-svg` contract), block math becomes KaTeX HTML. When rendering fails, the source stays visible as a fallback. The WebView bundle grows from 3.6MB to ~11MB because mermaid and KaTeX are now inlined alongside the engine.
+
+### 🐛 Present (Fullscreen): Browser Opens Reliably on Windows
+
+Presenting a document or a deck failed with "系统找不到指定的文件". Root cause: `vscode.env.openExternal` with a `file:` URI goes through Windows ShellExecute, which frequently cannot resolve file associations for that call.
+
+Presenting now writes the self-contained HTML to the temp directory (unchanged) and opens it through the platform shell — `start "" "<file>"` on Windows, `open` on macOS, `xdg-open` on Linux. `openExternal` remains as a fallback, and if both fail the message includes the file path so it can be opened manually.
+
 ## v0.4.0 (2026-12-01)
 
 ### 🔧 Engine Upgrade — ColaMD 2.8.2, No More Patches
