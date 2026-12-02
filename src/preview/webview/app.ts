@@ -5,6 +5,9 @@
  * @bytechain.cn/colamd@2.7.9 适配
  */
 import { createColaMDEditor, type ColaMDRendererHandle } from '@bytechain.cn/colamd/renderer';
+/** mermaid / KaTeX：幻灯片渲染层只输出占位容器，由这里水合成 SVG / 公式。 */
+import mermaid from 'mermaid';
+import katex from 'katex';
 
 // @ts-ignore — VSCode WebView API
 const vscode = acquireVsCodeApi();
@@ -49,6 +52,48 @@ let labels: MenuLabels = {
 
 /** 暗色内置主题集合，用于主题子菜单分组（亮色 = 内置全集 - 暗色）。 */
 const DARK_BUILTIN_THEMES = new Set(['dark', 'solarized-dark', 'nord', 'gruvbox', 'dracula', 'midnight']);
+
+let mermaidReady = false;
+let mermaidSeq = 0;
+
+/**
+ * 水合幻灯片里的 mermaid 图与块级公式。
+ * 渲染层（src/slides/render.ts）把 ```mermaid 围栏输出为
+ * `<pre class="mermaid-src" hidden>`、`$$` 块输出为 `<span class="math-src" hidden>`，
+ * 由这里替换成 SVG / KaTeX HTML；失败时保留源码兜底。
+ */
+async function hydrateSlides(): Promise<void> {
+    const host = document.getElementById('slides-host');
+    if (!host) return;
+
+    for (const node of Array.from(host.querySelectorAll<HTMLElement>('pre.mermaid-src'))) {
+        const holder = node.parentElement;
+        if (!holder) continue;
+        try {
+            if (!mermaidReady) {
+                mermaid.initialize({ startOnLoad: false, securityLevel: 'loose', theme: 'neutral' });
+                mermaidReady = true;
+            }
+            const code = node.textContent ?? '';
+            const result = await mermaid.render(`colaview-slide-mermaid-${mermaidSeq++}`, code);
+            holder.innerHTML = result.svg;
+            node.remove();
+        } catch (e) {
+            console.error('[ColaView] slide mermaid render failed:', e);
+            /* 渲染失败保留源码 */
+        }
+    }
+
+    for (const node of Array.from(host.querySelectorAll<HTMLElement>('span.math-src'))) {
+        const holder = node.parentElement;
+        if (!holder) continue;
+        try {
+            katex.render(node.textContent ?? '', holder, { displayMode: true, throwOnError: false });
+        } catch (e) {
+            console.error('[ColaView] slide math render failed:', e);
+        }
+    }
+}
 
 /** 幻灯片样式表只注入一次（几十 KB，逐键更新时不重复下发）。 */
 function injectSlidesCss(css: string | undefined): void {
@@ -344,6 +389,7 @@ window.addEventListener('message', async (event: MessageEvent) => {
             }
             setMode('slides');
             renderSlides(data.html || '');
+            void hydrateSlides();
             break;
         }
         case 'update': {

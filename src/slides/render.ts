@@ -216,6 +216,13 @@ function slidePageHtml(slide: Slide, index: number, total: number, active: boole
             continue;
         }
         if (block.kind === 'code') {
+            // mermaid 围栏不是代码：留一个占位容器，源码藏在 hidden pre 里，
+            // WebView 渲染完成后用 mermaid 的 SVG 替换（与上游 slides.css 的
+            // .mermaid-svg 约定一致）。
+            if (block.lang.toLowerCase() === 'mermaid') {
+                push(['cm-md-mermaid', 'mermaid-svg'], `<pre class="mermaid-src" hidden>${escapeHtml(block.text)}</pre>`);
+                continue;
+            }
             const lines = block.text.split('\n');
             lines.forEach((line, i) => {
                 const cls = ['cm-md-codeblock'];
@@ -223,6 +230,11 @@ function slidePageHtml(slide: Slide, index: number, total: number, active: boole
                 if (i === lines.length - 1) cls.push('cm-md-codeblock-last');
                 push(cls, `<span class="cm-md-codeblock-text">${escapeHtml(line) || '&nbsp;'}</span>`);
             });
+            continue;
+        }
+        if (block.kind === 'math') {
+            // 块级公式：占位容器 + 源码，WebView 用 KaTeX 渲染替换。
+            push(['cm-md-math'], `<span class="math-src" hidden>${escapeHtml(block.text)}</span>`);
             continue;
         }
         if (block.kind === 'html') {

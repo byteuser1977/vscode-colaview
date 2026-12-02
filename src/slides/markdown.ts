@@ -109,6 +109,8 @@ export type MdBlock =
     | { kind: 'heading'; level: 1 | 2 | 3 | 4 | 5 | 6; text: string }
     | { kind: 'paragraph'; text: string }
     | { kind: 'code'; text: string; lang: string }
+    /** 块级公式：`$$ ... $$`，交给 WebView 的 KaTeX 渲染。 */
+    | { kind: 'math'; text: string }
     | { kind: 'quote'; text: string }
     | { kind: 'list'; ordered: boolean; items: MdListItem[] }
     | { kind: 'table'; header: string[]; aligns: string[]; rows: string[][] }
@@ -145,6 +147,25 @@ export function parseBlocksLines(lines: string[]): MdBlock[] {
             }
             index += 1;
             out.push({ kind: 'code', text: buffer.join('\n'), lang: language });
+            continue;
+        }
+
+        // 块级公式：`$$` 独占一行开合，或 `$$…$$` 单行成块。
+        const mathInline = /^\s*\$\$(.+)\$\$\s*$/.exec(line);
+        if (mathInline !== null) {
+            out.push({ kind: 'math', text: mathInline[1] ?? '' });
+            index += 1;
+            continue;
+        }
+        if (/^\s*\$\$\s*$/.test(line)) {
+            const buffer: string[] = [];
+            index += 1;
+            while (index < lines.length && !/^\s*\$\$\s*$/.test(lines[index] ?? '')) {
+                buffer.push(lines[index] ?? '');
+                index += 1;
+            }
+            index += 1;
+            out.push({ kind: 'math', text: buffer.join('\n') });
             continue;
         }
 
@@ -315,6 +336,7 @@ export function parseBlocks(markdown: string): MdBlock[] {
 export function blockPlainText(block: MdBlock): string {
     if (block.kind === 'heading' || block.kind === 'paragraph') return plainInline(block.text);
     if (block.kind === 'code') return block.text;
+    if (block.kind === 'math') return block.text;
     if (block.kind === 'quote') return block.text;
     if (block.kind === 'list') return block.items.map((item) => plainInline(item.text)).join('\n');
     if (block.kind === 'table') return [block.header, ...block.rows].map((row) => row.join(' | ')).join('\n');
@@ -369,6 +391,11 @@ export function renderBlocksHtml(blocks: readonly MdBlock[]): string {
         }
         if (block.kind === 'list') {
             out.push(renderListBlock(block));
+            continue;
+        }
+        if (block.kind === 'math') {
+            // 语义 HTML 场景没有 KaTeX 运行时，保留 $$ 源码（webview / 放映端可再水合）。
+            out.push(`<div class="math-block">\n$$${escapeHtml(block.text)}$$\n</div>`);
             continue;
         }
         const th = block.header

@@ -5,6 +5,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import * as os from 'os';
 import * as fs from 'fs';
+import { exec } from 'child_process';
 
 const PRESENT_DIR = path.join(os.tmpdir(), 'colaview-present');
 const MAX_KEPT_FILES = 8;
@@ -38,6 +39,24 @@ function prunePresentDir(keep: string): void {
 }
 
 /**
+ * 用系统 shell 交给默认浏览器打开文件。
+ * `vscode.env.openExternal` 对 `file:` URI 在 Windows 上常报
+ * “系统找不到指定的文件”（ShellExecute 走 file:// 关联失败），所以直接走
+ * 平台 shell：Windows `start`、macOS `open`、Linux `xdg-open`。
+ */
+function openWithShell(filePath: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+        const command =
+            process.platform === 'win32'
+                ? `start "" "${filePath}"`
+                : process.platform === 'darwin'
+                    ? `open "${filePath}"`
+                    : `xdg-open "${filePath}"`;
+        exec(command, { timeout: 15000 }, (err) => (err ? reject(err) : resolve()));
+    });
+}
+
+/**
  * 用默认浏览器打开一份全屏演示文档。
  * @param title 文档标题（用于文件名与提示）
  * @param html 自包含 HTML（已内联全部 CSS，并已打入放映脚本）
@@ -50,6 +69,12 @@ export async function openPresentWindow(title: string, html: string): Promise<vo
     prunePresentDir(name);
 
     try {
+        try {
+            await openWithShell(filePath);
+            return;
+        } catch {
+            /* shell 打开失败时退回 VS Code 通道 */
+        }
         const opened = await vscode.env.openExternal(vscode.Uri.file(filePath));
         if (!opened) {
             vscode.window.showWarningMessage(

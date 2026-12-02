@@ -332,6 +332,7 @@ function blockWeight(block: MdBlock): number {
     if (block.kind === 'paragraph') return block.text.length + 24;
     if (block.kind === 'quote') return block.text.length + 30;
     if (block.kind === 'code') return block.text.split('\n').length * 34 + 40;
+    if (block.kind === 'math') return block.text.split('\n').length * 40 + 120;
     if (block.kind === 'table') return (block.rows.length + 1) * 34 + 40;
     if (block.kind === 'html') return 320;
     if (block.kind === 'divider') return 30;
