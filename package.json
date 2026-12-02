@@ -30,18 +30,6 @@
     "onCommand:colaview.exportPPTX"
   ],
   "main": "./out/extension.js",
-  "keybindings": [
-    {
-      "command": "colaview.showPreview",
-      "key": "ctrl+alt+v",
-      "when": "editorLangId == markdown"
-    },
-    {
-      "command": "colaview.showSlides",
-      "key": "ctrl+alt+s",
-      "when": "editorLangId == markdown"
-    }
-  ],
   "contributes": {
     "commands": [
       {
@@ -167,7 +155,19 @@
           "description": "Enable scroll sync between editor and preview"
         }
       }
-    }
+    },
+    "keybindings": [
+      {
+        "command": "colaview.showPreview",
+        "key": "ctrl+alt+v",
+        "when": "editorLangId == markdown"
+      },
+      {
+        "command": "colaview.showSlides",
+        "key": "ctrl+alt+s",
+        "when": "editorLangId == markdown"
+      }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run esbuild-base -- --production",
