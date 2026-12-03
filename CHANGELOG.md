@@ -7,9 +7,13 @@ All notable changes to this project will be documented in this file.
 ### Added
 - **Slide hydration for mermaid & math** — the slides render layer now emits placeholder containers for ```mermaid fences and `$$…$$` blocks, and the WebView hydrates them with mermaid SVG / KaTeX HTML (the source stays as fallback when rendering fails). The WebView bundle grows to ~11MB (mermaid + KaTeX inlined).
 
+### Changed
+- **Slide rendering aligned with ColaMD-themes / ColaMD-extend** — slides mermaid now renders through **pele** (the same renderer ColaMD-extend uses): the SVG references `var(--pele-*)` tokens injected on the holder by DECK_CSS (same mapping as the document preview), so theme colors apply without re-rendering and the diagram stops looking like a pasted-in neutral-theme picture. The per-page fit is rewritten from `zoom` to font-size shrink (room/need × 0.98, 50% floor, 8 passes — `zoom` distorts the pages' cqw/cqh container-query sizing in presenting and printing, ported from ColaMD-themes `fitPaper`); the fit re-runs on `fonts.ready`, `load` and after mermaid/math hydration (`window.__colaviewFitSlides`), and the slides PDF exporter fits under print media before printing; blank directive-only pages are filtered during pagination (ported from ColaMD-extend `deckPages`).
+
 ### Fixed
-- **Slides preview showed mermaid blocks as source code** — mermaid fences are no longer rendered as plain code lines (fixed by the hydration above); `$$…$$` block math is likewise rendered instead of shown raw.
+- **Slides preview showed mermaid blocks as source code / "Syntax error in text"** — two causes: the deck paginator split oversized ```mermaid fences by line budget, producing invalid partial sources that failed mermaid parsing (mermaid blocks are now kept whole, occupying a page on their own when oversized); and the placeholder containers were invisible until hydration (fixed by the hydration above). `$$…$$` block math is likewise rendered instead of shown raw.
 - **Fullscreen presenting failed with "系统找不到指定的文件"** — `vscode.env.openExternal` with a `file:` URI goes through ShellExecute and fails on Windows. Presenting now opens the default browser via the platform shell (`start` on Windows, `open` on macOS, `xdg-open` on Linux), with `openExternal` kept as fallback.
+- **Present mode / slides PDF export had no mermaid content at all** — the standalone documents now carry a CDN hydration script (mermaid + KaTeX); the PDF exporter waits for hydration (`window.__colaviewSlidesHydrated`) before printing. Offline, the source stays visible as fallback.
 
 ## [0.4.0] - 2026-12-01
 

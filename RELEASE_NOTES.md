@@ -4,15 +4,28 @@
 
 ### 🎬 Slides Preview: Mermaid & Math Now Render
 
-In the slides deck, ` ```mermaid ` fences and `$$…$$` block math were drawn as raw source lines — the slides render layer is a standalone renderer and had no widget support.
+In the slides deck, ` ```mermaid ` fences and `$$…$$` block math were drawn as raw source lines — the slides render layer is a standalone renderer and had no widget support. Worse, the deck paginator splits oversized code blocks by line budget, so a long mermaid fence was chopped into invalid partial sources that failed mermaid parsing with "Syntax error in text".
 
-The renderer now emits placeholder containers for both (the source is kept in a hidden node), and the WebView hydrates them after each deck render: mermaid diagrams become inline SVG (upstream `slides.css` `.mermaid-svg` contract), block math becomes KaTeX HTML. When rendering fails, the source stays visible as a fallback. The WebView bundle grows from 3.6MB to ~11MB because mermaid and KaTeX are now inlined alongside the engine.
+Two fixes:
 
-### 🐛 Present (Fullscreen): Browser Opens Reliably on Windows
+- **Mermaid fences are never split** — `splitBlock` keeps a mermaid block whole (an oversized diagram occupies a page on its own).
+- **Hydration** — the renderer emits placeholder containers (source kept in a hidden node), and the WebView hydrates them after each deck render: mermaid diagrams become inline SVG (upstream `slides.css` `.mermaid-svg` contract), block math becomes KaTeX HTML. When rendering fails, the source stays visible as a fallback. The WebView bundle grows from 3.6MB to ~11MB because mermaid and KaTeX are now inlined alongside the engine.
 
-Presenting a document or a deck failed with "系统找不到指定的文件". Root cause: `vscode.env.openExternal` with a `file:` URI goes through Windows ShellExecute, which frequently cannot resolve file associations for that call.
+### 🐛 Present (Fullscreen): Browser Opens Reliably + Mermaid Included
 
-Presenting now writes the self-contained HTML to the temp directory (unchanged) and opens it through the platform shell — `start "" "<file>"` on Windows, `open` on macOS, `xdg-open` on Linux. `openExternal` remains as a fallback, and if both fail the message includes the file path so it can be opened manually.
+Two presenting problems fixed:
+
+- **"系统找不到指定的文件"** — `vscode.env.openExternal` with a `file:` URI goes through Windows ShellExecute, which frequently cannot resolve file associations for that call. Presenting now opens the file through the platform shell — `start "" "<file>"` on Windows, `open` on macOS, `xdg-open` on Linux — with `openExternal` as a fallback and the file path in the error message if both fail.
+- **No mermaid content in the present window / slides PDF** — the standalone documents now embed a CDN hydration script (mermaid + KaTeX) that fills the same placeholder containers, and the slides PDF exporter waits for hydration (`window.__colaviewSlidesHydrated`) before printing. Offline, the source stays visible as a fallback.
+
+### 🎯 Slide Rendering Aligned with ColaMD-themes / ColaMD-extend
+
+Three mechanisms ported from the two upstream implementations:
+
+- **Mermaid renders through pele** (the same renderer ColaMD-extend uses via `pele/lazy`) — instead of configuring mermaid themes, the SVG references `var(--pele-*)` tokens that DECK_CSS injects on the holder (the same mapping as the document preview), so diagrams inherit the active theme exactly and stop looking like pasted-in neutral-theme pictures. The WebView hydrates with `pele/lazy` (bundled); the standalone present/PDF document loads the pele global build from CDN and renders synchronously.
+- **Per-page fit via font-size shrink** (from ColaMD-themes `fitPaper`, `dsh-preview.ts`) — replaces the previous `zoom` approach: `zoom` changes the pages' cqw/cqh container-query size and is unreliable in presenting and printing. The fit shrinks the page content font by `room/need × 0.98` per pass (8 passes, 50% floor), re-runs on `fonts.ready` / `load` and is exposed as `window.__colaviewFitSlides`.
+- **Refit after hydration** — mermaid and KaTeX change each page's content height, so the hydration script re-runs the fit when it finishes.
+- **Blank directive-only pages filtered** (from ColaMD-extend `deckPages`, `slideshow.ts`) — slides carrying no title, lead, kicker or blocks no longer produce empty paper sheets in presenting and printing. The slides PDF exporter additionally fits under print media before printing.
 
 ## v0.4.0 (2026-12-01)
 

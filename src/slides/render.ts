@@ -94,9 +94,23 @@ body {
 .ct-stage .cm-md-table-widget table { border-collapse: collapse; }
 /* 图形 widget：块级 HTML（内联 SVG）与图，都是一张图占一行。 */
 .ct-stage .cm-md-html-widget,
-.ct-stage .mermaid-svg { line-height: 1; }
+.ct-stage .mermaid-svg {
+  line-height: 1;
+  text-align: center;
+  /* pele 令牌（与文档模式 index.html 的 .cm-md-mermaid 同一映射）：
+     pele 的 SVG 里写 var(--pele-*)，换主题不重画。 */
+  --pele-bg: var(--bg-color);
+  --pele-fg: var(--text-color);
+  --pele-muted: color-mix(in srgb, var(--text-color) 70%, var(--bg-color));
+  --pele-line: var(--text-color);
+  --pele-surface: color-mix(in srgb, var(--text-color) 18%, var(--bg-color));
+  --pele-surface-alt: color-mix(in srgb, var(--text-color) 28%, var(--bg-color));
+  --pele-border: color-mix(in srgb, var(--text-color) 45%, var(--bg-color));
+  --pele-accent: var(--link-color);
+  --pele-radius: 6px;
+}
 .ct-stage .cm-md-html-widget svg,
-.ct-stage .mermaid-svg svg { max-width: 100%; height: auto; }
+.ct-stage .mermaid-svg svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
 .ct-stage.presenting {
   display: flex;
   align-items: center;
@@ -375,15 +389,25 @@ const PRESENT_SCRIPT = `<script data-colaview-present>
     if (!page) return;
     var content = page.querySelector('.cm-content');
     if (!content) return;
-    content.style.zoom = '1';
-    var zoom = 1;
-    for (var i = 0; i < 24; i += 1) {
-      if (content.scrollHeight <= page.clientHeight + 1) break;
-      zoom -= 0.04;
-      if (zoom < 0.4) { zoom = 0.4; content.style.zoom = String(zoom); break; }
-      content.style.zoom = String(zoom);
+    // 逐页 fit 走字号收缩（布局属性，会重排）：zoom 会改动纸面的容器查询尺寸
+    // （cqw/cqh），在放映与打印里都靠不住——与 ColaMD-themes 的 fitPaper 一致。
+    content.style.fontSize = '';
+    var base = parseFloat(getComputedStyle(content).fontSize) || 0;
+    if (!base) return;
+    var floor = base * 0.5;
+    for (var i = 0; i < 8; i += 1) {
+      var room = page.clientHeight;
+      var need = content.scrollHeight;
+      if (!room || need <= room + 1) return;
+      var current = parseFloat(getComputedStyle(content).fontSize) || base;
+      var next = current * (room / need) * 0.98;
+      if (next < floor) { content.style.fontSize = floor.toFixed(2) + 'px'; return; }
+      content.style.fontSize = next.toFixed(2) + 'px';
     }
   }
+  window.__colaviewFitSlides = function () { pages.forEach(fitPage); return true; };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { window.__colaviewFitSlides(); });
+  window.addEventListener('load', function () { window.__colaviewFitSlides(); });
   function paint() {
     scaleToViewport();
     if (isSlides) {
@@ -485,10 +509,70 @@ export function renderSlidesDocument(input: StandaloneSlidesInput): string {
         `<!doctype html>\n<html lang="zh-CN">\n<head>\n` +
         `<meta charset="utf-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1" />\n` +
         `<title>${escapeHtml(input.title)}</title>\n` +
+        // KaTeX 样式外链：水合脚本渲染公式时需要（离线时公式保留源码）。
+        `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />\n` +
         `<style data-colaview-deck>${css}</style>\n` +
-        `</head>\n<body class="colaview-slides ${escapeAttr(input.bodyClass)}">\n${html}\n</body>\n</html>\n`
+        `</head>\n<body class="colaview-slides ${escapeAttr(input.bodyClass)}">\n${html}\n${SLIDES_HYDRATE_SCRIPT}\n</body>\n</html>\n`
     );
 }
+
+/**
+ * 独立文档的水合脚本：从 CDN 引入 mermaid / KaTeX，把渲染层留下的
+ * `pre.mermaid-src` / `span.math-src` 占位容器替换成 SVG / 公式。
+ * 放映（系统浏览器在线）与幻灯片 PDF 导出（puppeteer 可访问网络）共用；
+ * CDN 不可用或渲染失败时保留源码。完成后挂 `window.__colaviewSlidesHydrated`，
+ * 导出端据此等待水合完成再打印。
+ */
+const SLIDES_HYDRATE_SCRIPT = `<script>
+function deckPele() {
+  return new Promise(function (resolve, reject) {
+    if (window.pele && window.pele.renderAsync) { resolve(window.pele); return; }
+    var el = document.createElement('script');
+    el.src = 'https://cdn.jsdelivr.net/npm/pele@1.13.0/dist/pele.global.js';
+    el.onload = function () { window.pele && window.pele.render ? resolve(window.pele) : reject(new Error("pele global missing")); };
+    el.onerror = function () { reject(new Error("pele CDN failed")); };
+    document.head.appendChild(el);
+  });
+}
+function deckMermaidFont() {
+  return 'PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif';
+}
+function deckMermaidFontMono() {
+  return 'SF Mono, Fira Code, Menlo, Consolas, monospace';
+}
+window.__colaviewSlidesHydrated = (async function () {
+  try {
+    var pele = await deckPele();
+    var nodes = document.querySelectorAll('pre.mermaid-src');
+    for (var i = 0; i < nodes.length; i++) {
+      var holder = nodes[i].parentElement;
+      if (!holder) continue;
+      try {
+        var result = pele.render(nodes[i].textContent || "", {
+          fontFamily: deckMermaidFont(),
+          fontFamilyMono: deckMermaidFontMono()
+        });
+        holder.innerHTML = result.svg;
+        nodes[i].remove();
+      } catch (err) { console.warn(String(err && err.message || err)); }
+    }
+  } catch (err) { console.warn(String(err && err.message || err)); }
+  try {
+    var katex = (await import('https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.mjs')).default;
+    var maths = document.querySelectorAll('span.math-src');
+    for (var j = 0; j < maths.length; j++) {
+      var target = maths[j].parentElement;
+      if (!target) continue;
+      try { katex.render(maths[j].textContent || '', target, { displayMode: true, throwOnError: false }); }
+      catch (err) { /* 保留源码 */ }
+    }
+  } catch (err) { /* CDN 不可用，保留源码 */ }
+})();
+// 水合改变每页内容高度：完成后重新逐页 fit（放映脚本在后面注入，此处判空）。
+window.__colaviewSlidesHydrated.then(function () {
+  if (window.__colaviewFitSlides) window.__colaviewFitSlides();
+});
+</script>`;
 
 /** 把放映层（全屏交互 + HUD）打进一份独立文档。 */
 export function decoratePresentDocument(document: string): string {

@@ -226,8 +226,10 @@ npm run package
 
 ### v0.4.1（当前版本）
 
-- **🎬 幻灯片渲染 mermaid 与公式** — 幻灯片 deck 中的 mermaid 围栏与 `$$…$$` 公式块由 WebView 水合为 mermaid SVG / KaTeX HTML（渲染失败保留源码兜底）；WebView 体积增至约 11MB。
+- **🎬 幻灯片渲染 mermaid 与公式** — mermaid 围栏不再被切成非法分段（修复「Syntax error in text」），与 `$$…$$` 公式块一起由 WebView 水合为 mermaid SVG / KaTeX HTML（渲染失败保留源码兜底）；WebView 体积增至约 11MB。
 - **🐛 全屏放映可稳定打开浏览器** — Windows 上 `openExternal` 打开 `file:` URI 失败（「系统找不到指定的文件」）；放映改走平台 shell（`start` / `open` / `xdg-open`），`openExternal` 作为兜底。
+- **🖼️ 放映窗口与幻灯片 PDF 包含 mermaid** — 独立幻灯片文档内嵌 CDN 水合脚本（mermaid + KaTeX）；幻灯片 PDF 导出等待水合完成再打印。离线时保留源码兜底。
+- **🎯 幻灯片渲染对齐 DSH / ColaMD-extend** — 幻灯片 mermaid 改用 **pele** 渲染（与 ColaMD-extend 同一实现），配色走 `--pele-*` 主题令牌；逐页 fit 由 `zoom` 改为字号收缩（移植 DSH `fitPaper`），水合后与幻灯片 PDF 打印前重新 fit；分页过滤纯指令空页。
 
 ### v0.4.0
 

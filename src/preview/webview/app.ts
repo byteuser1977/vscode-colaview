@@ -5,9 +5,13 @@
  * @bytechain.cn/colamd@2.7.9 适配
  */
 import { createColaMDEditor, type ColaMDRendererHandle } from '@bytechain.cn/colamd/renderer';
-/** mermaid / KaTeX：幻灯片渲染层只输出占位容器，由这里水合成 SVG / 公式。 */
-import mermaid from 'mermaid';
+/** KaTeX：幻灯片渲染层只输出占位容器，由这里水合成公式。 */
 import katex from 'katex';
+// mermaid 图走 pele 渲染（与 ColaMD-extend 同一实现）：懒加载，按需 import。
+
+/** 图内文字字体：测量与绘制必须同一套，否则 CJK 标签会被量窄、裁掉（上游 #94）。 */
+const DIAGRAM_FONT = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+const DIAGRAM_MONO_FONT = "'SF Mono', 'Fira Code', Menlo, Consolas, monospace";
 
 // @ts-ignore — VSCode WebView API
 const vscode = acquireVsCodeApi();
@@ -53,8 +57,66 @@ let labels: MenuLabels = {
 /** 暗色内置主题集合，用于主题子菜单分组（亮色 = 内置全集 - 暗色）。 */
 const DARK_BUILTIN_THEMES = new Set(['dark', 'solarized-dark', 'nord', 'gruvbox', 'dracula', 'midnight']);
 
+/** 图内文字字体：测量与绘制必须同一套，否则 CJK 标签会被量窄、裁掉（上游 #94）。 */
+
+let peleLoaded: Promise<typeof import('pele/lazy')> | null = null;
+
+function loadPele(): Promise<typeof import('pele/lazy')> {
+    peleLoaded ??= import('pele/lazy');
+    return peleLoaded;
+}
+
+
 let mermaidReady = false;
 let mermaidSeq = 0;
+
+/** 颜色混合：a 占比 t，与引擎 pele 令牌同一公式（18%/28%/45% 混合）。 */
+function mixColor(a: string, b: string, t: number): string {
+    const parse = (c: string): [number, number, number] | null => {
+        const v = c.trim();
+        if (v.startsWith('#')) {
+            const hex = v.length === 4 ? '#' + v.slice(1).split('').map((x) => x + x).join('') : v;
+            return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+        }
+        const m = /rgba?\(([^)]+)\)/.exec(v);
+        if (m) {
+            const parts = (m[1] ?? '').split(',').map((s) => parseFloat(s));
+            return [parts[0] ?? 128, parts[1] ?? 128, parts[2] ?? 128];
+        }
+        return null;
+    };
+    const pa = parse(a) ?? [128, 128, 128];
+    const pb = parse(b) ?? [255, 255, 255];
+    const r = Math.round(pa[0] * t + pb[0] * (1 - t));
+    const g = Math.round(pa[1] * t + pb[1] * (1 - t));
+    const bl = Math.round(pa[2] * t + pb[2] * (1 - t));
+    return `rgb(${r},${g},${bl})`;
+}
+
+/** 按当前主题推导 mermaid 配色（与文档模式的 pele 令牌一致：画在页面底色上）。 */
+function mermaidThemeVariables(): Record<string, string> {
+    const style = getComputedStyle(document.body);
+    const bg = style.backgroundColor || '#ffffff';
+    const fg = style.color || '#1f1f1f';
+    const accentRaw = (style.getPropertyValue('--seed-accent') || style.getPropertyValue('--link-color') || '').trim();
+    const accent = /^#|^rgb/.test(accentRaw) ? accentRaw : mixColor(fg, bg, 0.45);
+    const borderRaw = (style.getPropertyValue('--border-color') || '').trim();
+    const border = /^#|^rgb/.test(borderRaw) ? borderRaw : mixColor(fg, bg, 0.45);
+    return {
+        background: bg,
+        primaryColor: mixColor(fg, bg, 0.18),
+        primaryTextColor: fg,
+        primaryBorderColor: accent,
+        lineColor: mixColor(fg, bg, 0.28),
+        secondaryColor: mixColor(fg, bg, 0.28),
+        tertiaryColor: mixColor(fg, bg, 0.18),
+        clusterBkg: mixColor(fg, bg, 0.08),
+        clusterBorder: border,
+        edgeLabelBackground: bg,
+        fontFamily: style.fontFamily,
+        fontSize: '28px',
+    };
+}
 
 /**
  * 水合幻灯片里的 mermaid 图与块级公式。
@@ -70,13 +132,12 @@ async function hydrateSlides(): Promise<void> {
         const holder = node.parentElement;
         if (!holder) continue;
         try {
-            if (!mermaidReady) {
-                mermaid.initialize({ startOnLoad: false, securityLevel: 'loose', theme: 'neutral' });
-                mermaidReady = true;
-            }
-            const code = node.textContent ?? '';
-            const result = await mermaid.render(`colaview-slide-mermaid-${mermaidSeq++}`, code);
-            holder.innerHTML = result.svg;
+            const { renderAsync } = await loadPele();
+            const { svg } = await renderAsync(node.textContent ?? '', {
+                fontFamily: DIAGRAM_FONT,
+                fontFamilyMono: DIAGRAM_MONO_FONT,
+            });
+            holder.innerHTML = svg;
             node.remove();
         } catch (e) {
             console.error('[ColaView] slide mermaid render failed:', e);
