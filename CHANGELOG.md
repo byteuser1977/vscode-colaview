@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.1] - 2026-12-04
+
+### Added
+- **Image-reference test suite** (`test/suite/image-reference.test.ts`) — unit tests for `rewriteImageSources`: relative paths with Chinese filenames resolve to `file:///` absolute URLs with forward slashes, URL-encoded Chinese (`%E7%99%BD%E6%9D%BF` → 白板) decodes to the real filename, remote (`http(s)://`) and `data:` URLs are left untouched, and the image referenced by the fixture actually exists on disk. Comes with a whiteboard-style test asset (`test/fixtures/assets/20261204-白板-成本与分成结构.jpg`, a real JPEG with a Chinese filename containing `%`) and the fixture `test/fixtures/cost-split-structure.md`, which also documents the mermaid writing conventions (quoted labels for `%`/full-width parens/whitespace, quoted edge labels, no links to subgraphs) that keep structures rendering correctly.
+
+### Fixed
+- **`npm test` was inert** — the scaffold never actually ran: `test/` was excluded from every build path, `runTest.ts` had no entry point (its exported `run()` was never invoked), and mocha wasn't a dependency at all. Now `pretest` compiles the suite via the new `tsconfig.test.json` (root at the repo root, emitting `out/test/…`), `runTest.ts` gained a `main()` entry, and its `testsRoot` points at `__dirname` (`out/test`) instead of the old one-level-up path that never matched the emitted layout. `mocha` + `@types/mocha` added to devDependencies.
+- **Stale theme tests aligned with the current token scheme** — the old assertions targeted the retired `--color-bg` token and the deleted `foundation.css` (and a `newsprint` theme that no longer exists). They now verify every built-in theme file defines `--bg-color` (12 files, all pass) and that the default `elegant` plus `light`/`dark` exist. The suite is green again: 9 passing, 0 failing.
+
 ## [0.4.0] - 2026-12-01
 
 ### Changed

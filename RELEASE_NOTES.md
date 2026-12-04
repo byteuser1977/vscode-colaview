@@ -1,5 +1,19 @@
 # Release Notes
 
+## v0.4.1 (2026-12-04)
+
+### ✅ `npm test` Actually Runs Now
+
+The test scaffold was inert: `test/` was never compiled by any build path, `runTest.ts` exported a `run()` that nothing called, and mocha wasn't in devDependencies. Running `npm test` exited without executing a single test. The suite now compiles in `pretest` (`tsconfig.test.json`, rooted at the repo root so suites land in `out/test/suite/`), `runTest.ts` gained a `main()` entry with `testsRoot` fixed to `__dirname`, and `mocha`/`@types/mocha` are dev dependencies.
+
+### 🧪 Image-Reference Test Suite
+
+New unit tests for `rewriteImageSources` (the preview/slides image-path rewriter), exercised against a real fixture: `test/fixtures/cost-split-structure.md` references `assets/20261204-白板-成本与分成结构.jpg` — a whiteboard-style JPEG whose Chinese filename contains `%`. Covered: relative paths resolve to `file:///` absolute URLs (forward slashes, no backslashes), URL-encoded Chinese decodes to the real filename, remote and `data:` URLs pass through untouched, and the referenced file exists on disk. The fixture also documents the mermaid writing conventions that keep such structures rendering correctly (quoted labels for `%`/full-width parens/whitespace, quoted edge labels, no edges to subgraphs).
+
+### 🐛 Theme Tests Updated to the Current Token Scheme
+
+Two legacy tests asserted the retired `--color-bg` token, a deleted `foundation.css`, and a `newsprint` theme that no longer ships — they had never been executed, so the rot went unnoticed. They now check that all 12 built-in theme files define `--bg-color` and that `elegant` (the default) plus `light`/`dark` are present. Full suite: 9 passing, 0 failing.
+
 ## v0.4.0 (2026-12-01)
 
 ### 🔧 Engine Upgrade — ColaMD 2.8.2, No More Patches
