@@ -1,6 +1,6 @@
 # Release Notes
 
-## v0.4.1 (2026-12-04)
+## v0.4.2 (2026-12-04)
 
 ### ✅ `npm test` Actually Runs Now
 
@@ -13,6 +13,33 @@ New unit tests for `rewriteImageSources` (the preview/slides image-path rewriter
 ### 🐛 Theme Tests Updated to the Current Token Scheme
 
 Two legacy tests asserted the retired `--color-bg` token, a deleted `foundation.css`, and a `newsprint` theme that no longer ships — they had never been executed, so the rot went unnoticed. They now check that all 12 built-in theme files define `--bg-color` and that `elegant` (the default) plus `light`/`dark` are present. Full suite: 9 passing, 0 failing.
+
+## v0.4.1 (2026-12-03)
+
+### 🎬 Slides Preview: Mermaid & Math Now Render
+
+In the slides deck, ` ```mermaid ` fences and `$$…$$` block math were drawn as raw source lines — the slides render layer is a standalone renderer and had no widget support. Worse, the deck paginator splits oversized code blocks by line budget, so a long mermaid fence was chopped into invalid partial sources that failed mermaid parsing with "Syntax error in text".
+
+Two fixes:
+
+- **Mermaid fences are never split** — `splitBlock` keeps a mermaid block whole (an oversized diagram occupies a page on its own).
+- **Hydration** — the renderer emits placeholder containers (source kept in a hidden node), and the WebView hydrates them after each deck render: mermaid diagrams become inline SVG (upstream `slides.css` `.mermaid-svg` contract), block math becomes KaTeX HTML. When rendering fails, the source stays visible as a fallback. The WebView bundle grows from 3.6MB to ~11MB because mermaid and KaTeX are now inlined alongside the engine.
+
+### 🐛 Present (Fullscreen): Browser Opens Reliably + Mermaid Included
+
+Two presenting problems fixed:
+
+- **"The system cannot find the file specified"** — `vscode.env.openExternal` with a `file:` URI goes through Windows ShellExecute, which frequently cannot resolve file associations for that call. Presenting now opens the file through the platform shell — `start "" "<file>"` on Windows, `open` on macOS, `xdg-open` on Linux — with `openExternal` as a fallback and the file path in the error message if both fail.
+- **No mermaid content in the present window / slides PDF** — the standalone documents now embed a CDN hydration script (mermaid + KaTeX) that fills the same placeholder containers, and the slides PDF exporter waits for hydration (`window.__colaviewSlidesHydrated`) before printing. Offline, the source stays visible as a fallback.
+
+### 🎯 Slide Rendering Aligned with ColaMD-themes / ColaMD-extend
+
+Three mechanisms ported from the two upstream implementations:
+
+- **Mermaid renders through pele** (the same renderer ColaMD-extend uses via `pele/lazy`) — instead of configuring mermaid themes, the SVG references `var(--pele-*)` tokens that DECK_CSS injects on the holder (the same mapping as the document preview), so diagrams inherit the active theme exactly and stop looking like pasted-in neutral-theme pictures. The WebView hydrates with `pele/lazy` (bundled); the standalone present/PDF document loads the pele global build from CDN and renders synchronously.
+- **Per-page fit via font-size shrink** (from ColaMD-themes `fitPaper`, `dsh-preview.ts`) — replaces the previous `zoom` approach: `zoom` changes the pages' cqw/cqh container-query size and is unreliable in presenting and printing. The fit shrinks the page content font by `room/need × 0.98` per pass (8 passes, 50% floor), re-runs on `fonts.ready` / `load` and is exposed as `window.__colaviewFitSlides`.
+- **Refit after hydration** — mermaid and KaTeX change each page's content height, so the hydration script re-runs the fit when it finishes.
+- **Blank directive-only pages filtered** (from ColaMD-extend `deckPages`, `slideshow.ts`) — slides carrying no title, lead, kicker or blocks no longer produce empty paper sheets in presenting and printing. The slides PDF exporter additionally fits under print media before printing.
 
 ## v0.4.0 (2026-12-01)
 
@@ -37,6 +64,38 @@ The 12 theme files are byte-identical with ColaMD-extend's (the 2.7.12+ theme co
 ### 🎨 Word Export: Readable Colors on White Paper
 
 Two rules mirrored from ColaMD-extend's `docx-style.ts`: dark themes fall back entirely to the light palette (light text on white paper is invisible), and light themes with a dark code block (Elegant/Bear) draw diagrams on white with the body text color instead of pale code-block text.
+
+### 🧭 Menus Simplified, Theme Submenu Grouped
+
+The editor context menu now offers just "Show Preview" and "Show Slides Preview" — exports and presenting live in the preview panel and the Command Palette. The preview context menu keeps **Present (Fullscreen)** pinned first and scopes exports to the current mode: documents get PDF / HTML / Word, slides get PDF / PPTX.
+
+The theme submenu is grouped into Built-in · Light / Built-in · Dark / Custom with a scrollable max-height (70vh), so a long list of custom `.themes/` files no longer runs off the page.
+
+Command titles are localized through `package.nls.json` / `package.nls.zh-cn.json` — menus and the Command Palette follow the VS Code display language. The preview commands also gain conflict-free keybindings: `Ctrl+Alt+V` opens the preview and `Ctrl+Alt+S` the slides preview, both scoped to Markdown files so Save (`Ctrl+S`) keeps working.
+
+### 🎯 Rendering Aligned with the DSH Plugin
+
+The preview now follows the same rendering contract as the DSH (DeepSeek Harness) plugin in ColaMD-themes:
+
+- **Themes upgraded to the ColaMD 2.8 contract** — seed palette plus typography tokens (`--font-body`, `--font-mono`, `--editor-font-size`, `--editor-column-width`) in all 12 built-in themes, with JetBrains Mono / Fira Code webfont mirroring (CSP now allows `fonts.gstatic.com`; offline falls back to the theme stacks). Per-theme fonts are preserved: Elegant serif, Sepia Georgia, Writer mono at 15px.
+- **BASE_CSS alignment layer** — the WebView injects the DSH document base translated to the editor DOM via zero-specificity `:where()` rules: 820px content column with 2.2rem gutters, 1.78 body line-height (per-theme values win: Elegant 1.9, Sepia 1.85, Writer 1.8), 0.01em letter-spacing, token-driven heading metrics (h1 2rem / 1.3 / −0.01em, h1/h2 underlines removed — as DSH renders them), plus inline-code / code-block / blockquote / list-marker / HR spacing.
+
+The cascade is engine defaults < alignment layer < theme identity rules, so themes keep their character while the page grid matches DSH.
+
+### 🐛 Slides Mode: Theme Switch No Longer Reverts
+
+Switching themes in the slides preview snapped the deck back to the original theme. Root cause: `switchTheme` wrote `colaview.theme` to user settings, but a workspace value (e.g. `"colaview.theme": "elegant"` in `.vscode/settings.json`) shadows it — `getCurrentTheme()` kept returning the old theme and `pushSlides` recomposed the deck CSS from it. Theme writes now target the workspace when one is open, and theme switches pass the theme name explicitly down to `pushSlides`. Document mode was unaffected because its update message carries the CSS directly.
+
+## v0.3.4 (2026-12-01)
+
+### 🎬 Slide Preview, Presenting & Exports
+
+Merged from the 0.2.x line onto the CodeMirror 6 preview layer (released on main as v0.3.4):
+
+- **Slide preview** — a dedicated render layer (`src/slides/`) reusing the upstream `slides.css` line contract; pages split by `<!-- slide: cover -->`-style directives at 1920×1080, switchable inside the preview panel.
+- **Fullscreen presenting** — documents and slides are handed to the system browser (`src/present/`): ←/→ paging, `F` fullscreen, click either half to navigate.
+- **Slide exports** — PDF (one 1920×1080 page each), standalone `.slides.html` with paging/fullscreen, and PPTX (16:9, zero-dependency OOXML).
+- **Localized preview menu** — context-menu labels follow `vscode.env.language`.
 
 ## v0.3.2 (2026-11-07)
 
@@ -91,7 +150,7 @@ Clicking a rendered mermaid diagram or block formula reveals its source (per Col
 
 Two independent bugs made every formula/diagram image in the exported `.docx` broken:
 
-1. **Corrupt image data** — puppeteer v25's `screenshot()` returns a `Uint8Array`; `Uint8Array.toString('base64')` ignores the argument and emits a comma-joined decimal byte string (`137,80,78,…`), which is not base64. The `.docx` image parser rejected it, so formulas/diagrams appeared as `[公式 1]` placeholder text. Screenshots are now converted with `Buffer.from()`.
+1. **Corrupt image data** — puppeteer v25's `screenshot()` returns a `Uint8Array`; `Uint8Array.toString('base64')` ignores the argument and emits a comma-joined decimal byte string (`137,80,78,…`), which is not base64. The `.docx` image parser rejected it, so formulas/diagrams appeared as `[Formula 1]` placeholder text. Screenshots are now converted with `Buffer.from()`.
 2. **Wrong glyph fonts** — the screenshot page inlines `katex.min.css`, but its relative `url(fonts/*.woff2)` references cannot resolve on a `page.setContent` page (about:blank base URL), so KaTeX fell back to system fonts. KaTeX fonts are now inlined as base64 data URIs at render time; the build also copies the font files to `out/assets/katex-fonts/` for packaged installs.
 
 ### 🎨 Exports Match the Preview's Theme Colors

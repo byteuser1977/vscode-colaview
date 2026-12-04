@@ -3,7 +3,7 @@
 [![VS Code](https://img.shields.io/badge/VS_Code-1.85%2B-007ACC?logo=visual-studio-code)](https://code.visualstudio.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.4.0-orange)](package.json)
+[![Version](https://img.shields.io/badge/Version-0.4.1-orange)](package.json)
 
 VS Code 富文本 Markdown 预览与 PDF/HTML/Word 导出扩展 — 基于 [ColaMD](https://github.com/byteuser1977/ColaMD-extend) 渲染引擎（CodeMirror 6 内核）。
 
@@ -18,9 +18,10 @@ VS Code 富文本 Markdown 预览与 PDF/HTML/Word 导出扩展 — 基于 [Cola
 - **Word 导出** — 高保真 `.docx`，支持标题、列表、表格、图片、代码块、脚注，及 KaTeX/Mermaid 转图
 - **PPTX 导出** — 原生 PowerPoint（16:9），逐页幻灯片，零依赖 OOXML
 - **导出保留主题样式** — PDF/HTML/Word 导出继承当前预览主题的字体、强调色、表格样式和引用块内边距
+- **对齐 DSH 插件渲染** — 字体、820px 内容列宽、行高/字距、标题度量遵循 ColaMD 2.8 契约与 DSH 插件的 BASE_CSS；主题镜像 JetBrains Mono / Fira Code webfont，并保留各自字体个性（Elegant 衬线、Writer 等宽…）
 - **12 套内置主题** — Light、Dark、Elegant、Sepia、Notion、Bear、Writer、Solarized Dark、Nord、Gruvbox、Dracula、Midnight
 - **自定义主题目录** — 在工作区根目录 `.themes/` 文件夹中放入 `.css` 文件即可自动识别
-- **右键上下文菜单** — 「全屏显示」置顶，其后导出项按文档/幻灯片模式区分，另有主题子菜单与导入主题
+- **右键上下文菜单** — 「全屏显示」置顶；导出项按模式区分（文档：PDF/HTML/Word，幻灯片：PDF/PPTX）；主题子菜单按「内置亮色 / 内置暗色 / 自定义」分组、限高可滚动，另有导入主题
 - **实时同步** — 编辑后 150ms 防抖更新，实验性编辑器/预览滚动同步
 - **源码保真** — 原始 Markdown 字节原样保留；导出直接使用缓冲区内容，无序列化损耗
 
@@ -28,8 +29,10 @@ VS Code 富文本 Markdown 预览与 PDF/HTML/Word 导出扩展 — 基于 [Cola
 
 1. 安装扩展
 2. 在 VS Code 中打开 `.md` 文件
-3. `Ctrl+Shift+P` → **"ColaView MD: Show Preview"**
-4. 侧边栏打开富文本预览；需要放映时执行 **"Show Slides Preview"**
+3. `Ctrl+Alt+V` 打开预览（或 `Ctrl+Shift+P` → **「预览」**）
+4. 侧边栏打开富文本预览；`Ctrl+Alt+S` 切换到幻灯片预览
+
+菜单与命令面板文案跟随 VS Code 显示语言（English / 简体中文）。
 
 ## 命令与使用方式
 
@@ -37,8 +40,8 @@ VS Code 富文本 Markdown 预览与 PDF/HTML/Word 导出扩展 — 基于 [Cola
 
 | 命令 | 说明 |
 |------|------|
-| `ColaView MD: Show Preview` | 打开或聚焦预览面板 |
-| `ColaView MD: Show Slides Preview` | 打开幻灯片预览 |
+| `预览`（`Ctrl+Alt+V`） | 打开或聚焦预览面板 |
+| `幻灯片预览`（`Ctrl+Alt+S`） | 打开幻灯片预览 |
 | `ColaView MD: Present: Document Fullscreen` | 文档模式全屏放映 |
 | `ColaView MD: Present: Slides Fullscreen` | 幻灯片模式全屏放映 |
 | `ColaView MD: Export to PDF...` | 导出为 A4 PDF |
@@ -58,10 +61,12 @@ VS Code 富文本 Markdown 预览与 PDF/HTML/Word 导出扩展 — 基于 [Cola
 |----------|------------|
 | **Present (Fullscreen)** | **Present (Fullscreen)** |
 | Export to PDF | Export to PDF |
-| Export to HTML | Export to HTML |
-| Export to Word | Export to PPTX |
-| Theme ▸ | Theme ▸ |
-| Import Theme… | Import Theme… |
+| Export to HTML | Export to PPTX |
+| Export to Word | Theme ▸ |
+| Theme ▸ | Import Theme… |
+| Import Theme… | |
+
+Theme ▸ 子菜单按「内置 · 亮色 / 内置 · 暗色 / 自定义」分组，条目过多时限高滚动。
 
 ## 主题
 
@@ -219,13 +224,23 @@ npm run package
 
 ## 更新日志
 
-### v0.4.0（当前版本）
+### v0.4.1（当前版本）
+
+- **🎬 幻灯片渲染 mermaid 与公式** — mermaid 围栏不再被切成非法分段（修复「Syntax error in text」），与 `$$…$$` 公式块一起由 WebView 水合为 mermaid SVG / KaTeX HTML（渲染失败保留源码兜底）；WebView 体积增至约 11MB。
+- **🐛 全屏放映可稳定打开浏览器** — Windows 上 `openExternal` 打开 `file:` URI 失败（「系统找不到指定的文件」）；放映改走平台 shell（`start` / `open` / `xdg-open`），`openExternal` 作为兜底。
+- **🖼️ 放映窗口与幻灯片 PDF 包含 mermaid** — 独立幻灯片文档内嵌 CDN 水合脚本（mermaid + KaTeX）；幻灯片 PDF 导出等待水合完成再打印。离线时保留源码兜底。
+- **🎯 幻灯片渲染对齐 DSH / ColaMD-extend** — 幻灯片 mermaid 改用 **pele** 渲染（与 ColaMD-extend 同一实现），配色走 `--pele-*` 主题令牌；逐页 fit 由 `zoom` 改为字号收缩（移植 DSH `fitPaper`），水合后与幻灯片 PDF 打印前重新 fit；分页过滤纯指令空页。
+
+### v0.4.0
 
 - **🔧 引擎升级 — ColaMD 2.8.2，告别补丁** — CM6 整行 replace 装饰的 `block: true` 修复（此前靠 `patch-package` 固化）已随引擎原生发布，并扩展到表格与 HTML 块；`patches/` 目录已移除。引擎自身的 mermaid 配色也已页面化。
 - **🎨 Mermaid 图画在页面上** — 预览与 HTML/PDF 导出的 `--pele-*` 令牌改由页面颜色（`--bg-color`/`--text-color`，18%/28%/45% 混合）推导，不再按代码块配色、不再给图铺代码块底色，与 ColaMD-extend 一致。Elegant/Bear 此前把浅色线条画在深色代码块上，差异最明显。
 - **🐛 主题变量真正生效** — 引擎把同一批变量写在 `body.theme-x`（特异性 0,1,1）上，永远压过注入的 `:root`（0,1,0），主题文件里的变量值在预览中一直被忽略。主题 CSS 现以 `:root, body.theme-x` 注入；导出端同样处理。
 - **🎨 12 套内置主题与 ColaMD-extend 同步** — 全部主题边框色微调；Dark/Midnight/Writer 新增加粗/行内代码强调色；Notion 以 strong/URL 颜色替代链接下划线；引用块覆盖规则精简；Elegant 移除失效的 `--table-border` 变量。
 - **🎨 Word 导出：白纸上的可读配色** — 深色主题整体回落浅色板；浅色主题配深色代码块（Elegant/Bear）时图表以白底 + 正文色绘制。
+- **🧭 菜单精简，主题子菜单分组** — 代码页右键菜单只保留 Show Preview / Show Slides Preview；预览菜单「全屏显示」置顶，导出项按模式区分（文档：PDF/HTML/Word，幻灯片：PDF/PPTX）；主题子菜单按「内置亮色 / 内置暗色 / 自定义」分组并限高滚动。
+- **🎯 对齐 DSH 插件渲染** — 12 套主题升级到 ColaMD 2.8 契约（seed 色板、排版令牌、JetBrains Mono/Fira Code webfont 镜像）；WebView 注入 DSH BASE_CSS 对齐层（820px 列宽、1.78 行高、0.01em 字距、令牌化标题度量），层级位于主题个性规则之下。
+- **🐛 修复幻灯片模式切主题回退** — 工作区设置遮蔽了用户级 `colaview.theme`，切换后 deck 仍按旧主题合成；主题写入现在落到当前生效的设置层级，切换时显式传递主题名。
 
 ### v0.3.4
 

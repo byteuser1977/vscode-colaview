@@ -89,6 +89,10 @@ export async function exportSlidesPDF(document: vscode.TextDocument, fullHTML: s
                 // 打印媒体下的盒模型与屏幕略有差异（容器查询单位、分页），切过去再打。
                 await page.emulateMediaType('print');
                 await page.evaluate('document.fonts && document.fonts.ready ? document.fonts.ready.then(() => true) : true');
+                // 幻灯片文档的水合脚本（mermaid/KaTeX 从 CDN 加载）完成后才打印；
+                // 没有该脚本的文档立即返回。水合后再按 print 纸面逐页 fit。
+                await page.evaluate('window.__colaviewSlidesHydrated ? window.__colaviewSlidesHydrated.then(() => true) : true');
+                await page.evaluate('window.__colaviewFitSlides ? window.__colaviewFitSlides() : true');
                 await new Promise(r => setTimeout(r, 300));
 
                 const pdfBuffer = await page.pdf({

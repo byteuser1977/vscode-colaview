@@ -1,7 +1,7 @@
 {
   "name": "vscode-colaview",
   "displayName": "ColaView MD",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "publisher": "bytechain",
   "description": "ColaMD Preview — Rich Markdown Preview & PDF/HTML Export for VSCode",
   "icon": "icon.png",
@@ -34,56 +34,56 @@
     "commands": [
       {
         "command": "colaview.showPreview",
-        "title": "Show Preview",
+        "title": "%colaview.commands.showPreview%",
         "icon": "$(open-preview)"
       },
       {
         "command": "colaview.showSlides",
-        "title": "Show Slides Preview",
+        "title": "%colaview.commands.showSlides%",
         "icon": "$(preview)"
       },
       {
         "command": "colaview.presentDocument",
-        "title": "Present: Document Fullscreen"
+        "title": "%colaview.commands.presentDocument%"
       },
       {
         "command": "colaview.presentSlides",
-        "title": "Present: Slides Fullscreen"
+        "title": "%colaview.commands.presentSlides%"
       },
       {
         "command": "colaview.exportPDF",
-        "title": "Export to PDF...",
+        "title": "%colaview.commands.exportPDF%",
         "icon": "$(export)"
       },
       {
         "command": "colaview.exportHTML",
-        "title": "Export to HTML...",
+        "title": "%colaview.commands.exportHTML%",
         "icon": "$(export)"
       },
       {
         "command": "colaview.exportWord",
-        "title": "Export to Word...",
+        "title": "%colaview.commands.exportWord%",
         "icon": "$(export)"
       },
       {
         "command": "colaview.exportSlidesPDF",
-        "title": "Export Slides to PDF..."
+        "title": "%colaview.commands.exportSlidesPDF%"
       },
       {
         "command": "colaview.exportSlidesHTML",
-        "title": "Export Slides to HTML..."
+        "title": "%colaview.commands.exportSlidesHTML%"
       },
       {
         "command": "colaview.exportPPTX",
-        "title": "Export to PPTX..."
+        "title": "%colaview.commands.exportPPTX%"
       },
       {
         "command": "colaview.switchTheme",
-        "title": "Switch Preview Theme..."
+        "title": "%colaview.commands.switchTheme%"
       },
       {
         "command": "colaview.importTheme",
-        "title": "Import Custom Theme..."
+        "title": "%colaview.commands.importTheme%"
       }
     ],
     "menus": {
@@ -104,26 +104,6 @@
         },
         {
           "command": "colaview.showSlides",
-          "group": "1_colaview"
-        },
-        {
-          "command": "colaview.presentDocument",
-          "group": "1_colaview"
-        },
-        {
-          "command": "colaview.presentSlides",
-          "group": "1_colaview"
-        },
-        {
-          "command": "colaview.exportPDF",
-          "group": "1_colaview"
-        },
-        {
-          "command": "colaview.exportHTML",
-          "group": "1_colaview"
-        },
-        {
-          "command": "colaview.exportWord",
           "group": "1_colaview"
         }
       ],
@@ -175,7 +155,19 @@
           "description": "Enable scroll sync between editor and preview"
         }
       }
-    }
+    },
+    "keybindings": [
+      {
+        "command": "colaview.showPreview",
+        "key": "ctrl+alt+v",
+        "when": "editorLangId == markdown"
+      },
+      {
+        "command": "colaview.showSlides",
+        "key": "ctrl+alt+s",
+        "when": "editorLangId == markdown"
+      }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run esbuild-base -- --production",
@@ -192,6 +184,7 @@
     "docx": "^9.15.2",
     "katex": "^0.16.47",
     "mermaid": "^11.15.0",
+    "pele": "^1.13.0",
     "puppeteer-core": "^25.1.0",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",

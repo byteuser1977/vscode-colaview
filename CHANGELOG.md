@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.4.1] - 2026-12-04
+## [0.4.2] - 2026-12-04
 
 ### Added
 - **Image-reference test suite** (`test/suite/image-reference.test.ts`) — unit tests for `rewriteImageSources`: relative paths with Chinese filenames resolve to `file:///` absolute URLs with forward slashes, URL-encoded Chinese (`%E7%99%BD%E6%9D%BF` → 白板) decodes to the real filename, remote (`http(s)://`) and `data:` URLs are left untouched, and the image referenced by the fixture actually exists on disk. Comes with a whiteboard-style test asset (`test/fixtures/assets/20261204-白板-成本与分成结构.jpg`, a real JPEG with a Chinese filename containing `%`) and the fixture `test/fixtures/cost-split-structure.md`, which also documents the mermaid writing conventions (quoted labels for `%`/full-width parens/whitespace, quoted edge labels, no links to subgraphs) that keep structures rendering correctly.
@@ -11,7 +11,26 @@ All notable changes to this project will be documented in this file.
 - **`npm test` was inert** — the scaffold never actually ran: `test/` was excluded from every build path, `runTest.ts` had no entry point (its exported `run()` was never invoked), and mocha wasn't a dependency at all. Now `pretest` compiles the suite via the new `tsconfig.test.json` (root at the repo root, emitting `out/test/…`), `runTest.ts` gained a `main()` entry, and its `testsRoot` points at `__dirname` (`out/test`) instead of the old one-level-up path that never matched the emitted layout. `mocha` + `@types/mocha` added to devDependencies.
 - **Stale theme tests aligned with the current token scheme** — the old assertions targeted the retired `--color-bg` token and the deleted `foundation.css` (and a `newsprint` theme that no longer exists). They now verify every built-in theme file defines `--bg-color` (12 files, all pass) and that the default `elegant` plus `light`/`dark` exist. The suite is green again: 9 passing, 0 failing.
 
+## [0.4.1] - 2026-12-03
+
+### Added
+- **Slide hydration for mermaid & math** — the slides render layer now emits placeholder containers for ```mermaid fences and `$$…$$` blocks, and the WebView hydrates them with mermaid SVG / KaTeX HTML (the source stays as fallback when rendering fails). The WebView bundle grows to ~11MB (mermaid + KaTeX inlined).
+
+### Changed
+- **Slide rendering aligned with ColaMD-themes / ColaMD-extend** — slides mermaid now renders through **pele** (the same renderer ColaMD-extend uses): the SVG references `var(--pele-*)` tokens injected on the holder by DECK_CSS (same mapping as the document preview), so theme colors apply without re-rendering and the diagram stops looking like a pasted-in neutral-theme picture. The per-page fit is rewritten from `zoom` to font-size shrink (room/need × 0.98, 50% floor, 8 passes — `zoom` distorts the pages' cqw/cqh container-query sizing in presenting and printing, ported from ColaMD-themes `fitPaper`); the fit re-runs on `fonts.ready`, `load` and after mermaid/math hydration (`window.__colaviewFitSlides`), and the slides PDF exporter fits under print media before printing; blank directive-only pages are filtered during pagination (ported from ColaMD-extend `deckPages`).
+
+### Fixed
+- **Slides preview showed mermaid blocks as source code / "Syntax error in text"** — two causes: the deck paginator split oversized ```mermaid fences by line budget, producing invalid partial sources that failed mermaid parsing (mermaid blocks are now kept whole, occupying a page on their own when oversized); and the placeholder containers were invisible until hydration (fixed by the hydration above). `$$…$$` block math is likewise rendered instead of shown raw.
+- **Fullscreen presenting failed with "The system cannot find the file specified"** — `vscode.env.openExternal` with a `file:` URI goes through ShellExecute and fails on Windows. Presenting now opens the default browser via the platform shell (`start` on Windows, `open` on macOS, `xdg-open` on Linux), with `openExternal` kept as fallback.
+- **Present mode / slides PDF export had no mermaid content at all** — the standalone documents now carry a CDN hydration script (mermaid + KaTeX); the PDF exporter waits for hydration (`window.__colaviewSlidesHydrated`) before printing. Offline, the source stays visible as fallback.
+
 ## [0.4.0] - 2026-12-01
+
+### Added
+- **Menu optimization** — the editor context menu now only offers "Show Preview" and "Show Slides Preview". The preview context menu keeps Present (Fullscreen) pinned first and scopes exports to the current mode: documents get PDF / HTML / Word, slides get PDF / PPTX. Command titles are localized via `package.nls.json` / `package.nls.zh-cn.json` (following the VS Code display language), and the preview commands ship keybindings `Ctrl+Alt+V` (preview) / `Ctrl+Alt+S` (slides preview), active only in Markdown files.
+- **Grouped theme submenu** — theme groups are Built-in · Light / Built-in · Dark / Custom, and the submenu is capped at 70vh with scrolling, so long custom-theme lists no longer overflow the page.
+- **DSH rendering alignment** — the 12 built-in themes are upgraded to the ColaMD 2.8 contract (seed palette, `--font-body`/`--font-mono`/`--editor-font-size`/`--editor-column-width` typography tokens, JetBrains Mono / Fira Code webfont mirroring with `fonts.gstatic.com` allowed by CSP), and the WebView injects a DSH BASE_CSS alignment layer via zero-specificity `:where()` rules: 820px column + 2.2rem gutters, 1.78 body line-height (per-theme values win), 0.01em letter-spacing, token-driven heading metrics with h1/h2 underlines removed. Cascade: engine defaults < alignment layer < theme identity rules.
+- **Slide preview, presenting & exports** (merged from the 0.2.x line, released as v0.3.4 on main) — dedicated slide render layer at 1920×1080, fullscreen presenting via the system browser, slide exports to PDF / standalone `.slides.html` / PPTX, and bilingual preview menus.
 
 ### Changed
 - **Engine upgrade: ColaMD 2.8.2** — `@bytechain.cn/colamd` bumped from 2.7.11 to 2.8.2. The engine now ships the CM6 whole-line `block: true` replace-decoration fix natively (mermaid always, block math / HTML blocks when covering full lines, tables always), and its own `.cm-md-mermaid` palette is page-based. The `patch-package` patch is retired — no more node_modules patching.
@@ -20,6 +39,7 @@ All notable changes to this project will be documented in this file.
 - **Word export color rules hardened** (mirroring ColaMD-extend `docx-style.ts`) — dark themes fall back entirely to the light palette (Word is white paper; light-on-dark text would be invisible), and light themes with a dark code block (Elegant/Bear) render diagrams on a white background with the body text color instead of pale code-block text on white.
 
 ### Fixed
+- **Slides mode reverted to the original theme after switching** — `switchTheme` wrote `colaview.theme` to user settings while a workspace value (e.g. `.vscode/settings.json`) shadowed it, so `pushSlides` recomposed the deck CSS from the stale `getCurrentTheme()`. Theme writes now target the workspace when one is open, and theme switches pass the theme name explicitly to `pushSlides`.
 - **Theme-file variables were inert in the preview** — the engine writes the same variables on `body.theme-x` (specificity 0,1,1), which always beat the injected `:root` block (0,1,0), so the built-in and custom theme files' variable values never took effect in the preview (while their element rules did, producing mixed rendering). Theme CSS is now injected as `:root, body.theme-x` so it wins, and HTML exports apply the same scoping — preview and export stay identical.
 
 ### Removed
@@ -28,11 +48,10 @@ All notable changes to this project will be documented in this file.
 ## [0.3.4] - 2026-12-01
 
 ### Added
-- **幻灯片预览与放映（合入 0.2.x 分支的能力，适配 0.4.0 的 CodeMirror 6 预览层）** — 复用上游 `slides.css` 行级契约的独立渲染层（`src/slides/`），按 `<!-- slide: cover -->` 等指令分页，每页固定 1920×1080；预览面板内可在文档/幻灯片两种模式间切换。
-- **全屏放映** — 文档与幻灯片都交给系统浏览器放映（`src/present/`）：幻灯片 ←/→ 翻页、`F` 切换全屏、点击左右半屏翻页。
-- **幻灯片导出** — PDF（每页 1920×1080）、独立 HTML（`.slides.html`，自带翻页与全屏）、PPTX（16:9，零依赖 OOXML）。
-- **中英双语的预览菜单** — 右键菜单文案由扩展宿主按 `vscode.env.language` 下发；「全屏显示」固定置顶，导出项按文档/幻灯片模式区分（文档给 Word，幻灯片给 PPTX）。
-
+- **Slide preview & presenting** (capability merged from the 0.2.x line, adapted to the 0.4.0 CodeMirror 6 preview layer) — a dedicated slide render layer (`src/slides/`) reusing the upstream `slides.css` line-level contract; pages are split by directives such as `<!-- slide: cover -->`, each page fixed at 1920×1080, and the preview panel can toggle between document and slides modes.
+- **Fullscreen presenting** — both documents and slides are handed to the system browser for presenting (`src/present/`): ←/→ to flip pages, `F` to toggle fullscreen, click the left/right half of the screen to navigate.
+- **Slide exports** — PDF (each page 1920×1080), standalone HTML (`.slides.html` with built-in navigation and fullscreen), PPTX (16:9, zero-dependency OOXML).
+- **Bilingual preview menus** — context-menu strings are composed by the extension host according to `vscode.env.language`; "Present (Fullscreen)" is pinned at the top, and export items are scoped to the document/slides mode (documents get Word, slides get PPTX).
 
 ## [0.3.2] - 2026-11-07
 

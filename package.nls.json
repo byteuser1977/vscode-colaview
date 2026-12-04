@@ -1,6 +1,6 @@
 {
-	"colaview.commands.showPreview": "Show Preview",
-	"colaview.commands.showSlides": "Show Slides Preview",
+	"colaview.commands.showPreview": " Markdown Preview",
+	"colaview.commands.showSlides": "Markdown Slides Preview",
 	"colaview.commands.presentDocument": "Present: Document Fullscreen",
 	"colaview.commands.presentSlides": "Present: Slides Fullscreen",
 	"colaview.commands.exportPDF": "Export to PDF...",

@@ -287,6 +287,11 @@ export function deckChrome(slides: readonly Slide[]): DeckChrome {
 export function paginateDeck(slides: readonly Slide[], budget = 820): Slide[] {
     const pages: Slide[] = [];
     for (const slide of slides) {
+        // 过滤纯指令/空白页（与上游 deckPages 一致）：无标题、lead、kicker 与
+        // 正文的页会在放映与打印里产出空白纸面。
+        if (slide.blocks.length === 0 && slide.title === '' && slide.lead === '' && slide.kicker === '') {
+            continue;
+        }
         const weight = blockWeights(slide.blocks);
         if (weight <= budget) {
             pages.push({ ...slide, pageStart: true });
@@ -332,6 +337,7 @@ function blockWeight(block: MdBlock): number {
     if (block.kind === 'paragraph') return block.text.length + 24;
     if (block.kind === 'quote') return block.text.length + 30;
     if (block.kind === 'code') return block.text.split('\n').length * 34 + 40;
+    if (block.kind === 'math') return block.text.split('\n').length * 40 + 120;
     if (block.kind === 'table') return (block.rows.length + 1) * 34 + 40;
     if (block.kind === 'html') return 320;
     if (block.kind === 'divider') return 30;
@@ -343,6 +349,11 @@ function blockWeights(blocks: readonly MdBlock[]): number {
 }
 
 function splitBlock(block: MdBlock, budget: number): MdBlock[] {
+    // mermaid 围栏不可按行切分：切开的每一段都是非法源码，水合时会报
+    // "Syntax error in text"。整块保留，超预算时独占一页。
+    if (block.kind === 'code' && block.lang.toLowerCase() === 'mermaid') {
+        return [block];
+    }
     if (block.kind === 'code') {
         const lines = block.text.split('\n');
         const chunks: MdBlock[] = [];
