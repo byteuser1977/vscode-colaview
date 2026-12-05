@@ -154,6 +154,27 @@ async function hydrateSlides(): Promise<void> {
             console.error('[ColaView] slide math render failed:', e);
         }
     }
+
+    // 图与公式改变了页内容高度：水合完成后再逐页适配一次。
+    fitSlidePages();
+}
+
+/**
+ * 幻灯片逐页适配：装不下时对内容整体 zoom（字体、px 元素、间距一起缩），
+ * 与全屏放映、幻灯片 PDF 导出同一条路线。
+ */
+function fitSlidePages(): void {
+    const host = document.getElementById('slides-host');
+    if (!host) return;
+    for (const page of Array.from(host.querySelectorAll<HTMLElement>('.cm-page'))) {
+        const content = page.querySelector<HTMLElement>('.cm-content');
+        if (!content) continue;
+        content.style.zoom = '';
+        const room = page.clientHeight;
+        const need = content.scrollHeight;
+        if (!room || !need || need <= room + 1) continue;
+        content.style.zoom = Math.max(0.2, (room / need) * 0.995).toFixed(4);
+    }
 }
 
 /** 幻灯片样式表只注入一次（几十 KB，逐键更新时不重复下发）。 */
@@ -183,6 +204,9 @@ function renderSlides(html: string): void {
     if (!host) return;
     host.innerHTML = html;
     fitSlidesStage();
+    fitSlidePages();
+    // Web 字体到位后行高会变，再适配一次。
+    if (document.fonts?.ready) void document.fonts.ready.then(() => fitSlidePages());
 }
 
 function setMode(next: 'document' | 'slides'): void {

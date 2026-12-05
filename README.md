@@ -1,16 +1,51 @@
 ﻿﻿# ColaView MD
 
+<p align="right"><a href="README.md">English</a> | <a href="README_CN.md">中文</a></p>
+
 [![VS Code](https://img.shields.io/badge/VS_Code-1.85%2B-007ACC?logo=visual-studio-code)](https://code.visualstudio.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.4.1-orange)](package.json)
+[![Version](https://img.shields.io/badge/Version-0.4.2-orange)](package.json)
+[![GitHub stars](https://img.shields.io/github/stars/byteuser1977/vscode-colaview?style=flat&logo=github)](https://github.com/byteuser1977/vscode-colaview/stargazers)
+[![Marketplace](https://img.shields.io/visual-studio-marketplace/v/bytechain.vscode-colaview?style=flat&logo=visual-studio-code)](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview)
 
-Rich Markdown preview & PDF/HTML/Word export for VS Code — powered by [ColaMD](https://github.com/byteuser1977/ColaMD-extend) rendering engine (CodeMirror 6 based).
+> Rich Markdown preview · slide presenting · **HTML / A4 PDF / 16:9 slide PDF / Word / PPTX** export — one theme across preview and paper.
+
+Rich Markdown preview & export for VS Code — powered by the [ColaMD](https://github.com/byteuser1977/ColaMD-extend) rendering engine (CodeMirror 6), kept in sync with the [ColaMD-themes](https://github.com/byteuser1977/ColaMD-themes) theme and DSH rendering contracts.
+
+**[Install](#install--first-use)** · [Gallery](#interface--theme-gallery) · [Features](#features) · [Commands](#commands--usage) · [Themes](#themes) · [License](#license)
+
+## Install & First Use
+
+1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.4.2.vsix`.
+2. **Open a document** — open any `.md` file in VS Code.
+3. **Open the preview** — press `Ctrl+Alt+V` (macOS `Cmd+Alt+V`) or run **“Markdown Preview”** from the Command Palette; `Ctrl+Alt+S` switches to the **slides preview**.
+4. **Pick a theme** — right-click inside the preview → **Theme**, grouped into Built-in · Light / Built-in · Dark / Custom; import any `.css` as a custom theme.
+5. **Export / present** — choose an export format from the context menu, or **Present (Fullscreen)** to hand the deck to your system browser (←/→ paging, `F` for fullscreen).
+
+> UI language follows the VS Code display language — English UI shows English labels, 简体中文 UI shows Chinese labels; no separate setting needed.
+
+If this extension helps you, please give the [GitHub repository](https://github.com/byteuser1977/vscode-colaview) a **Star**, or visit [colamd.com](https://colamd.com/) to explore the desktop editor.
+
+## Interface & Theme Gallery
+
+Every thumbnail below is a **real export** of the same document rendered with that theme's CSS — no mockups:
+
+| | | | |
+|:--:|:--:|:--:|:--:|
+| <img src="assets/gallery/builtin-elegant.png" width="186" alt="elegant"><br><sub><code>Elegant</code></sub> | <img src="assets/gallery/builtin-dark.png" width="186" alt="dark"><br><sub><code>Dark</code></sub> | <img src="assets/gallery/builtin-sepia.png" width="186" alt="sepia"><br><sub><code>Sepia</code></sub> | <img src="assets/gallery/builtin-notion.png" width="186" alt="notion"><br><sub><code>Notion</code></sub> |
+
+| | | | |
+|:--:|:--:|:--:|:--:|
+| <img src="assets/gallery/academic-paper.png" width="186" alt="academic-paper"><br><sub><code>Academic Paper</code></sub> | <img src="assets/gallery/forest-ink.png" width="186" alt="forest-ink"><br><sub><code>Forest Ink</code></sub> | <img src="assets/gallery/pink-script-dark.png" width="186" alt="pink-script-dark"><br><sub><code>Pink Script Dark</code></sub> | <img src="assets/gallery/swiss-design.png" width="186" alt="swiss-design"><br><sub><code>Swiss Design</code></sub> |
+
+<sub>More themes live in [ColaMD-themes](https://github.com/byteuser1977/ColaMD-themes) (57 contract themes + 12 built-in themes); drop any `.css` into your workspace `.themes/` folder and it appears in the extension.</sub>
 
 ## Features
 
 - **WYSIWYG Preview** — CodeMirror 6 powered read-only editor renders Markdown as rich text in real-time, with source buffer as the single source of truth
-- **Slide Preview & Presenting** — a separate render layer reusing the upstream `slides.css` line contract; pages split by `<!-- slide: cover -->`-style directives at 1920×1080, with fullscreen presenting (←/→ paging, `F` fullscreen) for both documents and slides
+- **Slide Preview & Presenting** — a separate render layer reusing the upstream `slides.css` line contract; pages map 1:1 to `---` at 1920×1080, with the eight viewport-derived tokens pinned to the 1920×1080 design space and the base type size taken from the theme's editor font, so paged preview, fullscreen presenting and slide PDF share one set of values. Fullscreen presenting supports ←/→ paging and `F` fullscreen for both documents and slides
+- **Local Relative Images** — `![](./images/example.png)` resolves against the document's folder and renders consistently in the preview, slides, fullscreen presenting and HTML/PDF exports; relative paths no longer fall back to `![alt](path)` source text
 - **Math Formulas** — KaTeX integration for inline `$...$` and display `$$...$$` expressions (fonts inlined via base64)
 - **Mermaid Diagrams** — 17+ chart types: flowcharts, sequence, class, state, ER, Gantt, mind maps, etc.
 - **PDF Export** — Puppeteer headless Chrome renders A4 PDF with full theme styling (slides: one 1920×1080 page each)
@@ -25,14 +60,13 @@ Rich Markdown preview & PDF/HTML/Word export for VS Code — powered by [ColaMD]
 - **Live Sync** — 150ms debounced update while editing, experimental scroll sync between editor and preview
 - **Source Buffer Fidelity** — Raw Markdown bytes are preserved exactly; export uses the buffer content directly, no serialization loss
 
-## Quick Start
+## Three-Step Start
 
-1. Install the extension
-2. Open a `.md` file in VS Code
-3. `Ctrl+Alt+V` opens the preview (or `Ctrl+Shift+P` → **"Show Preview"**)
-4. The preview opens in a side panel with rich rendering; `Ctrl+Alt+S` switches to the slides deck
+1. Open a `.md` file
+2. Press `Ctrl+Alt+V` for the preview (or `Ctrl+Shift+P` → **“Markdown Preview”**)
+3. Press `Ctrl+Alt+S` for the slides deck; right-click inside the preview to switch themes, export or present
 
-Menu and Command Palette labels follow the VS Code display language (English / 简体中文).
+> Language switching: labels follow VS Code's display language (`Configure Display Language`); there is no separate extension setting.
 
 ## Commands & Usage
 
@@ -89,11 +123,14 @@ The Theme ▸ submenu is grouped into Built-in · Light / Built-in · Dark / Cus
 
 ### Custom Themes
 
-Place `.css` files in the `.themes/` directory at your workspace root. Two custom themes are bundled with the extension:
+Place `.css` files in the `.themes/` directory at your workspace root and they are picked up automatically. The 57 contract themes from [ColaMD-themes](https://github.com/byteuser1977/ColaMD-themes) work as-is (copy any `.css` from its `themes/` folder). Examples:
 
 | Theme | Style | Best For |
 |-------|-------|----------|
 | **Academic Paper** | GB/T 7713 standard, serif body, three-line tables, black-on-white | Academic papers, formal documents, printing |
+| **Forest Ink** | Deep greens, editorial-magazine mood | Nature, brand stories, long reads |
+| **Pink Script Dark** | Dark canvas + pink script titles, magazine slides | Sharing, launches, creative decks |
+| **Swiss Design** | Grid, whitespace, high-contrast sans system | Reports, products, data storytelling |
 | **Trae Blue** | Trae IDE documentation style, white + Slate gray, blue accents | Technical docs, modern documentation |
 
 ```
@@ -222,96 +259,18 @@ npm run package
 
 The project uses **esbuild** for bundling — the extension side (`out/extension.js`) is a small CJS bundle with only VS Code API imports. The WebView side (`out/preview/webview/app.js`) is an IIFE bundle containing the full ColaMD 2.8.2 rendering engine (CodeMirror 6 + Mermaid + KaTeX) — approximately 3.5MB unminified, gzip ~400KB. Resource files (CSS, WebView HTML, KaTeX stylesheet, Mermaid script) are copied to `out/` during build so they survive `.vscodeignore` packaging.
 
-## Changelog
+## Contributing & Support
 
-### v0.4.1 (Current)
+- **Star the repo** — [byteuser1977/vscode-colaview](https://github.com/byteuser1977/vscode-colaview) (use the Star button to follow updates)
+- **Official site** — [colamd.com](https://colamd.com/); theme and export tooling lives in [ColaMD-themes](https://github.com/byteuser1977/ColaMD-themes)
+- **Desktop editor** — [ColaMD-extend](https://github.com/byteuser1977/ColaMD-extend): the cross-platform Markdown editor sharing the same theme and rendering contracts
+- **Feedback** — [Issues](https://github.com/byteuser1977/vscode-colaview/issues); themes, export styling and slide-layout suggestions are welcome
 
-- **🎬 Slide Mermaid & Math Rendered** — mermaid fences are no longer split into invalid chunks ("Syntax error in text") and, together with `$$…$$` blocks, are hydrated with mermaid SVG / KaTeX in the preview (source shown as fallback); WebView bundle grows to ~11MB.
-- **🐛 Present (Fullscreen) Opens the Browser Reliably** — Windows `file:` URI via `openExternal` failed ("系统找不到指定的文件"); presenting now uses the platform shell (`start` / `open` / `xdg-open`) with `openExternal` as fallback.
-- **🖼️ Present Window & Slides PDF Include Mermaid** — standalone slide documents embed a CDN hydration script (mermaid + KaTeX); the slides PDF exporter waits for hydration before printing. Offline, the source stays as fallback.
-- **🎯 Slide Rendering Aligned with DSH / ColaMD-extend** — slides mermaid renders through **pele** (the same renderer as ColaMD-extend) with `--pele-*` theme tokens instead of mermaid themes; per-page fit switched from `zoom` to font-size shrink (DSH `fitPaper`), re-run after hydration and before slides-PDF printing; blank directive-only pages are filtered during pagination.
+## Version & Release Notes
 
-### v0.4.0
-
-- **🔧 Engine Upgrade — ColaMD 2.8.2, No More Patches** — the CM6 whole-line replace-decoration fix (`block: true`, previously a `patch-package` patch) is now native to the engine and extended to tables and HTML blocks; the `patches/` directory is gone. The engine's mermaid palette is page-based as well.
-- **🎨 Mermaid Diagrams Drawn on the Page** — preview and HTML/PDF exports derive the `--pele-*` tokens from page colors (`--bg-color`/`--text-color`, 18%/28%/45% mixes) instead of code-block colors, and no longer paint a code-block background behind diagrams — matching ColaMD-extend. Most visible with Elegant/Bear, which previously drew pale lines on the dark code block.
-- **🐛 Theme Variables Actually Apply Now** — the engine's `body.theme-x` variables (specificity 0,1,1) always beat the injected `:root` (0,1,0), so theme-file variable values were ignored in the preview. Theme CSS is now injected as `:root, body.theme-x`; exports apply the same scoping.
-- **🎨 All 12 Built-in Themes Synced with ColaMD-extend** — border colors refined in every theme; Dark/Midnight/Writer add strong/inline-code accents; Notion swaps link underlines for strong/URL colors; blockquote overrides trimmed; Elegant drops the dead `--table-border` variable.
-- **🎨 Word Export: Readable Colors on White Paper** — dark themes fall back entirely to the light palette; light themes with a dark code block (Elegant/Bear) draw diagrams on white with body-text color.
-- **🧭 Menus Simplified, Theme Submenu Grouped** — editor context menu reduced to Show Preview / Show Slides Preview; the preview menu keeps Present (fullscreen) first and scopes exports by mode (documents: PDF/HTML/Word, slides: PDF/PPTX); the theme submenu groups into Built-in · Light / Dark / Custom with a scrollable max-height.
-- **🎯 Rendering Aligned with the DSH Plugin** — 12 themes upgraded to the ColaMD 2.8 contract (seed palette, typography tokens, JetBrains Mono/Fira Code webfont mirroring); the WebView injects the DSH BASE_CSS layer (820px column, 1.78 line-height, 0.01em letter-spacing, token heading metrics) beneath theme identity rules.
-- **🐛 Slides Theme Switch Fixed** — a workspace `colaview.theme` value shadowed the user setting, so slides decks recomposed from the stale theme after switching; theme writes now target the active settings scope and switches pass the theme name explicitly.
-
-### v0.3.4
-
-- **🎬 Slide Preview & Presenting** — a dedicated render layer (`src/slides/`) reuses the upstream `slides.css` line contract, splits pages by `<!-- slide: cover -->`-style directives at 1920×1080, and switches modes inside the preview panel.
-- **🖥️ Fullscreen Presenting** — documents and slides are handed to the system browser (`src/present/`): ←/→ paging, `F` to toggle fullscreen, click either half to navigate.
-- **📤 Slide Exports** — PDF (1920×1080 per page), standalone `.slides.html` with paging/fullscreen, and PPTX (16:9, zero-dependency OOXML).
-- **🌐 Localized Preview Menu** — context-menu labels follow `vscode.env.language`; **Present (Fullscreen)** is pinned first and export entries follow the document/slides mode (Word for documents, PPTX for slides).
-
-### v0.3.2
-
-- **🐛 PDF/HTML Export Fixed (`md is not defined`)** — exporting failed with "PDF export failed: md is not defined": a CSS comment inside the export stylesheet template literal contained unescaped backticks, which closed the literal early and made the parser treat part of the comment as JavaScript. Backticks are now escaped.
-- **🐛 PDF/HTML Mermaid Diagrams Centered** — the engine serializes mermaid blocks as class-stripped `<p><svg class="pele pele-…">…</svg></p>`, so the previous `div:has(> svg.pele)` export rule never matched and diagrams were left-aligned on paper. Centering now applies to `svg.pele` itself (`display: block; margin: 0 auto`), independent of the wrapper element.
-- **🎨 Mermaid Diagram Background Matches ColaMD-extend** — diagrams are now drawn on the code-block background (`--code-block-bg`, 6px radius, `0.8em 1em` padding) in both the preview and HTML/PDF exports, matching ColaMD instead of floating on the plain page background (most visible with Elegant/Bear, whose dark code blocks sit on light pages).
-- **🎨 Mermaid Colors Match the Preview in Every Theme** — non-Elegant themes exported diagrams with different node/edge/label colors because the export re-declared `--pele-*` on a `div:has(> svg.pele)` selector that never matched the serialized `<p><svg class="pele">` markup, leaving pele's built-in palette in effect. Exports now use the runtime values collected from the preview into `:root`, with the derived token block injected only when those values are absent.
-- **🧹 Removed Ineffective Settings** — `colaview.plugins.math` / `colaview.plugins.mermaid` (no-ops since v0.3.0) and `colaview.pdfMethod` / `colaview.customThemesPath` (never read) are gone; remaining settings: `colaview.theme`, `colaview.autoPreview`, `colaview.scrollSync`.
-- **🐛 Preview Blocks No Longer Vanish After Source View** — Fixed an engine bug (multi-line inline replace decorations are ignored by CodeMirror 6 on incremental updates): clicking a mermaid diagram / multi-line block formula to view its source, then clicking away, no longer makes the whole block disappear. Patched via `patch-package`; fix also applied upstream in ColaMD-extend.
-- **🐛 Word Export Images Fixed** — puppeteer v25 screenshot returns `Uint8Array`; the previous base64 conversion produced corrupt data so formulas/diagrams appeared as placeholder text in the `.docx`. Now converted with `Buffer.from()`.
-- **🐛 Word Formula Glyphs Fixed** — KaTeX fonts are inlined as base64 into the screenshot page (the relative `fonts/*.woff2` URLs could not resolve), so formulas render with proper KaTeX fonts.
-- **🎨 Exports Match Preview Colors** — The engine's theme-scoped body rules (bold/inline-code/heading accent colors per theme) are translated to semantic selectors and injected into HTML/PDF exports for all 12 themes.
-
-### v0.3.1
-
-- **🔧 Engine Upgrade — ColaMD 2.7.11** — Inline math in table cells, CSS-driven list indent, block widget layout fixes, official CM6 typing commands.
-- **🎨 Word Mermaid Diagrams Follow Theme** — Diagram colors derived from the current preview theme's tokens (dark themes fall back to light), instead of mermaid's hardcoded `neutral`.
-- **🐛 Windows Word Code Blocks Fixed** — Platform mono font in all four `w:rFonts` slots + CJK `eastAsia` font, explicit left alignment, light border, `noProof` (port of ColaMD-extend #202).
-- **🐛 Inline Formulas No Longer Wrap** — Wider (2000px) measurement viewport before capture.
-- **🐛 HTML/PDF Diagrams Follow Theme + No Zoom Controls** — Export CSS matches serialized pele SVG wrappers to restore `--pele-*` variables; editor-only zoom controls hidden on paper.
-
-### v0.3.0
-
-- **📝 Word Export (`.docx`)** — Ported from ColaMD-extend. High-fidelity Word export with headings, paragraphs, inline styles, code blocks, lists, tables, blockquotes, horizontal rules, images, footnotes, and rasterized KaTeX/Mermaid diagrams.
-- **🎨 Theme-Faithful Export** — New `theme-style.ts` conversion layer maps editor-only theme selectors (`#editor .cm-content .cm-md-*`) to semantic HTML selectors, so PDF/HTML/Word exports inherit the current preview theme's fonts, accent colors, table header styling and blockquote padding.
-- **🐛 PDF Blank Export Fixed** — Stripped ColaMD's Electron `@media print` rule that hid the exported `<article>` element, so PDF (and HTML) export no longer renders blank.
-- **🐛 HTML Export Theme Fix** — Fixed exported HTML not applying preview theme styles due to the editor-only selector mismatch.
-- **📦 New Dependencies** — `docx`, `katex`, `remark-parse`, `remark-gfm`, `unified`.
-- **🔧 Engine Upgrade — ColaMD 2.7.9 (CodeMirror 6)** — Migrated from Milkdown/ProseMirror to CodeMirror 6. Source buffer is now the single source of truth with zero serialization loss on export.
-- **🎨 12 Built-in Themes** — Expanded from 4 to 12 themes: Light, Dark, Elegant, Sepia, Notion, Bear, Writer, Solarized Dark, Nord, Gruvbox, Dracula, Midnight. Default theme changed to Elegant.
-- **📤 Async HTML Export** — `buildExportHTML()` is now asynchronous, automatically waits for Mermaid diagrams and KaTeX fonts to render before producing the final HTML.
-- **🗑️ Removed Plugin Toggle** — Math and Mermaid are now integral to the ColaMD engine; `colaview.plugins.math` and `colaview.plugins.mermaid` settings are no longer functional.
-- **📰 Removed Newsprint Theme** — Newsprint is not available in ColaMD 2.7.9.
-- **🔄 DOM Structure Changed** — The preview container uses `.cm-editor` / `.cm-scroller` / `.cm-content` instead of `.ProseMirror`. Scroll sync target updated to `.cm-scroller`.
-- **📦 Dependency Bump** — `@bytechain.cn/colamd` upgraded from `^1.5.2` to `^2.7.9`. TypeScript type declarations added locally since 2.7.9 npm package does not publish `.d.ts` files.
-- **🖼️ KaTeX Fonts Inlined** — KaTeX fonts are base64-encoded inside `colamd.css`, no additional resource paths needed for PDF export.
-
-### v0.2.0
-
-- **🏗️ Architecture Overhaul** — Error-isolated activation, refactored PreviewManager, runtime plugin toggle sync for math/mermaid settings
-- **🖱️ Right-Click Context Menu** — Export HTML/PDF, switch theme (with submenu), import custom theme — directly in the preview panel
-- **🎨 New Custom Themes** — Academic Paper (GB/T 7713 standard) and Trae Blue (Trae IDE documentation style)
-- **🧹 Cleanup** — Removed obsolete files (`debug-load.js`, `configuration.ts`, `file-utils.ts`)
-- **🐛 Fixes** — h4 color consistency, code block border color, print margin width
-
-### v0.1.3
-
-- **🔄 Experimental Scroll Sync** — Bidirectional scroll synchronization between editor and preview panel. Enable via `colaview.scrollSync` setting.
-- Enhanced error handling in extension activation and preview manager initialization
-
-### v0.1.2
-
-- **🐛 Blockquote Background Fix** — Fixed blockquote background color being overridden by page background in Dark, Light, and Newsprint themes
-
-### v0.1.1
-
-- **🎨 Theme Consistency Fix** — Unified `--code-color` and `--code-block-text` CSS variables across all 4 built-in themes (Light, Dark, Elegant, Newsprint), eliminating inconsistent inline code / code block text colors
-- **📰 Newsprint Theme Alignment** — Fully aligned Newsprint theme variables with [ColaMD-extend](https://github.com/byteuser1977/ColaMD-extend) base.css, including font family (PT Serif serif stack), code color inheritance, and all semantic color tokens
-- **🔧 Light Theme Completion** — Added missing `--table-border` variable to Light theme for consistent table styling
-- **📦 Dependency Migration** — Switched from local ColaMD project reference to npm package `@bytechain.cn/colamd` (^1.5.2)
-
-### v0.1.0
-
-- Initial release with WYSIWYG preview, PDF/HTML export, 4 built-in themes, custom theme support
+- Current: **v0.4.2** — local relative images, slide paper/type aligned with DSH, renderer chrome removed, README gallery
+- Full changelog: [CHANGELOG.md](CHANGELOG.md)
+- Release highlights: [RELEASE_NOTES.md](RELEASE_NOTES.md)
 
 ## License
 

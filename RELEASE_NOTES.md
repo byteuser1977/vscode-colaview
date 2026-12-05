@@ -1,5 +1,31 @@
 # Release Notes
 
+## v0.4.2 (2026-12-05)
+
+### 🖼️ Local Images Now Render Everywhere
+
+Markdown images that use a path relative to the document (for example `![example](./images/example.png)`) previously appeared as raw `![…](…)` text in the preview. Such images now display correctly in the document preview, slide deck, fullscreen presenting and HTML/PDF exports.
+
+### 🎯 Consistent Slide Layout Across Preview, Presenting and PDF
+
+Paged preview, fullscreen presenting and slide PDF export now share the same 1920×1080 paper layout and typography:
+
+- **Same typography everywhere** — preview, presenting and exported slides use one type scale, including cover and closing pages.
+- **One slide per `---`** — each separator produces exactly one slide; content that does not fit is scaled down as a whole instead of being split into extra pages.
+- **Refined layout** — cover and closing pages are vertically centred, while section and content pages stay top-aligned.
+
+### 🧹 Cleaner Slides
+
+Slides no longer include a generated brand header or a page-number footer: preview, presenting and exports show only the Markdown content. Quote blocks no longer display an extra `>` marker, and long titles keep their intended size.
+
+### 🎨 Theme Update
+
+The `pink-script-dark` theme now uses a serif face for quote text, matching the reference design.
+
+### 📖 README Refresh
+
+The README now opens with a Chinese/English switch and a theme preview gallery, and adds Marketplace and VSIX installation steps, a quick-start walkthrough, custom-theme guidance and consolidated release-note links.
+
 ## v0.4.1 (2026-12-03)
 
 ### 🎬 Slides Preview: Mermaid & Math Now Render
@@ -15,7 +41,7 @@ Two fixes:
 
 Two presenting problems fixed:
 
-- **"系统找不到指定的文件"** — `vscode.env.openExternal` with a `file:` URI goes through Windows ShellExecute, which frequently cannot resolve file associations for that call. Presenting now opens the file through the platform shell — `start "" "<file>"` on Windows, `open` on macOS, `xdg-open` on Linux — with `openExternal` as a fallback and the file path in the error message if both fail.
+- **"File not found" error on Windows** — opening a temporary `file:` link through the system shell could fail to resolve file associations. Presenting now opens the file through the platform command — `start "" "<file>"` on Windows, `open` on macOS, `xdg-open` on Linux — with `openExternal` as a fallback and the file path in the error message if both fail.
 - **No mermaid content in the present window / slides PDF** — the standalone documents now embed a CDN hydration script (mermaid + KaTeX) that fills the same placeholder containers, and the slides PDF exporter waits for hydration (`window.__colaviewSlidesHydrated`) before printing. Offline, the source stays visible as a fallback.
 
 ### 🎯 Slide Rendering Aligned with ColaMD-themes / ColaMD-extend
@@ -136,7 +162,7 @@ Clicking a rendered mermaid diagram or block formula reveals its source (per Col
 
 Two independent bugs made every formula/diagram image in the exported `.docx` broken:
 
-1. **Corrupt image data** — puppeteer v25's `screenshot()` returns a `Uint8Array`; `Uint8Array.toString('base64')` ignores the argument and emits a comma-joined decimal byte string (`137,80,78,…`), which is not base64. The `.docx` image parser rejected it, so formulas/diagrams appeared as `[公式 1]` placeholder text. Screenshots are now converted with `Buffer.from()`.
+1. **Corrupt image data** — puppeteer v25's `screenshot()` returns a `Uint8Array`; `Uint8Array.toString('base64')` ignores the argument and emits a comma-joined decimal byte string (`137,80,78,…`), which is not base64. The `.docx` image parser rejected it, so formulas/diagrams appeared as `[Formula 1]` placeholder text. Screenshots are now converted with `Buffer.from()`.
 2. **Wrong glyph fonts** — the screenshot page inlines `katex.min.css`, but its relative `url(fonts/*.woff2)` references cannot resolve on a `page.setContent` page (about:blank base URL), so KaTeX fell back to system fonts. KaTeX fonts are now inlined as base64 data URIs at render time; the build also copies the font files to `out/assets/katex-fonts/` for packaged installs.
 
 ### 🎨 Exports Match the Preview's Theme Colors
