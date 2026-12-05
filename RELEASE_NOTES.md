@@ -1,5 +1,15 @@
 # Release Notes
 
+## v0.4.4 (2026-12-05)
+
+### 🖼️ README Display Fixed
+
+The extension README now renders correctly in the editor, on GitHub and on the Marketplace page:
+
+- the theme gallery appears as proper tables with working thumbnails;
+- the badge row uses bundled images instead of external services, so it no longer breaks offline;
+- links and images in the packaged README now point to the correct repository, which fixes the broken thumbnails shown on the extension page.
+
 ## v0.4.3 (2026-12-05)
 
 ### 🎯 Slides Now Match the Reference Deck

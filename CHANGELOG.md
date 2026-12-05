@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.4] - 2026-12-05
+
+### Fixed
+- **README images and tables now display correctly** — the theme gallery renders as proper tables with working thumbnails, and the local badge images load in the editor preview, on GitHub and on the Marketplace page.
+- **Marketplace README links resolve to the correct repository** — image and document links in the packaged README pointed to the wrong repository, which left every thumbnail broken on the extension page.
+
 ## [0.4.3] - 2026-12-05
 
 ### Fixed
