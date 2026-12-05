@@ -1,13 +1,11 @@
-﻿﻿# ColaView MD
+# ColaView MD
 
-<p align="right"><a href="README.md">English</a> | <a href="README_CN.md">中文</a></p>
+[English](README.md) · [中文](README_CN.md)
 
-[![VS Code](https://img.shields.io/badge/VS_Code-1.85%2B-007ACC?logo=visual-studio-code)](https://code.visualstudio.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript)](https://www.typescriptlang.org/)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.4.3-orange)](package.json)
-[![GitHub stars](https://img.shields.io/github/stars/byteuser1977/vscode-colaview?style=flat&logo=github)](https://github.com/byteuser1977/vscode-colaview/stargazers)
-[![Marketplace](https://img.shields.io/visual-studio-marketplace/v/bytechain.vscode-colaview?style=flat&logo=visual-studio-code)](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview)
+[![VS Code](assets/badges/vscode.png)](https://code.visualstudio.com/)
+[![TypeScript](assets/badges/typescript.png)](https://www.typescriptlang.org/)
+[![License](assets/badges/license.png)](LICENSE)
+[![Version](assets/badges/version.png)](package.json)
 
 > Rich Markdown preview · slide presenting · **HTML / A4 PDF / 16:9 slide PDF / Word / PPTX** export — one theme across preview and paper.
 
@@ -31,13 +29,13 @@ If this extension helps you, please give the [GitHub repository](https://github.
 
 Every thumbnail below is a **real export** of the same document rendered with that theme's CSS — no mockups:
 
-| | | | |
+| Elegant | Dark | Sepia | Notion |
 |:--:|:--:|:--:|:--:|
-| <img src="assets/gallery/builtin-elegant.png" width="186" alt="elegant"><br><sub><code>Elegant</code></sub> | <img src="assets/gallery/builtin-dark.png" width="186" alt="dark"><br><sub><code>Dark</code></sub> | <img src="assets/gallery/builtin-sepia.png" width="186" alt="sepia"><br><sub><code>Sepia</code></sub> | <img src="assets/gallery/builtin-notion.png" width="186" alt="notion"><br><sub><code>Notion</code></sub> |
+| ![elegant](assets/gallery/builtin-elegant.png) | ![dark](assets/gallery/builtin-dark.png) | ![sepia](assets/gallery/builtin-sepia.png) | ![notion](assets/gallery/builtin-notion.png) |
 
-| | | | |
+| Academic Paper | Forest Ink | Pink Script Dark | Swiss Design |
 |:--:|:--:|:--:|:--:|
-| <img src="assets/gallery/academic-paper.png" width="186" alt="academic-paper"><br><sub><code>Academic Paper</code></sub> | <img src="assets/gallery/forest-ink.png" width="186" alt="forest-ink"><br><sub><code>Forest Ink</code></sub> | <img src="assets/gallery/pink-script-dark.png" width="186" alt="pink-script-dark"><br><sub><code>Pink Script Dark</code></sub> | <img src="assets/gallery/swiss-design.png" width="186" alt="swiss-design"><br><sub><code>Swiss Design</code></sub> |
+| ![academic-paper](assets/gallery/academic-paper.png) | ![forest-ink](assets/gallery/forest-ink.png) | ![pink-script-dark](assets/gallery/pink-script-dark.png) | ![swiss-design](assets/gallery/swiss-design.png) |
 
 <sub>More themes live in [ColaMD-themes](https://github.com/byteuser1977/ColaMD-themes) (57 contract themes + 12 built-in themes); drop any `.css` into your workspace `.themes/` folder and it appears in the extension.</sub>
 

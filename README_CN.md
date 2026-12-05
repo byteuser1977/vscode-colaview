@@ -1,13 +1,11 @@
-﻿# ColaView MD
+# ColaView MD
 
-<p align="right"><a href="README.md">English</a> | <a href="README_CN.md">中文</a></p>
+[English](README.md) · [中文](README_CN.md)
 
-[![VS Code](https://img.shields.io/badge/VS_Code-1.85%2B-007ACC?logo=visual-studio-code)](https://code.visualstudio.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript)](https://www.typescriptlang.org/)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.4.3-orange)](package.json)
-[![GitHub stars](https://img.shields.io/github/stars/byteuser1977/vscode-colaview?style=flat&logo=github)](https://github.com/byteuser1977/vscode-colaview/stargazers)
-[![Marketplace](https://img.shields.io/visual-studio-marketplace/v/bytechain.vscode-colaview?style=flat&logo=visual-studio-code)](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview)
+[![VS Code](assets/badges/vscode.png)](https://code.visualstudio.com/)
+[![TypeScript](assets/badges/typescript.png)](https://www.typescriptlang.org/)
+[![License](assets/badges/license.png)](LICENSE)
+[![Version](assets/badges/version.png)](package.json)
 
 > 富文本 Markdown 预览 · 幻灯片放映 · **HTML / A4 PDF / 16:9 幻灯片 PDF / Word / PPTX** 导出，一套主题贯穿预览与纸面。
 
@@ -31,13 +29,13 @@ VS Code 富文本 Markdown 预览与导出扩展 — 基于 [ColaMD](https://git
 
 下面每张缩略图都是同一份文档经对应主题 CSS **真实导出**的结果（非效果图）：
 
-| | | | |
+| Elegant | Dark | Sepia | Notion |
 |:--:|:--:|:--:|:--:|
-| <img src="assets/gallery/builtin-elegant.png" width="186" alt="elegant"><br><sub><code>Elegant</code></sub> | <img src="assets/gallery/builtin-dark.png" width="186" alt="dark"><br><sub><code>Dark</code></sub> | <img src="assets/gallery/builtin-sepia.png" width="186" alt="sepia"><br><sub><code>Sepia</code></sub> | <img src="assets/gallery/builtin-notion.png" width="186" alt="notion"><br><sub><code>Notion</code></sub> |
+| ![elegant](assets/gallery/builtin-elegant.png) | ![dark](assets/gallery/builtin-dark.png) | ![sepia](assets/gallery/builtin-sepia.png) | ![notion](assets/gallery/builtin-notion.png) |
 
-| | | | |
+| Academic Paper | Forest Ink | Pink Script Dark | Swiss Design |
 |:--:|:--:|:--:|:--:|
-| <img src="assets/gallery/academic-paper.png" width="186" alt="academic-paper"><br><sub><code>Academic Paper</code></sub> | <img src="assets/gallery/forest-ink.png" width="186" alt="forest-ink"><br><sub><code>Forest Ink</code></sub> | <img src="assets/gallery/pink-script-dark.png" width="186" alt="pink-script-dark"><br><sub><code>Pink Script Dark</code></sub> | <img src="assets/gallery/swiss-design.png" width="186" alt="swiss-design"><br><sub><code>Swiss Design</code></sub> |
+| ![academic-paper](assets/gallery/academic-paper.png) | ![forest-ink](assets/gallery/forest-ink.png) | ![pink-script-dark](assets/gallery/pink-script-dark.png) | ![swiss-design](assets/gallery/swiss-design.png) |
 
 <sub>更多主题可在 [ColaMD-themes](https://github.com/byteuser1977/ColaMD-themes) 获取（57 套范式主题 + 12 套内置主题），把 `.css` 放进工作区 `.themes/` 即可在扩展中直接使用。</sub>
 
