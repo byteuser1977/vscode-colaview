@@ -5,7 +5,7 @@
 [![VS Code](https://img.shields.io/badge/VS_Code-1.85%2B-007ACC?logo=visual-studio-code)](https://code.visualstudio.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.4.2-orange)](package.json)
+[![Version](https://img.shields.io/badge/Version-0.4.3-orange)](package.json)
 [![GitHub stars](https://img.shields.io/github/stars/byteuser1977/vscode-colaview?style=flat&logo=github)](https://github.com/byteuser1977/vscode-colaview/stargazers)
 [![Marketplace](https://img.shields.io/visual-studio-marketplace/v/bytechain.vscode-colaview?style=flat&logo=visual-studio-code)](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview)
 
@@ -17,7 +17,7 @@ Rich Markdown preview & export for VS Code — powered by the [ColaMD](https://g
 
 ## Install & First Use
 
-1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.4.2.vsix`.
+1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.4.3.vsix`.
 2. **Open a document** — open any `.md` file in VS Code.
 3. **Open the preview** — press `Ctrl+Alt+V` (macOS `Cmd+Alt+V`) or run **“Markdown Preview”** from the Command Palette; `Ctrl+Alt+S` switches to the **slides preview**.
 4. **Pick a theme** — right-click inside the preview → **Theme**, grouped into Built-in · Light / Built-in · Dark / Custom; import any `.css` as a custom theme.
@@ -268,10 +268,11 @@ The project uses **esbuild** for bundling — the extension side (`out/extension
 
 ## Version & Release Notes
 
-- Current: **v0.4.2** — local relative images, slide paper/type aligned with DSH, renderer chrome removed, README gallery
+- Current: **v0.4.3** — slide styling aligned with the reference deck across preview, presenting and PDF
 - Full changelog: [CHANGELOG.md](CHANGELOG.md)
 - Release highlights: [RELEASE_NOTES.md](RELEASE_NOTES.md)
 
 ## License
 
 [MIT](LICENSE)
+

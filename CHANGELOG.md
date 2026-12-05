@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.3] - 2026-12-05
+
+### Fixed
+- **Slide styling now matches the reference deck** — theme slide rules were not applied by the slide renderer, so cover and section titles fell back to white body text at the wrong size and the agenda, KPI, quote and matrix layouts lost their type scale and accent colors. Preview, fullscreen presenting and slide PDF now render the themed deck as designed.
+- **Same layout in fullscreen and on paper** — the fixed 1920×1080 paper calibration (page padding, top padding, kicker size) now also applies to fullscreen presenting, so paging, preview and the exported PDF share one layout.
+
+### Changed
+- **`pink-script-dark` now ships unmodified** — the bundled theme is byte-identical to the ColaMD-themes source file.
+
 ## [0.4.2] - 2026-12-05
 
 ### Added

@@ -5,7 +5,7 @@
 [![VS Code](https://img.shields.io/badge/VS_Code-1.85%2B-007ACC?logo=visual-studio-code)](https://code.visualstudio.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.4.2-orange)](package.json)
+[![Version](https://img.shields.io/badge/Version-0.4.3-orange)](package.json)
 [![GitHub stars](https://img.shields.io/github/stars/byteuser1977/vscode-colaview?style=flat&logo=github)](https://github.com/byteuser1977/vscode-colaview/stargazers)
 [![Marketplace](https://img.shields.io/visual-studio-marketplace/v/bytechain.vscode-colaview?style=flat&logo=visual-studio-code)](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview)
 
@@ -17,7 +17,7 @@ VS Code 富文本 Markdown 预览与导出扩展 — 基于 [ColaMD](https://git
 
 ## 安装与首次使用
 
-1. **安装扩展** — 在 VS Code 扩展市场搜索 **ColaView MD**（ID `bytechain.vscode-colaview`），或[从市场页安装](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview)；也可下载 `.vsix` 后执行 `code --install-extension vscode-colaview-0.4.2.vsix`。
+1. **安装扩展** — 在 VS Code 扩展市场搜索 **ColaView MD**（ID `bytechain.vscode-colaview`），或[从市场页安装](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview)；也可下载 `.vsix` 后执行 `code --install-extension vscode-colaview-0.4.3.vsix`。
 2. **打开文档** — 在 VS Code 中打开任意 `.md` 文件。
 3. **打开预览** — 按 `Ctrl+Alt+V`（macOS `Cmd+Alt+V`），或命令面板运行 **「MD-预览」**；按 `Ctrl+Alt+S` 切换到 **幻灯片预览**。
 4. **换主题** — 预览面板内右键 → **主题**，按「内置 · 亮色 / 内置 · 暗色 / 自定义」分组选择；也可导入 `.css` 自定义主题。
@@ -268,10 +268,11 @@ npm run package
 
 ## 版本与更新记录
 
-- 当前版本：**v0.4.2** — 本地相对图片解析、幻灯片纸面/字号与 DSH 对齐、移除渲染层页眉页脚、README 预览图
+- 当前版本：**v0.4.3** — 预览 / 放映 / 导出统一套用主题幻灯片样式，与参照稿对齐
 - 完整变更：[CHANGELOG.md](CHANGELOG.md)
 - 版本亮点：[RELEASE_NOTES.md](RELEASE_NOTES.md)
 
 ## 许可证
 
 [MIT](LICENSE)
+

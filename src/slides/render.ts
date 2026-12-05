@@ -73,10 +73,13 @@ body {
   font-family: var(--slide-title-font, var(--font-body, var(--font-family-base, sans-serif)));
 }
 .ct-stage .cm-line { box-sizing: border-box; }
-/* 纸面 = 上游导出同一条路线：视口派生的 8 个令牌按 1920×1080 设计空间钉成 px，
-   正文基准取主题编辑字号（pink-script-dark 为 16px，与 extend 参考 PDF 一致）。
-   主题对这些令牌的覆盖只在全屏放映生效，纸面恒为上游值。 */
-.ct-stage.printing .cm-page {
+/* 纸面校准（与上游导出同一条路线）：主题的幻灯片令牌是「视口派生」的
+   （--slide-page-pad-x: 3.2vw、kicker: clamp(18px,1.25vw,24px) …），在固定
+   1920×1080 的纸面上必须钉成设计空间的 px，否则 cqw 之外的 vw 会按窗口解析。
+   正文基准同样钉在主题编辑字号：主题的 1.6.0 基准放大只服务侧栏放映，
+   纸面以参照页为准。 */
+.ct-stage.printing .cm-page,
+.ct-stage.presenting .cm-page {
   --slide-page-pad-x: 115.2px;
   --slide-kicker-size: 13.824px;
   --slide-chrome-pad-y: 34.56px;
@@ -86,8 +89,6 @@ body {
   --slide-img-max-h: 777.6px;
   --slide-figure-max-h: 712.8px;
 }
-/* 放映与纸面同一基准：全屏也取主题编辑字号（pink-script-dark 为 16px），
-   与 extend 放映/导出一致；不再让 1.6.0 的 28px 只在全屏生效而放大一整档。 */
 .ct-stage.presenting .cm-page .cm-content,
 .ct-stage.printing .cm-page .cm-content {
   font-size: var(--editor-font-size, 16px);
@@ -162,7 +163,10 @@ body {
  * DECK_CSS 兜底。
  */
 export function composeDeckCss(themeCss: string, slidesCss: string): string {
-    return `${adaptSlidesCss(slidesCss)}\n${themeCss}\n${DECK_CSS}`;
+    // 主题的幻灯片规则同样写在 body.presenting / body.slides-printing / #editor
+    // 作用域里，必须和基础份一起映射，否则分版式的配色、字号（pink-script-dark
+    // 的品红封面标题、28px 正文基准、3.2vw 页边距）全部落空，纸面退回默认排版。
+    return `${adaptSlidesCss(slidesCss)}\n${adaptSlidesCss(themeCss)}\n${DECK_CSS}`;
 }
 
 /** 行内语法：复用文档渲染器的解析，只把标签换成编辑面的类名。 */

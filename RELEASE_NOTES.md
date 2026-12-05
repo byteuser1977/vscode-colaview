@@ -1,5 +1,19 @@
 # Release Notes
 
+## v0.4.3 (2026-12-05)
+
+### 🎯 Slides Now Match the Reference Deck
+
+Slide decks rendered in the preview, in fullscreen presenting and in the exported PDF were only partially themed: the cover and section titles appeared in white body text at the wrong size, while the agenda, KPI, quote and matrix pages lost their intended typography and accent colors.
+
+The themed slide design is now applied everywhere, so:
+
+- cover and section titles use the theme's display face and accent color;
+- agenda, KPI, quote and matrix pages follow the reference type scale, hairlines and colors;
+- preview, fullscreen presenting and slide PDF share one 1920×1080 layout, including page margins.
+
+The bundled `pink-script-dark` theme now ships exactly as published in ColaMD-themes.
+
 ## v0.4.2 (2026-12-05)
 
 ### 🖼️ Local Images Now Render Everywhere
