@@ -1,13 +1,13 @@
 # ColaView MD
 
-[English](README.md) · [中文](README_CN.md)
+[English](https://github.com/byteuser1977/vscode-colaview/blob/develop/README.md) · [中文](https://github.com/byteuser1977/vscode-colaview/blob/develop/README_CN.md)
 
-[![Star on GitHub](assets/badges/star.png)](https://github.com/byteuser1977/vscode-colaview/stargazers)
+[![Star on GitHub](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/badges/star.png)](https://github.com/byteuser1977/vscode-colaview/stargazers)
 
-[![VS Code](assets/badges/vscode.png)](https://code.visualstudio.com/)
-[![TypeScript](assets/badges/typescript.png)](https://www.typescriptlang.org/)
-[![License](assets/badges/license.png)](LICENSE)
-[![Version](assets/badges/version.png)](package.json)
+[![VS Code](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/badges/vscode.png)](https://code.visualstudio.com/)
+[![TypeScript](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/badges/typescript.png)](https://www.typescriptlang.org/)
+[![License](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/badges/license.png)](https://github.com/byteuser1977/vscode-colaview/blob/develop/LICENSE)
+[![Version](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/badges/version.png)](https://github.com/byteuser1977/vscode-colaview/blob/develop/package.json)
 
 > 富文本 Markdown 预览 · 幻灯片放映 · **HTML / A4 PDF / 16:9 幻灯片 PDF / Word / PPTX** 导出，一套主题贯穿预览与纸面。
 
@@ -17,7 +17,7 @@ VS Code 富文本 Markdown 预览与导出扩展 — 基于 [ColaMD](https://git
 
 ## 安装与首次使用
 
-1. **安装扩展** — 在 VS Code 扩展市场搜索 **ColaView MD**（ID `bytechain.vscode-colaview`），或[从市场页安装](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview)；也可下载 `.vsix` 后执行 `code --install-extension vscode-colaview-0.4.5.vsix`。
+1. **安装扩展** — 在 VS Code 扩展市场搜索 **ColaView MD**（ID `bytechain.vscode-colaview`），或[从市场页安装](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview)；也可下载 `.vsix` 后执行 `code --install-extension vscode-colaview-0.4.6.vsix`。
 2. **打开文档** — 在 VS Code 中打开任意 `.md` 文件。
 3. **打开预览** — 按 `Ctrl+Alt+V`（macOS `Cmd+Alt+V`），或命令面板运行 **「MD-预览」**；按 `Ctrl+Alt+S` 切换到 **幻灯片预览**。
 4. **换主题** — 预览面板内右键 → **主题**，按「内置 · 亮色 / 内置 · 暗色 / 自定义」分组选择；也可导入 `.css` 自定义主题。
@@ -33,11 +33,11 @@ VS Code 富文本 Markdown 预览与导出扩展 — 基于 [ColaMD](https://git
 
 | Elegant | Dark | Sepia | Notion |
 |:--:|:--:|:--:|:--:|
-| ![elegant](assets/gallery/builtin-elegant.png) | ![dark](assets/gallery/builtin-dark.png) | ![sepia](assets/gallery/builtin-sepia.png) | ![notion](assets/gallery/builtin-notion.png) |
+| ![elegant](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/builtin-elegant.png) | ![dark](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/builtin-dark.png) | ![sepia](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/builtin-sepia.png) | ![notion](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/builtin-notion.png) |
 
 | Academic Paper | Forest Ink | Pink Script Dark | Swiss Design |
 |:--:|:--:|:--:|:--:|
-| ![academic-paper](assets/gallery/academic-paper.png) | ![forest-ink](assets/gallery/forest-ink.png) | ![pink-script-dark](assets/gallery/pink-script-dark.png) | ![swiss-design](assets/gallery/swiss-design.png) |
+| ![academic-paper](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/academic-paper.png) | ![forest-ink](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/forest-ink.png) | ![pink-script-dark](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/pink-script-dark.png) | ![swiss-design](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/swiss-design.png) |
 
 <sub>更多主题可在 [ColaMD-themes](https://github.com/byteuser1977/ColaMD-themes) 获取（57 套范式主题 + 12 套内置主题），把 `.css` 放进工作区 `.themes/` 即可在扩展中直接使用。</sub>
 
@@ -239,7 +239,7 @@ src/
 ## 开发
 
 ```bash
-git clone https://github.com/bytechain/vscode-colaview.git
+git clone https://github.com/byteuser1977/vscode-colaview.git
 cd vscode-colaview
 npm install
 
@@ -268,11 +268,11 @@ npm run package
 
 ## 版本与更新记录
 
-- 当前版本：**v0.4.5** — README 顶部新增 GitHub Star 入口；预览 / 放映 / 导出统一套用主题幻灯片样式，与参照稿对齐
-- 完整变更：[CHANGELOG.md](CHANGELOG.md)
-- 版本亮点：[RELEASE_NOTES.md](RELEASE_NOTES.md)
+- 当前版本：**v0.4.6** — README 徽章与主题缩略图在 npm 包页面也能正常显示
+- 完整变更：[CHANGELOG.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/CHANGELOG.md)
+- 版本亮点：[RELEASE_NOTES.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/RELEASE_NOTES.md)
 
 ## 许可证
 
-[MIT](LICENSE)
+[MIT](https://github.com/byteuser1977/vscode-colaview/blob/develop/LICENSE)
 

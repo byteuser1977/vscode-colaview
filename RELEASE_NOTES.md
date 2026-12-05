@@ -1,5 +1,15 @@
 # Release Notes
 
+## v0.4.6 (2026-12-05)
+
+### 🖼️ README Images Now Render on npm
+
+The npm package page showed every badge and theme thumbnail as a broken image, because the README referenced them by relative paths that npm cannot resolve.
+
+- all badges and theme thumbnails now use absolute URLs, so they display on npm, GitHub and the Marketplace page;
+- the Version badge is updated to 0.4.6;
+- documentation links in the README now open the repository files instead of missing pages on npm.
+
 ## v0.4.5 (2026-12-05)
 
 ### ⭐ Star the Project from the README

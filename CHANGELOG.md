@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.6] - 2026-12-05
+
+### Fixed
+- **README images on npm** — badges and theme thumbnails used relative paths that the npm package page cannot resolve, so every image was broken. They now use absolute URLs and render on npm, GitHub and the Marketplace page.
+
+### Changed
+- **Version badge** — updated to 0.4.6.
+- **Documentation links** — README file links now point to the repository instead of missing files on the npm page.
+
 ## [0.4.5] - 2026-12-05
 
 ### Added

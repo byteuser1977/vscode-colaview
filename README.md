@@ -1,13 +1,13 @@
 # ColaView MD
 
-[English](README.md) · [中文](README_CN.md)
+[English](https://github.com/byteuser1977/vscode-colaview/blob/develop/README.md) · [中文](https://github.com/byteuser1977/vscode-colaview/blob/develop/README_CN.md)
 
-[![Star on GitHub](assets/badges/star.png)](https://github.com/byteuser1977/vscode-colaview/stargazers)
+[![Star on GitHub](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/badges/star.png)](https://github.com/byteuser1977/vscode-colaview/stargazers)
 
-[![VS Code](assets/badges/vscode.png)](https://code.visualstudio.com/)
-[![TypeScript](assets/badges/typescript.png)](https://www.typescriptlang.org/)
-[![License](assets/badges/license.png)](LICENSE)
-[![Version](assets/badges/version.png)](package.json)
+[![VS Code](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/badges/vscode.png)](https://code.visualstudio.com/)
+[![TypeScript](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/badges/typescript.png)](https://www.typescriptlang.org/)
+[![License](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/badges/license.png)](https://github.com/byteuser1977/vscode-colaview/blob/develop/LICENSE)
+[![Version](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/badges/version.png)](https://github.com/byteuser1977/vscode-colaview/blob/develop/package.json)
 
 > Rich Markdown preview · slide presenting · **HTML / A4 PDF / 16:9 slide PDF / Word / PPTX** export — one theme across preview and paper.
 
@@ -17,7 +17,7 @@ Rich Markdown preview & export for VS Code — powered by the [ColaMD](https://g
 
 ## Install & First Use
 
-1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.4.5.vsix`.
+1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.4.6.vsix`.
 2. **Open a document** — open any `.md` file in VS Code.
 3. **Open the preview** — press `Ctrl+Alt+V` (macOS `Cmd+Alt+V`) or run **“Markdown Preview”** from the Command Palette; `Ctrl+Alt+S` switches to the **slides preview**.
 4. **Pick a theme** — right-click inside the preview → **Theme**, grouped into Built-in · Light / Built-in · Dark / Custom; import any `.css` as a custom theme.
@@ -33,11 +33,11 @@ Every thumbnail below is a **real export** of the same document rendered with th
 
 | Elegant | Dark | Sepia | Notion |
 |:--:|:--:|:--:|:--:|
-| ![elegant](assets/gallery/builtin-elegant.png) | ![dark](assets/gallery/builtin-dark.png) | ![sepia](assets/gallery/builtin-sepia.png) | ![notion](assets/gallery/builtin-notion.png) |
+| ![elegant](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/builtin-elegant.png) | ![dark](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/builtin-dark.png) | ![sepia](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/builtin-sepia.png) | ![notion](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/builtin-notion.png) |
 
 | Academic Paper | Forest Ink | Pink Script Dark | Swiss Design |
 |:--:|:--:|:--:|:--:|
-| ![academic-paper](assets/gallery/academic-paper.png) | ![forest-ink](assets/gallery/forest-ink.png) | ![pink-script-dark](assets/gallery/pink-script-dark.png) | ![swiss-design](assets/gallery/swiss-design.png) |
+| ![academic-paper](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/academic-paper.png) | ![forest-ink](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/forest-ink.png) | ![pink-script-dark](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/pink-script-dark.png) | ![swiss-design](https://raw.githubusercontent.com/byteuser1977/vscode-colaview/develop/assets/gallery/swiss-design.png) |
 
 <sub>More themes live in [ColaMD-themes](https://github.com/byteuser1977/ColaMD-themes) (57 contract themes + 12 built-in themes); drop any `.css` into your workspace `.themes/` folder and it appears in the extension.</sub>
 
@@ -239,7 +239,7 @@ src/
 ## Development
 
 ```bash
-git clone https://github.com/bytechain/vscode-colaview.git
+git clone https://github.com/byteuser1977/vscode-colaview.git
 cd vscode-colaview
 npm install
 
@@ -268,11 +268,11 @@ The project uses **esbuild** for bundling — the extension side (`out/extension
 
 ## Version & Release Notes
 
-- Current: **v0.4.5** — GitHub Star entry in the README; slide styling aligned with the reference deck across preview, presenting and PDF
-- Full changelog: [CHANGELOG.md](CHANGELOG.md)
-- Release highlights: [RELEASE_NOTES.md](RELEASE_NOTES.md)
+- Current: **v0.4.6** — README badges and theme thumbnails now also render on the npm package page
+- Full changelog: [CHANGELOG.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/CHANGELOG.md)
+- Release highlights: [RELEASE_NOTES.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/RELEASE_NOTES.md)
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/byteuser1977/vscode-colaview/blob/develop/LICENSE)
 
