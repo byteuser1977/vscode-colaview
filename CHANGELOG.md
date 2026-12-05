@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.5] - 2026-12-05
+
+### Added
+- **Star entry in the README** — a Star on GitHub badge at the top of the README links directly to the repository's stargazers page.
+
 ## [0.4.4] - 2026-12-05
 
 ### Fixed

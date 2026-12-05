@@ -2,6 +2,8 @@
 
 [English](README.md) · [中文](README_CN.md)
 
+[![Star on GitHub](assets/badges/star.png)](https://github.com/byteuser1977/vscode-colaview/stargazers)
+
 [![VS Code](assets/badges/vscode.png)](https://code.visualstudio.com/)
 [![TypeScript](assets/badges/typescript.png)](https://www.typescriptlang.org/)
 [![License](assets/badges/license.png)](LICENSE)
@@ -15,7 +17,7 @@ Rich Markdown preview & export for VS Code — powered by the [ColaMD](https://g
 
 ## Install & First Use
 
-1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.4.4.vsix`.
+1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.4.5.vsix`.
 2. **Open a document** — open any `.md` file in VS Code.
 3. **Open the preview** — press `Ctrl+Alt+V` (macOS `Cmd+Alt+V`) or run **“Markdown Preview”** from the Command Palette; `Ctrl+Alt+S` switches to the **slides preview**.
 4. **Pick a theme** — right-click inside the preview → **Theme**, grouped into Built-in · Light / Built-in · Dark / Custom; import any `.css` as a custom theme.
@@ -266,7 +268,7 @@ The project uses **esbuild** for bundling — the extension side (`out/extension
 
 ## Version & Release Notes
 
-- Current: **v0.4.4** — README display fix; slide styling aligned with the reference deck across preview, presenting and PDF
+- Current: **v0.4.5** — GitHub Star entry in the README; slide styling aligned with the reference deck across preview, presenting and PDF
 - Full changelog: [CHANGELOG.md](CHANGELOG.md)
 - Release highlights: [RELEASE_NOTES.md](RELEASE_NOTES.md)
 

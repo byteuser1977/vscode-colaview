@@ -1,5 +1,11 @@
 # Release Notes
 
+## v0.4.5 (2026-12-05)
+
+### ⭐ Star the Project from the README
+
+The README now starts with a **Star on GitHub** badge that links straight to the repository. If ColaView MD is useful to you, click it to help others discover the project.
+
 ## v0.4.4 (2026-12-05)
 
 ### 🖼️ README Display Fixed
