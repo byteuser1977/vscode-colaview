@@ -1,18 +1,74 @@
 # Release Notes
 
-## v0.4.2 (2026-12-04)
+## v0.4.6 (2026-12-05)
 
-### ✅ `npm test` Actually Runs Now
+### 🖼️ README Images Now Render on npm
 
-The test scaffold was inert: `test/` was never compiled by any build path, `runTest.ts` exported a `run()` that nothing called, and mocha wasn't in devDependencies. Running `npm test` exited without executing a single test. The suite now compiles in `pretest` (`tsconfig.test.json`, rooted at the repo root so suites land in `out/test/suite/`), `runTest.ts` gained a `main()` entry with `testsRoot` fixed to `__dirname`, and `mocha`/`@types/mocha` are dev dependencies.
+The npm package page showed every badge and theme thumbnail as a broken image, because the README referenced them by relative paths that npm cannot resolve.
 
-### 🧪 Image-Reference Test Suite
+- all badges and theme thumbnails now use absolute URLs, so they display on npm, GitHub and the Marketplace page;
+- the Version badge is updated to 0.4.6;
+- documentation links in the README now open the repository files instead of missing pages on npm.
 
-New unit tests for `rewriteImageSources` (the preview/slides image-path rewriter), exercised against a real fixture: `test/fixtures/cost-split-structure.md` references `assets/20261204-白板-成本与分成结构.jpg` — a whiteboard-style JPEG whose Chinese filename contains `%`. Covered: relative paths resolve to `file:///` absolute URLs (forward slashes, no backslashes), URL-encoded Chinese decodes to the real filename, remote and `data:` URLs pass through untouched, and the referenced file exists on disk. The fixture also documents the mermaid writing conventions that keep such structures rendering correctly (quoted labels for `%`/full-width parens/whitespace, quoted edge labels, no edges to subgraphs).
+## v0.4.5 (2026-12-05)
 
-### 🐛 Theme Tests Updated to the Current Token Scheme
+### ⭐ Star the Project from the README
 
-Two legacy tests asserted the retired `--color-bg` token, a deleted `foundation.css`, and a `newsprint` theme that no longer ships — they had never been executed, so the rot went unnoticed. They now check that all 12 built-in theme files define `--bg-color` and that `elegant` (the default) plus `light`/`dark` are present. Full suite: 9 passing, 0 failing.
+The README now starts with a **Star on GitHub** badge that links straight to the repository. If ColaView MD is useful to you, click it to help others discover the project.
+
+## v0.4.4 (2026-12-05)
+
+### 🖼️ README Display Fixed
+
+The extension README now renders correctly in the editor, on GitHub and on the Marketplace page:
+
+- the theme gallery appears as proper tables with working thumbnails;
+- the badge row uses bundled images instead of external services, so it no longer breaks offline;
+- links and images in the packaged README now point to the correct repository, which fixes the broken thumbnails shown on the extension page.
+
+## v0.4.3 (2026-12-05)
+
+### 🎯 Slides Now Match the Reference Deck
+
+Slide decks rendered in the preview, in fullscreen presenting and in the exported PDF were only partially themed: the cover and section titles appeared in white body text at the wrong size, while the agenda, KPI, quote and matrix pages lost their intended typography and accent colors.
+
+The themed slide design is now applied everywhere, so:
+
+- cover and section titles use the theme's display face and accent color;
+- agenda, KPI, quote and matrix pages follow the reference type scale, hairlines and colors;
+- preview, fullscreen presenting and slide PDF share one 1920×1080 layout, including page margins.
+
+The bundled `pink-script-dark` theme now ships exactly as published in ColaMD-themes.
+
+## v0.4.2 (2026-12-05)
+
+### 🖼️ Local Images Now Render Everywhere
+
+Markdown images that use a path relative to the document (for example `![example](./images/example.png)`) previously appeared as raw `![…](…)` text in the preview. Such images now display correctly in the document preview, slide deck, fullscreen presenting and HTML/PDF exports.
+
+### 🎯 Consistent Slide Layout Across Preview, Presenting and PDF
+
+Paged preview, fullscreen presenting and slide PDF export now share the same 1920×1080 paper layout and typography:
+
+- **Same typography everywhere** — preview, presenting and exported slides use one type scale, including cover and closing pages.
+- **One slide per `---`** — each separator produces exactly one slide; content that does not fit is scaled down as a whole instead of being split into extra pages.
+- **Refined layout** — cover and closing pages are vertically centred, while section and content pages stay top-aligned.
+
+### 🧹 Cleaner Slides
+
+Slides no longer include a generated brand header or a page-number footer: preview, presenting and exports show only the Markdown content. Quote blocks no longer display an extra `>` marker, and long titles keep their intended size.
+
+### 🎨 Theme Update
+
+The `pink-script-dark` theme now uses a serif face for quote text, matching the reference design.
+
+### 📖 README Refresh
+
+The README now opens with a Chinese/English switch and a theme preview gallery, and adds Marketplace and VSIX installation steps, a quick-start walkthrough, custom-theme guidance and consolidated release-note links.
+
+### 🧪 Test Suite
+
+The test scaffold now actually runs: `npm test` compiles the suite and executes it, and new tests cover relative image rewriting — including Chinese filenames and URL-encoded paths — against a real fixture. Theme tests were brought up to date with the current theme tokens, and the full suite passes.
 
 ## v0.4.1 (2026-12-03)
 
@@ -29,7 +85,7 @@ Two fixes:
 
 Two presenting problems fixed:
 
-- **"The system cannot find the file specified"** — `vscode.env.openExternal` with a `file:` URI goes through Windows ShellExecute, which frequently cannot resolve file associations for that call. Presenting now opens the file through the platform shell — `start "" "<file>"` on Windows, `open` on macOS, `xdg-open` on Linux — with `openExternal` as a fallback and the file path in the error message if both fail.
+- **"File not found" error on Windows** — opening a temporary `file:` link through the system shell could fail to resolve file associations. Presenting now opens the file through the platform command — `start "" "<file>"` on Windows, `open` on macOS, `xdg-open` on Linux — with `openExternal` as a fallback and the file path in the error message if both fail.
 - **No mermaid content in the present window / slides PDF** — the standalone documents now embed a CDN hydration script (mermaid + KaTeX) that fills the same placeholder containers, and the slides PDF exporter waits for hydration (`window.__colaviewSlidesHydrated`) before printing. Offline, the source stays visible as a fallback.
 
 ### 🎯 Slide Rendering Aligned with ColaMD-themes / ColaMD-extend

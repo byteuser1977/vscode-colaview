@@ -8,7 +8,8 @@ import { exportPDF, exportSlidesPDF } from '../export/pdf-exporter';
 import { exportWord } from '../export/docx-exporter';
 import { exportPPTX } from '../export/pptx-exporter';
 import { translateThemeCssForExport, translateEngineThemeCssForExport } from '../export/theme-style';
-import { composeDeckCss, decoratePresentDocument, renderDeckStage, renderSlidesDocument, rewriteImageSources } from '../slides/render';
+import { composeDeckCss, decoratePresentDocument, renderDeckStage, renderSlidesDocument } from '../slides/render';
+import { inlineHtmlImages, inlineMarkdownImages } from '../assets/local-images';
 import { openPresentWindow } from '../present/presenter';
 
 /** 预览模式：整篇文档 / 幻灯片（自有渲染层）。 */
@@ -48,6 +49,8 @@ export class PreviewManager {
     private editorScrollDelay = Date.now();
     /** 当前面板处于文档模式还是幻灯片模式。 */
     private mode: PreviewMode = 'document';
+    /** Markdown 图片内联是异步的：只接受最后一次请求的结果，避免慢请求覆盖新内容。 */
+    private previewSeq = 0;
 
     constructor(private context: vscode.ExtensionContext) {
         this.registerActiveEditorListener();
@@ -61,7 +64,7 @@ export class PreviewManager {
                     if (editor && editor.document.languageId === 'markdown' && this.panel) {
                         if (this.currentUri?.toString() !== editor.document.uri.toString()) {
                             this.currentUri = editor.document.uri;
-                            this.updatePreview(editor.document);
+                            void this.updatePreview(editor.document);
                         }
                     }
                 } catch (e) {
@@ -164,7 +167,7 @@ export class PreviewManager {
             this.panel.title = `Preview: ${path.basename(editor.document.fileName)}`;
             this.panel.reveal(vscode.ViewColumn.Two);
             this.pushMode();
-            this.updatePreview(editor.document);
+            void this.updatePreview(editor.document);
         } else {
             this.panel = vscode.window.createWebviewPanel(
                 'colaview',
@@ -184,11 +187,11 @@ export class PreviewManager {
             this.panel.webview.html = this.buildWebViewHTML();
             this.panel.onDidDispose(() => { this.panel = null; }, null, this.disposables);
 
-            this.panel.webview.onDidReceiveMessage((msg: { type: string; html?: string; message?: string; name?: string; scrollPercent?: number; mode?: string }) => {
+            this.panel.webview.onDidReceiveMessage(async (msg: { type: string; html?: string; message?: string; name?: string; scrollPercent?: number; mode?: string }) => {
                 switch (msg.type) {
                     case 'ready': {
                         const theme = ThemeManager.getCurrentTheme();
-                        const markdown = this.pendingDocument?.getText() || '';
+                        const markdown = this.pendingDocument ? await this.previewMarkdown(this.pendingDocument) : '';
                         const builtins = ThemeManager.getBuiltinThemes();
                         const isCustom = !builtins.includes(theme);
                         const customCSS = isCustom ? ThemeManager.loadThemeCSS(theme) : undefined;
@@ -279,7 +282,7 @@ export class PreviewManager {
                 if (e.document.uri.toString() === this.currentUri?.toString()) {
                     if (this.debounceTimer) clearTimeout(this.debounceTimer);
                     this.debounceTimer = setTimeout(() => {
-                        this.updatePreview(e.document);
+                        void this.updatePreview(e.document);
                     }, 150);
                 }
             }, null, this.disposables);
@@ -427,7 +430,7 @@ export class PreviewManager {
         try {
             const document = await vscode.workspace.openTextDocument(this.currentUri);
             const stage = renderDeckStage(document.getText(), this.documentTitle(document), 'flow');
-            const html = rewriteImageSources(stage.html, path.dirname(document.fileName));
+            const html = await inlineHtmlImages(stage.html, path.dirname(document.fileName));
             const payload: Record<string, unknown> = {
                 type: 'slides',
                 html,
@@ -458,7 +461,7 @@ export class PreviewManager {
     }
 
     /** 生成自包含的幻灯片文档（打印=每页一张纸；放映=一次一页 + 全屏交互）。 */
-    private buildSlidesDocument(document: vscode.TextDocument, mode: 'print' | 'present'): string {
+    private async buildSlidesDocument(document: vscode.TextDocument, mode: 'print' | 'present'): Promise<string> {
         const html = renderSlidesDocument({
             title: this.documentTitle(document),
             themeCss: ThemeManager.loadThemeCSS(ThemeManager.getCurrentTheme()),
@@ -467,8 +470,13 @@ export class PreviewManager {
             bodyClass: this.themeBodyClass(),
             mode,
         });
-        const localised = rewriteImageSources(html, path.dirname(document.fileName));
+        const localised = await inlineHtmlImages(html, path.dirname(document.fileName));
         return mode === 'present' ? decoratePresentDocument(localised) : localised;
+    }
+
+    /** 预览用的 Markdown：把本地相对图片路径内联成 data URL（WebView 没有文档目录上下文）。 */
+    private previewMarkdown(document: vscode.TextDocument): Promise<string> {
+        return inlineMarkdownImages(document.getText(), path.dirname(document.fileName));
     }
 
     /** 导出幻灯片 PDF（每页一张 1920×1080 纸）。 */
@@ -479,7 +487,7 @@ export class PreviewManager {
             return;
         }
         try {
-            await exportSlidesPDF(document, this.buildSlidesDocument(document, 'print'));
+            await exportSlidesPDF(document, await this.buildSlidesDocument(document, 'print'));
         } catch (e) {
             vscode.window.showErrorMessage(`Slides PDF export failed: ${e instanceof Error ? e.message : String(e)}`);
         }
@@ -495,7 +503,7 @@ export class PreviewManager {
         try {
             await exportStandaloneHTML(
                 document.fileName.replace(/\.md$/i, '.slides.html'),
-                this.buildSlidesDocument(document, 'present')
+                await this.buildSlidesDocument(document, 'present')
             );
         } catch (e) {
             vscode.window.showErrorMessage(`Slides HTML export failed: ${e instanceof Error ? e.message : String(e)}`);
@@ -534,7 +542,7 @@ export class PreviewManager {
         try {
             let html: string;
             if (mode === 'slides') {
-                html = this.buildSlidesDocument(document, 'present');
+                html = await this.buildSlidesDocument(document, 'present');
             } else {
                 if (!this.panel) this.showPreview();
                 this.mode = 'document';
@@ -554,9 +562,11 @@ export class PreviewManager {
         }
     }
 
-    private updatePreview(document: vscode.TextDocument): void {
+    private async updatePreview(document: vscode.TextDocument): Promise<void> {
         if (!this.panel) return;
-        const markdown = document.getText();
+        const seq = ++this.previewSeq;
+        const markdown = await this.previewMarkdown(document);
+        if (!this.panel || seq !== this.previewSeq) return;
         const theme = ThemeManager.getCurrentTheme();
         const builtins = ThemeManager.getBuiltinThemes();
         const isCustom = !builtins.includes(theme);

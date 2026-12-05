@@ -6,11 +6,10 @@
 // 这里照同一套契约输出行级 DOM，样式表直接复用上游 slides.css，只在选择器层面
 // 做三处映射：`body.presenting` → `.ct-stage.presenting`、`body.slides-printing`
 // → `.ct-stage.printing`、`#editor` → `.cm-page`。
-import * as path from 'path';
 import { escapeAttr, escapeHtml, renderInline } from './markdown';
-import type { MdBlock, MdListItem } from './markdown';
-import { deckChrome, paginateDeck, splitDeck } from './deck';
-import type { DeckChrome, Slide } from './deck';
+import type { MdListItem } from './markdown';
+import { splitDeck } from './deck';
+import type { Slide } from './deck';
 
 /**
  * 把上游样式表的入口选择器映射到我们的舞台与页盒。
@@ -66,15 +65,6 @@ body {
   overflow: hidden;
   container-type: size;
 }
-.ct-stage .slide-chrome,
-.ct-stage .slide-foot {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 2;
-}
-.ct-stage .slide-chrome { top: 0; }
-.ct-stage .slide-foot { bottom: 0; }
 .ct-stage .cm-scroller { height: 100%; }
 .ct-stage .cm-page .cm-content { height: 100%; box-sizing: border-box; }
 /* 页标题字体兜底：slides.css 缺失或 --slide-title-font 没落上时，也只回退到
@@ -83,13 +73,33 @@ body {
   font-family: var(--slide-title-font, var(--font-body, var(--font-family-base, sans-serif)));
 }
 .ct-stage .cm-line { box-sizing: border-box; }
+/* 纸面校准（与上游导出同一条路线）：主题的幻灯片令牌是「视口派生」的
+   （--slide-page-pad-x: 3.2vw、kicker: clamp(18px,1.25vw,24px) …），在固定
+   1920×1080 的纸面上必须钉成设计空间的 px，否则 cqw 之外的 vw 会按窗口解析。
+   正文基准同样钉在主题编辑字号：主题的 1.6.0 基准放大只服务侧栏放映，
+   纸面以参照页为准。 */
+.ct-stage.printing .cm-page,
+.ct-stage.presenting .cm-page {
+  --slide-page-pad-x: 115.2px;
+  --slide-kicker-size: 13.824px;
+  --slide-chrome-pad-y: 34.56px;
+  --slide-page-top-pad: 24px;
+  --slide-chrome-logo-h: 30px;
+  --slide-foot-pad-y: 25.92px;
+  --slide-img-max-h: 777.6px;
+  --slide-figure-max-h: 712.8px;
+}
 .ct-stage.presenting .cm-page .cm-content,
-.ct-stage.printing .cm-page .cm-content,
-.ct-stage.flow .cm-page .cm-content {
-  font-size: var(--slide-body-size, 17px);
+.ct-stage.printing .cm-page .cm-content {
+  font-size: var(--editor-font-size, 16px);
   line-height: 1.7;
-  padding-top: max(var(--slide-page-top-pad, 24px), calc(var(--slide-chrome-pad-y, 34.56px) + var(--slide-chrome-logo-h, 30px))) !important;
-  padding-bottom: calc(var(--slide-foot-pad-y, 25.92px) + 1em) !important;
+}
+/* cover / closing 与上游 spacer 同构整页居中；section 与普通页保持顶部对齐。 */
+.ct-stage.printing .cm-page[data-slide-layout="cover"] .cm-content,
+.ct-stage.printing .cm-page[data-slide-layout="closing"] .cm-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
 }
 .ct-stage .cm-md-table-widget table { border-collapse: collapse; }
 /* 图形 widget：块级 HTML（内联 SVG）与图，都是一张图占一行。 */
@@ -119,7 +129,7 @@ body {
   width: 100%;
   height: 100%;
 }
-.ct-stage.presenting[data-flow] {
+.ct-stage[data-flow] {
   display: block;
   /* 整体缩放：纸面固定 1920×1080 排版，缩放只改变视觉尺寸，不改字号层级
      （与全屏、PDF 完全同一套数值）。 */
@@ -127,12 +137,12 @@ body {
   height: auto;
   overflow: visible;
 }
-.ct-stage.presenting[data-flow] .cm-page {
+.ct-stage[data-flow] .cm-page {
   display: block;
   margin: 0 auto 24px;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
 }
-.ct-stage.presenting[data-flow] .cm-page:last-of-type { margin-bottom: 0; }
+.ct-stage[data-flow] .cm-page:last-of-type { margin-bottom: 0; }
 .ct-stage.presenting .cm-page:not([data-active]) { display: none; }
 /* 放映：一次一页，整页按容器缩放（flow 不走这条，它在舞台层缩放）。 */
 .ct-stage.presenting:not([data-flow]) .cm-page[data-active] { display: block; zoom: var(--deck-scale, 1); }
@@ -153,7 +163,10 @@ body {
  * DECK_CSS 兜底。
  */
 export function composeDeckCss(themeCss: string, slidesCss: string): string {
-    return `${adaptSlidesCss(slidesCss)}\n${themeCss}\n${DECK_CSS}`;
+    // 主题的幻灯片规则同样写在 body.presenting / body.slides-printing / #editor
+    // 作用域里，必须和基础份一起映射，否则分版式的配色、字号（pink-script-dark
+    // 的品红封面标题、28px 正文基准、3.2vw 页边距）全部落空，纸面退回默认排版。
+    return `${adaptSlidesCss(slidesCss)}\n${adaptSlidesCss(themeCss)}\n${DECK_CSS}`;
 }
 
 /** 行内语法：复用文档渲染器的解析，只把标签换成编辑面的类名。 */
@@ -182,14 +195,23 @@ function listMark(item: MdListItem): string {
     return item.task ? '☑' : '☐';
 }
 
+/** 图片独占一段：`![](…)`，允许可选的 title。 */
+function isImageParagraph(text: string): boolean {
+    return /^!\[[^\]]*\]\([^)\s]+(?:\s+"[^"]*")?\)$/.test(text.trim());
+}
+
 /** 一页的行级 DOM。 */
-function slidePageHtml(slide: Slide, index: number, total: number, active: boolean, chrome: DeckChrome): string {
+function slidePageHtml(slide: Slide, index: number, active: boolean): string {
     const layout = slide.layout === '' ? 'default' : slide.layout;
     const pageNo = index + 1;
     const rows: string[] = [];
     let started = false;
     const push = (classes: string[], inner: string, extra = ''): void => {
-        const list = [...classes, `cm-md-slide-${layout}`, `cm-md-page-${pageNo}`];
+        const list = [...classes, `cm-md-page-${pageNo}`];
+        // 上游默认页用 cm-md-page-default（slides.css 的默认版式就挂在这个类上）；
+        // 声明了版式的页才加 cm-md-slide-<layout>。
+        if (layout === 'default') list.push('cm-md-page-default');
+        else list.push(`cm-md-slide-${layout}`);
         if (!started) {
             list.push('cm-md-page-start');
             started = true;
@@ -197,22 +219,18 @@ function slidePageHtml(slide: Slide, index: number, total: number, active: boole
         rows.push(cmLine(list, inner, pageNo, extra));
     };
 
-    if (slide.kicker !== '') push(['cm-md-page-kicker'], slideInline(slide.kicker));
+    // 上游 DOM 保留页首指令行（隐藏）：page-start 落在它上面，
+    // quote 的 `directive + blockquote::before`、steps 的 counter-reset 才有落点。
+    if (slide.layout !== '' || slide.kicker !== '' || slide.label !== '' || slide.chapter !== '') {
+        push(['cm-md-slide-directive'], '', ' aria-hidden="true"');
+    }
     if (slide.title !== '') {
         const attr = slide.kicker === '' ? '' : ` data-slide-kicker="${escapeAttr(slide.kicker)}"`;
-        /* 长标题按字数收敛字号：封面/章节标题是 em 级的巨字号，标题一长就会撑破
-           纸面，屏幕上被裁、导出的 PDF 也一样。这里按长度分档降一级字号。 */
-        const titleWeight = [...slide.title].reduce((sum, ch) => sum + (/[\u3000-\u9fff]/.test(ch) ? 2 : 1), 0);
-        const capScale =
-            layout === 'cover' || layout === 'section' || layout === 'closing'
-                ? titleWeight > 30 ? 0.5 : titleWeight > 20 ? 0.62 : titleWeight > 12 ? 0.76 : 1
-                : layout === 'agenda'
-                    ? titleWeight > 24 ? 0.6 : titleWeight > 16 ? 0.75 : 1
-                    : 1;
-        const scaleStyle = capScale === 1 ? '' : ` style="font-size: calc(var(--slide-title-size, 4.2em) * ${capScale})"`;
-        push(['cm-md-page-title', 'cm-md-atxheading1'], slideInline(slide.title), attr + scaleStyle);
+        push(['cm-md-page-title', 'cm-md-atxheading1'], slideInline(slide.title), attr);
     }
-    if (slide.lead !== '') push(['cm-md-page-lead'], slideInline(slide.lead));
+    if (slide.lead !== '') {
+        push(isImageParagraph(slide.lead) ? ['cm-md-page-lead', 'cm-md-image'] : ['cm-md-page-lead'], slideInline(slide.lead));
+    }
 
     let ordered = 0;
     for (const block of slide.blocks) {
@@ -221,12 +239,14 @@ function slidePageHtml(slide: Slide, index: number, total: number, active: boole
             continue;
         }
         if (block.kind === 'paragraph') {
-            push([], slideInline(block.text));
+            push(isImageParagraph(block.text) ? ['cm-md-image'] : [], slideInline(block.text));
             continue;
         }
         if (block.kind === 'divider') continue;
         if (block.kind === 'quote') {
-            push(['cm-md-blockquote'], `<span class="cm-md-quotemark">&gt;</span>${slideInline(block.text)}`);
+            // 上游放映/导出里引用标记不参与排版（只在编辑时显示），这里也不再注入 `>`，
+            // 否则纸面引文会多出一个灰色尖括号（参考 PDF 里没有）。
+            push(['cm-md-blockquote'], slideInline(block.text));
             continue;
         }
         if (block.kind === 'code') {
@@ -275,34 +295,26 @@ function slidePageHtml(slide: Slide, index: number, total: number, active: boole
     }
 
     const activeAttr = active ? ' data-active=""' : '';
-    const logo = chrome.logo === '' ? '' : `<img class="slide-chrome-logo" src="${escapeAttr(chrome.logo)}" alt="" />`;
-    const right = [slide.chapter, slide.label].filter((part) => part !== '').join(' · ');
+    // 渲染层不再注入页眉/页脚：全屏、分页预览与 PDF 都只保留 Markdown 内容本身，
+    // deck 块里的 logo / brand / title / meta 仅作为元数据，不落到纸面。
     return (
         `<section class="cm-page" data-page="${pageNo}" data-slide-layout="${escapeAttr(layout)}"${activeAttr}>` +
-        `<div class="slide-chrome">` +
-        `<div class="slide-chrome-left"><span class="slide-chrome-brand">${escapeHtml(chrome.brand)}</span>${logo}</div>` +
-        `<div class="slide-chrome-right">${escapeHtml(right)}</div>` +
-        `</div>` +
         `<div class="cm-scroller"><div class="cm-content">${rows.join('')}</div></div>` +
-        `<div class="slide-foot">` +
-        `<span class="slide-foot-brand">${escapeHtml(chrome.brand)}</span>` +
-        `<span class="slide-foot-num">${pageNo} / ${total}</span>` +
-        `</div>` +
         `</section>`
     );
 }
 
-/** 舞台：每页自带 chrome 与页脚（绝对定位），flow / presenting / printing 共用同一份结构。 */
-function deckStageHtml(slides: readonly Slide[], chrome: DeckChrome, mode: 'flow' | 'presenting' | 'printing'): string {
+/** 舞台：三种模式共用同一份内容结构，均不带渲染层页眉/页脚。 */
+function deckStageHtml(slides: readonly Slide[], mode: 'flow' | 'presenting' | 'printing'): string {
+    // 纸面（导出 / 分页预览）只走 printing 作用域，presenting-only 规则不再泄漏；
+    // 全屏放映挂 presenting，但同样只显示 Markdown 内容。
     const pages = slides
-        // 打印时所有页都要可见（放映的 :not([data-active]) 隐藏规则会一并命中）。
-        .map((slide, index) => slidePageHtml(slide, index, slides.length, mode === 'printing' || mode === 'flow' || index === 0, chrome))
+        .map((slide, index) => slidePageHtml(slide, index, mode !== 'presenting' || index === 0))
         .join('\n');
     const first = slides[0];
     const layout = first === undefined || first.layout === '' ? 'default' : first.layout;
-    // flow 复用 presenting 的全部规则（字号、留白、chrome），只是把所有页同时摊开。
-    // 打印同时挂 presenting：主题里不少版式字号只写在 presenting 作用域里。
-    const stageClass = mode === 'flow' ? 'presenting' : mode === 'printing' ? 'presenting printing' : mode;
+    // flow 与纸面同一套令牌/字号（printing 作用域），只是把所有页同时摊开。
+    const stageClass = mode === 'presenting' ? 'presenting' : 'printing';
     const flowAttr = mode === 'flow' ? ' data-flow="1"' : '';
     return `<div class="ct-stage ${stageClass}" data-slide-layout="${escapeAttr(layout)}"${flowAttr}>${pages}</div>`;
 }
@@ -318,20 +330,10 @@ export interface DeckStage {
 
 /** Markdown → 舞台 HTML。 */
 export function renderDeckStage(markdown: string, title: string, mode: SlideStageMode = 'flow'): DeckStage {
-    const deck = splitDeck(markdown, title);
-    const chrome = deckChrome(deck);
-    const slides = paginateDeck(deck);
-    return { html: deckStageHtml(slides, chrome, mode), pageCount: slides.length };
-}
-
-/** 相对图片路径 → 绝对 `file://` URL（WebView / 浏览器里没有文档目录这一上下文）。 */
-export function rewriteImageSources(html: string, baseDir: string): string {
-    return html.replace(/(<img\b[^>]*?\bsrc=)(["'])([^"']+)\2/gi, (all, head: string, quote: string, src: string) => {
-        if (/^(?:[a-z]+:)?\/\//i.test(src) || /^[a-z]+:/i.test(src) || src.startsWith('#')) return all;
-        const absolute = path.resolve(baseDir, decodeURI(src));
-        const url = 'file:///' + absolute.replace(/\\/g, '/').replace(/^\//, '');
-        return `${head}${quote}${url}${quote}`;
-    });
+    // 页数与 `---` 一一对应（与 extend 导出一致）；超长页交给整页 zoom 收敛，
+    // 不再做内容二次分页，否则会出现参考里没有的续页。
+    const slides = splitDeck(markdown, title);
+    return { html: deckStageHtml(slides, mode), pageCount: slides.length };
 }
 
 /** 全屏演示层样式：幻灯片一次一页，文档居中限宽。 */
@@ -389,21 +391,14 @@ const PRESENT_SCRIPT = `<script data-colaview-present>
     if (!page) return;
     var content = page.querySelector('.cm-content');
     if (!content) return;
-    // 逐页 fit 走字号收缩（布局属性，会重排）：zoom 会改动纸面的容器查询尺寸
-    // （cqw/cqh），在放映与打印里都靠不住——与 ColaMD-themes 的 fitPaper 一致。
-    content.style.fontSize = '';
-    var base = parseFloat(getComputedStyle(content).fontSize) || 0;
-    if (!base) return;
-    var floor = base * 0.5;
-    for (var i = 0; i < 8; i += 1) {
-      var room = page.clientHeight;
-      var need = content.scrollHeight;
-      if (!room || need <= room + 1) return;
-      var current = parseFloat(getComputedStyle(content).fontSize) || base;
-      var next = current * (room / need) * 0.98;
-      if (next < floor) { content.style.fontSize = floor.toFixed(2) + 'px'; return; }
-      content.style.fontSize = next.toFixed(2) + 'px';
-    }
+    // 与上游/纸面一致：装不下时对内容整体 zoom（字体、px 元素、间距一起缩），
+    // 不再只改字号——96px 步骤序号、320px 引号这类 px 值不会跟着字号缩。
+    // scrollHeight 与 zoom 无关，一次算出比例即可，避免循环里越缩越小。
+    content.style.zoom = '';
+    var room = page.clientHeight;
+    var need = content.scrollHeight;
+    if (!room || !need || need <= room + 1) return;
+    content.style.zoom = Math.max(0.2, (room / need) * 0.995).toFixed(4);
   }
   window.__colaviewFitSlides = function () { pages.forEach(fitPage); return true; };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { window.__colaviewFitSlides(); });
@@ -418,8 +413,6 @@ const PRESENT_SCRIPT = `<script data-colaview-present>
       fitPage(pages[index]);
       var layout = pages[index].getAttribute('data-slide-layout') || 'default';
       stage.setAttribute('data-slide-layout', layout);
-      var num = stage.querySelector('.slide-foot-num');
-      if (num) num.textContent = (index + 1) + ' / ' + pages.length;
       hud.textContent = (index + 1) + ' / ' + pages.length + '  \\u2190/\\u2192 \\u7ffb\\u9875 \\u00b7 F \\u5168\\u5c4f' +
         (isFullscreen() ? '' : ' \\u00b7 \\u70b9\\u51fb\\u8fdb\\u5165\\u5168\\u5c4f');
     } else {
@@ -499,12 +492,11 @@ export interface StandaloneSlidesInput {
 
 /** 独立幻灯片文档：放映与幻灯片 PDF 都走这里（CSS 全内联，可在浏览器里直接打开）。 */
 export function renderSlidesDocument(input: StandaloneSlidesInput): string {
-    const deck = splitDeck(input.markdown, input.title);
-    const chrome = deckChrome(deck);
-    const slides = paginateDeck(deck);
+    // 纸面页数与 `---` 一一对应（与 extend 导出一致）；超长页交给整页缩放收敛。
+    const slides = splitDeck(input.markdown, input.title);
     const stageMode: SlideStageMode = input.mode === 'print' ? 'printing' : 'presenting';
     const css = composeDeckCss(input.themeCss, input.slidesCss);
-    const html = deckStageHtml(slides, chrome, stageMode);
+    const html = deckStageHtml(slides, stageMode);
     return (
         `<!doctype html>\n<html lang="zh-CN">\n<head>\n` +
         `<meta charset="utf-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1" />\n` +

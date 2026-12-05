@@ -2,14 +2,52 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.4.2] - 2026-12-04
-
-### Added
-- **Image-reference test suite** (`test/suite/image-reference.test.ts`) — unit tests for `rewriteImageSources`: relative paths with Chinese filenames resolve to `file:///` absolute URLs with forward slashes, URL-encoded Chinese (`%E7%99%BD%E6%9D%BF` → 白板) decodes to the real filename, remote (`http(s)://`) and `data:` URLs are left untouched, and the image referenced by the fixture actually exists on disk. Comes with a whiteboard-style test asset (`test/fixtures/assets/20261204-白板-成本与分成结构.jpg`, a real JPEG with a Chinese filename containing `%`) and the fixture `test/fixtures/cost-split-structure.md`, which also documents the mermaid writing conventions (quoted labels for `%`/full-width parens/whitespace, quoted edge labels, no links to subgraphs) that keep structures rendering correctly.
+## [0.4.6] - 2026-12-05
 
 ### Fixed
-- **`npm test` was inert** — the scaffold never actually ran: `test/` was excluded from every build path, `runTest.ts` had no entry point (its exported `run()` was never invoked), and mocha wasn't a dependency at all. Now `pretest` compiles the suite via the new `tsconfig.test.json` (root at the repo root, emitting `out/test/…`), `runTest.ts` gained a `main()` entry, and its `testsRoot` points at `__dirname` (`out/test`) instead of the old one-level-up path that never matched the emitted layout. `mocha` + `@types/mocha` added to devDependencies.
-- **Stale theme tests aligned with the current token scheme** — the old assertions targeted the retired `--color-bg` token and the deleted `foundation.css` (and a `newsprint` theme that no longer exists). They now verify every built-in theme file defines `--bg-color` (12 files, all pass) and that the default `elegant` plus `light`/`dark` exist. The suite is green again: 9 passing, 0 failing.
+- **README images on npm** — badges and theme thumbnails used relative paths that the npm package page cannot resolve, so every image was broken. They now use absolute URLs and render on npm, GitHub and the Marketplace page.
+
+### Changed
+- **Version badge** — updated to 0.4.6.
+- **Documentation links** — README file links now point to the repository instead of missing files on the npm page.
+
+## [0.4.5] - 2026-12-05
+
+### Added
+- **Star entry in the README** — a Star on GitHub badge at the top of the README links directly to the repository's stargazers page.
+
+## [0.4.4] - 2026-12-05
+
+### Fixed
+- **README images and tables now display correctly** — the theme gallery renders as proper tables with working thumbnails, and the local badge images load in the editor preview, on GitHub and on the Marketplace page.
+- **Marketplace README links resolve to the correct repository** — image and document links in the packaged README pointed to the wrong repository, which left every thumbnail broken on the extension page.
+
+## [0.4.3] - 2026-12-05
+
+### Fixed
+- **Slide styling now matches the reference deck** — theme slide rules were not applied by the slide renderer, so cover and section titles fell back to white body text at the wrong size and the agenda, KPI, quote and matrix layouts lost their type scale and accent colors. Preview, fullscreen presenting and slide PDF now render the themed deck as designed.
+- **Same layout in fullscreen and on paper** — the fixed 1920×1080 paper calibration (page padding, top padding, kicker size) now also applies to fullscreen presenting, so paging, preview and the exported PDF share one layout.
+
+### Changed
+- **`pink-script-dark` now ships unmodified** — the bundled theme is byte-identical to the ColaMD-themes source file.
+
+## [0.4.2] - 2026-12-05
+
+### Added
+- **Local relative images** — images referenced by a path relative to the document (for example `![](./images/example.png)`) now display correctly in the document preview, slide deck, fullscreen presenting and HTML/PDF exports. Previously the preview could fall back to showing the raw Markdown source.
+
+### Changed
+- **Consistent slide layout across preview, presenting and PDF** — all three now share the same 1920×1080 paper layout and typography. Cover and closing pages are vertically centred, ordinary pages stay top-aligned, and each `---` separator produces exactly one slide; content that exceeds a page is scaled down as a whole rather than being split into extra pages.
+- **Cleaner slide output** — presented and exported slides no longer include a generated brand header or page-number footer, so only the Markdown content is shown. Quote blocks no longer display an extra `>` marker, and long titles keep their intended size.
+- **Updated custom theme** — the `pink-script-dark` theme uses a serif face for quote text, matching the reference design.
+
+### Docs
+- **README refresh** — Chinese/English switch, theme preview gallery, Marketplace and VSIX installation steps, a quick-start guide, custom-theme guidance and consolidated release-note links.
+
+### Tests
+- **Image-reference test suite** — unit tests for relative image rewriting, including Chinese filenames and URL-encoded paths, backed by a real fixture.
+- **`npm test` now runs** — the suite compiles through `pretest` and executes; `mocha` is a dev dependency.
+- **Theme tests aligned with the current token scheme** — built-in theme assertions check `--bg-color` across all 12 themes; 9 tests pass.
 
 ## [0.4.1] - 2026-12-03
 
@@ -21,7 +59,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - **Slides preview showed mermaid blocks as source code / "Syntax error in text"** — two causes: the deck paginator split oversized ```mermaid fences by line budget, producing invalid partial sources that failed mermaid parsing (mermaid blocks are now kept whole, occupying a page on their own when oversized); and the placeholder containers were invisible until hydration (fixed by the hydration above). `$$…$$` block math is likewise rendered instead of shown raw.
-- **Fullscreen presenting failed with "The system cannot find the file specified"** — `vscode.env.openExternal` with a `file:` URI goes through ShellExecute and fails on Windows. Presenting now opens the default browser via the platform shell (`start` on Windows, `open` on macOS, `xdg-open` on Linux), with `openExternal` kept as fallback.
+- **Fullscreen presenting failed on Windows** — opening a temporary `file:` link through the system shell could fail with a "file not found" error. Presenting now opens the default browser through the platform command (`start` on Windows, `open` on macOS, `xdg-open` on Linux), with `openExternal` kept as fallback.
 - **Present mode / slides PDF export had no mermaid content at all** — the standalone documents now carry a CDN hydration script (mermaid + KaTeX); the PDF exporter waits for hydration (`window.__colaviewSlidesHydrated`) before printing. Offline, the source stays visible as fallback.
 
 ## [0.4.0] - 2026-12-01
@@ -48,10 +86,11 @@ All notable changes to this project will be documented in this file.
 ## [0.3.4] - 2026-12-01
 
 ### Added
-- **Slide preview & presenting** (capability merged from the 0.2.x line, adapted to the 0.4.0 CodeMirror 6 preview layer) — a dedicated slide render layer (`src/slides/`) reusing the upstream `slides.css` line-level contract; pages are split by directives such as `<!-- slide: cover -->`, each page fixed at 1920×1080, and the preview panel can toggle between document and slides modes.
-- **Fullscreen presenting** — both documents and slides are handed to the system browser for presenting (`src/present/`): ←/→ to flip pages, `F` to toggle fullscreen, click the left/right half of the screen to navigate.
-- **Slide exports** — PDF (each page 1920×1080), standalone HTML (`.slides.html` with built-in navigation and fullscreen), PPTX (16:9, zero-dependency OOXML).
-- **Bilingual preview menus** — context-menu strings are composed by the extension host according to `vscode.env.language`; "Present (Fullscreen)" is pinned at the top, and export items are scoped to the document/slides mode (documents get Word, slides get PPTX).
+- **Slide preview and presenting** — a dedicated slide layer with fixed 1920×1080 pages, paginated by `<!-- slide: cover -->`-style directives and switchable from the preview panel.
+- **Fullscreen presenting** — documents and slides open in the system browser; slides support ←/→ paging, `F` for fullscreen and clicking either half of the screen to navigate.
+- **Slide exports** — PDF (one 1920×1080 page per slide), standalone `.slides.html` with paging and fullscreen, and PPTX (16:9, zero-dependency OOXML).
+- **Bilingual preview menus** — context-menu labels follow the VS Code display language; "Present (Fullscreen)" stays pinned first and export formats are scoped to the current mode (Word for documents, PPTX for slides).
+
 
 ## [0.3.2] - 2026-11-07
 

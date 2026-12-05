@@ -90,9 +90,23 @@ export async function exportSlidesPDF(document: vscode.TextDocument, fullHTML: s
                 await page.emulateMediaType('print');
                 await page.evaluate('document.fonts && document.fonts.ready ? document.fonts.ready.then(() => true) : true');
                 // 幻灯片文档的水合脚本（mermaid/KaTeX 从 CDN 加载）完成后才打印；
-                // 没有该脚本的文档立即返回。水合后再按 print 纸面逐页 fit。
+                // 没有该脚本的文档立即返回。
                 await page.evaluate('window.__colaviewSlidesHydrated ? window.__colaviewSlidesHydrated.then(() => true) : true');
-                await page.evaluate('window.__colaviewFitSlides ? window.__colaviewFitSlides() : true');
+                // 与 DSH/extend 导出同一条路线：装不下时对每页内容整体 zoom（字体与 px
+                // 元素一起缩）。打印文档没有放映脚本，不能依赖 window.__colaviewFitSlides。
+                await page.evaluate(`(() => {
+                    const papers = Array.from(document.querySelectorAll('.cm-page'));
+                    for (const paper of papers) {
+                        const content = paper.querySelector('.cm-content');
+                        if (!content) continue;
+                        content.style.zoom = '';
+                        const room = paper.clientHeight;
+                        const need = content.scrollHeight;
+                        if (!room || !need || need <= room + 1) continue;
+                        content.style.zoom = Math.max(0.2, (room / need) * 0.995).toFixed(4);
+                    }
+                    return true;
+                })()`);
                 await new Promise(r => setTimeout(r, 300));
 
                 const pdfBuffer = await page.pdf({
