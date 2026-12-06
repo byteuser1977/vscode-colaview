@@ -102,8 +102,29 @@ body {
   font-size: var(--editor-font-size, 16px);
   line-height: 1.7;
 }
-/* cover / closing 与上游 spacer 同构整页居中；section 与普通页保持顶部对齐。 */
+/* cover / closing 与上游 spacer 同构整页居中；section 与普通页保持顶部对齐。
+   放映与打印走同一条规则：部分主题（dashi 复刻层）会在 presenting 作用域把
+   cover 改成块流顶部对齐，导致全屏与预览/PDF 的封面标题位置不一致——这里
+   在主题之后按同权重后到先赢拉回整页居中，三种模式共用一套封面布局。
+   row-wrap 代替纵向 column：非卡片子元素占满整行按序换行，主题声明了宽度
+   的封面卡片（.cm-md-li）得以横向成排——column 下它们会被块级化竖排。
+   放映封面同时清掉上游页顶安全区（!important），与打印的 padding 0 对齐。 */
 .ct-stage.printing .cm-page[data-slide-layout="cover"] .cm-content,
+.ct-stage.presenting .cm-page[data-slide-layout="cover"] .cm-content {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: safe center;
+}
+.ct-stage.printing .cm-page[data-slide-layout="cover"] .cm-content > *,
+.ct-stage.presenting .cm-page[data-slide-layout="cover"] .cm-content > * {
+  flex: 0 0 auto;
+  width: 100%;
+}
+.ct-stage.presenting .cm-page[data-slide-layout="cover"] .cm-content {
+  padding-top: 0 !important;
+}
 .ct-stage.printing .cm-page[data-slide-layout="closing"] .cm-content {
   display: flex;
   flex-direction: column;
