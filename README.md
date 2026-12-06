@@ -17,7 +17,7 @@ Rich Markdown preview & export for VS Code — powered by the [ColaMD](https://g
 
 ## Install & First Use
 
-1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.4.6.vsix`.
+1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.4.7.vsix`.
 2. **Open a document** — open any `.md` file in VS Code.
 3. **Open the preview** — press `Ctrl+Alt+V` (macOS `Cmd+Alt+V`) or run **“Markdown Preview”** from the Command Palette; `Ctrl+Alt+S` switches to the **slides preview**.
 4. **Pick a theme** — right-click inside the preview → **Theme**, grouped into Built-in · Light / Built-in · Dark / Custom; import any `.css` as a custom theme.
@@ -123,7 +123,7 @@ The Theme ▸ submenu is grouped into Built-in · Light / Built-in · Dark / Cus
 
 ### Custom Themes
 
-Place `.css` files in the `.themes/` directory at your workspace root and they are picked up automatically. The 57 contract themes from [ColaMD-themes](https://github.com/byteuser1977/ColaMD-themes) work as-is (copy any `.css` from its `themes/` folder). Examples:
+Place `.css` files in the `.themes/` directory at your workspace root and they are picked up automatically. The 58 contract themes from [ColaMD-themes](https://github.com/byteuser1977/ColaMD-themes) work as-is (copy any `.css` from its `themes/` folder). Examples:
 
 | Theme | Style | Best For |
 |-------|-------|----------|
@@ -132,6 +132,7 @@ Place `.css` files in the `.themes/` directory at your workspace root and they a
 | **Pink Script Dark** | Dark canvas + pink script titles, magazine slides | Sharing, launches, creative decks |
 | **Swiss Design** | Grid, whitespace, high-contrast sans system | Reports, products, data storytelling |
 | **Trae Blue** | Trae IDE documentation style, white + Slate gray, blue accents | Technical docs, modern documentation |
+| **Dashi Theme01 Replica** | Soft neumorphic light deck, gradient paper, white rounded cards, capsule kickers | Product launches, brand storytelling, slide decks |
 
 ```
 my-project/
@@ -268,7 +269,7 @@ The project uses **esbuild** for bundling — the extension side (`out/extension
 
 ## Version & Release Notes
 
-- Current: **v0.4.6** — README badges and theme thumbnails now also render on the npm package page
+- Current: **v0.4.7** — four new slide layouts (chapter / statement / stat / table) and consistent slide exports
 - Full changelog: [CHANGELOG.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/CHANGELOG.md)
 - Release highlights: [RELEASE_NOTES.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/RELEASE_NOTES.md)
 

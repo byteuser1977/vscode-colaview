@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.7] - 2026-12-06
+
+### Added
+- **Four new slide layouts** — `chapter` (section divider), `statement` (big-claim page), `stat` (single hero number) and `table` (full-width table page) now have dedicated slide layouts. They use the same `<!-- slide: layout -->` directives as the existing layouts and are covered in preview, fullscreen presenting and the slide PDF.
+
+### Changed
+- **Theme collection** — the custom-theme guidance now covers the 58 contract themes from ColaMD-themes.
+
+### Fixed
+- **PPTX exports keep the theme accent color** — themes that reference their palette through a color variable (as the ColaMD-themes contract themes do) exported PowerPoint decks with a built-in fallback color instead of the theme accent. The deck now carries the same accent the preview shows.
+- **Table slide pages stretch to the full slide width** in fullscreen presenting and the slide PDF, matching the on-screen preview.
+
 ## [0.4.6] - 2026-12-05
 
 ### Fixed
