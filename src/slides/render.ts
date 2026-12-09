@@ -26,6 +26,14 @@ export function adaptSlidesCss(css: string): string {
         // 的规则，改落到每页自己的纸盒上（后代选择器，注意留空格）：flow / 放映 / 打印
         // 三种模式下都逐页生效，收束页的 chrome 淡出与首版式无关。
         .replace(/:has\(\.cm-page\[data-slide-layout='([a-z0-9-]+)'\]\)/g, " .cm-page[data-slide-layout='$1']")
+        // table 版式的上游基线按 DSH 就地编辑表格写（.cm-md-table-row/.cm-md-table-cell，
+        // 用 :has(.cm-md-slide-table) 判行）；这里的表格 widget 是真实表格 DOM，且
+        // 版式类与 .cm-md-table-widget 同元素——把三套选择器都映射过来，导出与放映
+        // 的 table 页才能撑满版心、吃到表头定标与斑马纹。
+        .replace(/\.cm-md-table-widget:has\(\.cm-md-slide-table\)/g, '.cm-md-table-widget.cm-md-slide-table')
+        .replace(/\.cm-md-table-header \.cm-md-table-cell/g, 'thead th')
+        .replace(/\.cm-md-table-row:nth-child\(even\) \.cm-md-table-cell/g, 'tbody tr:nth-child(even) td')
+        .replace(/\.cm-md-table-row \.cm-md-table-cell/g, 'tbody td')
         .replace(/(\d*\.?\d+)vw\b/g, '$1cqw')
         .replace(/(\d*\.?\d+)vh\b/g, '$1cqh');
 }
@@ -94,14 +102,38 @@ body {
   font-size: var(--editor-font-size, 16px);
   line-height: 1.7;
 }
-/* cover / closing 与上游 spacer 同构整页居中；section 与普通页保持顶部对齐。 */
+/* cover / closing 与上游 spacer 同构整页居中；section 与普通页保持顶部对齐。
+   放映与打印走同一条规则：部分主题（dashi 复刻层）会在 presenting 作用域把
+   cover 改成块流顶部对齐，导致全屏与预览/PDF 的封面标题位置不一致——这里
+   在主题之后按同权重后到先赢拉回整页居中，三种模式共用一套封面布局。
+   row-wrap 代替纵向 column：非卡片子元素占满整行按序换行，主题声明了宽度
+   的封面卡片（.cm-md-li）得以横向成排——column 下它们会被块级化竖排。
+   放映封面同时清掉上游页顶安全区（!important），与打印的 padding 0 对齐。 */
 .ct-stage.printing .cm-page[data-slide-layout="cover"] .cm-content,
+.ct-stage.presenting .cm-page[data-slide-layout="cover"] .cm-content {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: safe center;
+}
+.ct-stage.printing .cm-page[data-slide-layout="cover"] .cm-content > *,
+.ct-stage.presenting .cm-page[data-slide-layout="cover"] .cm-content > * {
+  flex: 0 0 auto;
+  width: 100%;
+}
+.ct-stage.presenting .cm-page[data-slide-layout="cover"] .cm-content {
+  padding-top: 0 !important;
+}
 .ct-stage.printing .cm-page[data-slide-layout="closing"] .cm-content {
   display: flex;
   flex-direction: column;
   justify-content: safe center;
 }
 .ct-stage .cm-md-table-widget table { border-collapse: collapse; }
+/* table 版式：上游基线把 width:100% 落在 widget 行上（DSH 行即表格）；
+   这里的真实 <table> 也要跟着撑满 widget。 */
+.ct-stage .cm-md-table-widget.cm-md-slide-table table { width: 100%; }
 /* 图形 widget：块级 HTML（内联 SVG）与图，都是一张图占一行。 */
 .ct-stage .cm-md-html-widget,
 .ct-stage .mermaid-svg {

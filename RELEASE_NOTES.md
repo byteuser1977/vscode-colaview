@@ -1,5 +1,22 @@
 # Release Notes
 
+## v0.4.7 (2026-12-06)
+
+### 🆕 Four New Slide Layouts
+
+Slide decks gain four dedicated layouts alongside the existing cover, section, agenda, KPI and quote pages — declared the same way, with a page directive:
+
+- `<!-- slide: chapter -->` — a full-width section divider for the title only;
+- `<!-- slide: statement -->` — a big-claim page for a single sentence;
+- `<!-- slide: stat -->` — one hero number, centred with a thin rule above;
+- `<!-- slide: table -->` — the table becomes the page: it stretches across the slide, the header row is highlighted and alternating rows get a subtle tint.
+
+All four render identically in the slide preview, in fullscreen presenting and in the slide PDF.
+
+### 🎨 PPTX Keeps the Theme Accent Color
+
+PowerPoint exports used a built-in fallback color for themes that reference their palette through a color variable — as the ColaMD-themes contract themes do. Exported decks now carry the same accent color the preview shows, with the theme's body font.
+
 ## v0.4.6 (2026-12-05)
 
 ### 🖼️ README Images Now Render on npm
@@ -65,10 +82,6 @@ The `pink-script-dark` theme now uses a serif face for quote text, matching the 
 ### 📖 README Refresh
 
 The README now opens with a Chinese/English switch and a theme preview gallery, and adds Marketplace and VSIX installation steps, a quick-start walkthrough, custom-theme guidance and consolidated release-note links.
-
-### 🧪 Test Suite
-
-The test scaffold now actually runs: `npm test` compiles the suite and executes it, and new tests cover relative image rewriting — including Chinese filenames and URL-encoded paths — against a real fixture. Theme tests were brought up to date with the current theme tokens, and the full suite passes.
 
 ## v0.4.1 (2026-12-03)
 

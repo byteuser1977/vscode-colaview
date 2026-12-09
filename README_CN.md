@@ -17,7 +17,7 @@ VS Code 富文本 Markdown 预览与导出扩展 — 基于 [ColaMD](https://git
 
 ## 安装与首次使用
 
-1. **安装扩展** — 在 VS Code 扩展市场搜索 **ColaView MD**（ID `bytechain.vscode-colaview`），或[从市场页安装](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview)；也可下载 `.vsix` 后执行 `code --install-extension vscode-colaview-0.4.6.vsix`。
+1. **安装扩展** — 在 VS Code 扩展市场搜索 **ColaView MD**（ID `bytechain.vscode-colaview`），或[从市场页安装](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview)；也可下载 `.vsix` 后执行 `code --install-extension vscode-colaview-0.4.7.vsix`。
 2. **打开文档** — 在 VS Code 中打开任意 `.md` 文件。
 3. **打开预览** — 按 `Ctrl+Alt+V`（macOS `Cmd+Alt+V`），或命令面板运行 **「MD-预览」**；按 `Ctrl+Alt+S` 切换到 **幻灯片预览**。
 4. **换主题** — 预览面板内右键 → **主题**，按「内置 · 亮色 / 内置 · 暗色 / 自定义」分组选择；也可导入 `.css` 自定义主题。
@@ -123,7 +123,7 @@ Theme ▸ 子菜单按「内置 · 亮色 / 内置 · 暗色 / 自定义」分�
 
 ### 自定义主题
 
-在工作区根目录的 `.themes/` 目录下放置 `.css` 文件即可自动识别。可直接使用 [ColaMD-themes](https://github.com/byteuser1977/ColaMD-themes) 的 57 套范式主题（从仓库 `themes/` 复制 `.css` 到 `.themes/`），例如：
+在工作区根目录的 `.themes/` 目录下放置 `.css` 文件即可自动识别。可直接使用 [ColaMD-themes](https://github.com/byteuser1977/ColaMD-themes) 的 58 套范式主题（从仓库 `themes/` 复制 `.css` 到 `.themes/`），例如：
 
 | 主题 | 风格 | 适用场景 |
 |------|------|----------|
@@ -132,6 +132,7 @@ Theme ▸ 子菜单按「内置 · 亮色 / 内置 · 暗色 / 自定义」分�
 | **Pink Script Dark** | 深色底 + 粉色手写感标题，杂志风幻灯片 | 分享、发布会、创意演示 |
 | **Swiss Design（瑞士国际主义）** | 网格、留白、强对比的无衬线体系 | 报告、产品与数据展示 |
 | **Trae Blue** | Trae IDE 文档风格，白底 slate 灰字，蓝色点缀 | 技术文档、现代文档编写 |
+| **Dashi Theme01 Replica（轻拟态复刻）** | 柔彩渐变纸面、白色拟态圆角卡、胶囊 kicker 的轻拟态风 | 产品发布、品牌叙事、幻灯片演示 |
 
 ```
 my-project/
@@ -268,7 +269,7 @@ npm run package
 
 ## 版本与更新记录
 
-- 当前版本：**v0.4.6** — README 徽章与主题缩略图在 npm 包页面也能正常显示
+- 当前版本：**v0.4.7** — 新增 chapter / statement / stat / table 四种幻灯片版式，幻灯片导出全面一致
 - 完整变更：[CHANGELOG.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/CHANGELOG.md)
 - 版本亮点：[RELEASE_NOTES.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/RELEASE_NOTES.md)
 

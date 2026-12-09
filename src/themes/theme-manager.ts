@@ -155,10 +155,24 @@ export class ThemeManager {
         return '';
     }
 
-    /** 主题主色（`--link-color` / `--accent-color`），供 PPTX / Word 导出取色。 */
+    /**
+     * 主题主色（`--link-color` / `--accent-color`），供 PPTX / Word 导出取色。
+     * 契约主题普遍用 `--link-color: var(--seed-accent)` 间接引用种子色，这里
+     * 逐级解析 var() 链，返回真实色值——直接返回 `var(…)` 会让 PPTX 的 hex()
+     * 校验失败退回内置默认色，主色与预览不一致。
+     */
     static getAccentColor(css: string): string | undefined {
         const match = /--(?:link|accent)-color\s*:\s*([^;}\n]+)/.exec(css);
-        return match ? match[1].trim() : undefined;
+        if (!match) return undefined;
+        let value = match[1].trim();
+        for (let depth = 0; depth < 5; depth += 1) {
+            const ref = /^var\(\s*(--[\w-]+)\s*\)$/.exec(value);
+            if (ref === null) break;
+            const resolved = new RegExp(`${ref[1]!.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')}\\s*:\\s*([^;}\\n]+)`).exec(css);
+            if (!resolved) break;
+            value = resolved[1]!.trim();
+        }
+        return value;
     }
 
     /** 主题正文字体栈（`--font-family-base` / `--font-body`），供文档导出取字体。 */

@@ -960,6 +960,103 @@ body.slides-printing .cm-md-slide-closing.cm-md-page-title {
   max-width: 16em;
 }
 
+/* ════ 新增版式：chapter / statement / stat / table ════
+ *
+ * 四种版式按colamd 2.8.3契约 的槽位抽象而来（chapter 章节隔页、statement 大字主张、
+ * stat 单条英雄数字、table 整页表格），画法全部走 --slide-* 令牌，主题在
+ * 自己的层里再叠加拟态 / 色彩。table 的选择器按本应用的就地编辑表格写：
+ * 表格外框是 BlockWrapper（.cm-md-table-widget），行与单元格是
+ * .cm-md-table-row / .cm-md-table-cell，DOM 里没有 <table> / <th> / <td>。 */
+
+/* chapter：h1-only 章节隔页。标题吃 section 的大标题档位；放映整页居中，
+ * 导出保持流式页首（导出没有容器级 flex，整页居中由主题的 px 内距接管）。 */
+body.presenting #editor[data-slide-layout="chapter"] .cm-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 92vh;
+}
+
+body.presenting #editor .cm-content .cm-md-slide-chapter.cm-md-page-title,
+body.slides-printing #editor .cm-content .cm-md-slide-chapter.cm-md-page-title {
+  font-family: var(--slide-title-font);
+  font-size: var(--slide-section-title-size, 5.2em);
+  font-weight: var(--slide-title-weight, 800);
+  line-height: 1.08;
+  letter-spacing: var(--slide-title-tracking, -0.02em);
+  color: var(--text-color);
+}
+
+/* statement：h2-only 大字主张页。行长放宽到接近整句、行距收紧成「主张」
+ * 的节奏；放映整页居中，导出回页首（主题可用 px 内距推到中线）。 */
+body.presenting #editor[data-slide-layout="statement"] .cm-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 92vh;
+}
+
+body.presenting #editor .cm-content .cm-md-slide-statement.cm-md-page-title,
+body.slides-printing #editor .cm-content .cm-md-slide-statement.cm-md-page-title {
+  max-width: 78%;
+  line-height: 1.16;
+  letter-spacing: -0.015em;
+}
+
+/* stat：单条英雄数字。整条居中、上一根细线定住，数字吃 kpi 的大数字档位
+ * 并回到强调色；列表符号收掉——大字不需要 bullet。 */
+body.presenting #editor .cm-content .cm-md-slide-stat.cm-md-li,
+body.slides-printing #editor .cm-content .cm-md-slide-stat.cm-md-li {
+  display: block;
+  max-width: 72%;
+  margin: 1.4em auto 0;
+  padding-top: 1em;
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+  text-indent: 0;
+  color: var(--text-secondary);
+}
+
+body.presenting #editor .cm-content .cm-md-slide-stat .cm-md-listmark,
+body.slides-printing #editor .cm-content .cm-md-slide-stat .cm-md-listmark {
+  display: none;
+}
+
+body.presenting #editor .cm-content .cm-md-slide-stat .cm-md-strong,
+body.slides-printing #editor .cm-content .cm-md-slide-stat .cm-md-strong {
+  display: block;
+  font-size: var(--slide-kpi-number-size, 3.8em);
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--pele-accent);
+}
+
+/* table：表格即页面主体——撑满版心、表头定标、偶数行淡底做斑马纹。
+ * 放映按当前页版式选；导出没有「当前页容器」，用表格外框 :has() 判断
+ * 它里面包着 table 版式的行，避免同册里任一 table 页把其它表格一起放大。 */
+body.presenting #editor[data-slide-layout="table"] .cm-content .cm-md-table-widget,
+body.slides-printing #editor .cm-content .cm-md-table-widget:has(.cm-md-slide-table) {
+  width: 100%;
+  font-size: 0.95em;
+}
+
+body.presenting #editor[data-slide-layout="table"] .cm-content .cm-md-table-header .cm-md-table-cell,
+body.slides-printing #editor .cm-content .cm-md-table-widget:has(.cm-md-slide-table) .cm-md-table-header .cm-md-table-cell {
+  background: var(--table-header-bg);
+  font-weight: 700;
+  padding: 0.6em 0.9em;
+}
+
+body.presenting #editor[data-slide-layout="table"] .cm-content .cm-md-table-row .cm-md-table-cell,
+body.slides-printing #editor .cm-content .cm-md-table-widget:has(.cm-md-slide-table) .cm-md-table-row .cm-md-table-cell {
+  padding: 0.6em 0.9em;
+}
+
+body.presenting #editor[data-slide-layout="table"] .cm-content .cm-md-table-row:nth-child(even) .cm-md-table-cell,
+body.slides-printing #editor .cm-content .cm-md-table-widget:has(.cm-md-slide-table) .cm-md-table-row:nth-child(even) .cm-md-table-cell {
+  background: color-mix(in srgb, var(--text-color) 4%, transparent);
+}
+
 /* ════ 内容元素：列表 / 强调 / 代码 / 引用 / 表格 / 图片 ════
  *
  * 这些元素在幻灯片里是「顺带出现」的，画法要按 PPT 的读法走：符号收进强调色、
@@ -1077,6 +1174,7 @@ body.slides-printing .cm-md-slide-kpi.cm-md-li,
 body.slides-printing .cm-md-slide-matrix.cm-md-li,
 body.slides-printing .cm-md-slide-timeline.cm-md-li,
 body.slides-printing .cm-md-slide-steps.cm-md-li,
+body.slides-printing .cm-md-slide-stat.cm-md-li,
 body.slides-printing .cm-md-slide-two-col:not(.cm-md-page-start) {
   break-inside: avoid;
 }
