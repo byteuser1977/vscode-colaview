@@ -1,31 +1,38 @@
-// 主题管理器单元测试
+// 主题管理器单元测试（对齐 ColaMD 2.8 主题契约）
 import * as assert from 'assert';
 
+/** 与 src/themes/theme-manager.ts 的 BUILTIN_THEMES 保持一致（该模块依赖 vscode，无法在纯 mocha 中导入）。 */
+const BUILTIN_THEMES = [
+    'light', 'dark', 'elegant', 'sepia', 'notion', 'bear',
+    'writer', 'solarized-dark', 'nord', 'gruvbox', 'dracula', 'midnight'
+] as const;
+
+/** ColaMD 2.8 契约要求的最低令牌集：种子色 + 语义底色/文字/强调色 + 正文字体。 */
+const CONTRACT_TOKENS = ['--seed-accent', '--bg-color', '--text-color', '--link-color', '--font-body'];
+
 suite('Theme Manager', () => {
-    test('should load built-in theme CSS files', () => {
+    test('all 12 built-in themes exist and declare the ColaMD 2.8 contract tokens', () => {
         const fs = require('fs');
         const path = require('path');
-        const themesPath = path.resolve(
-            __dirname, '../../../src/themes/built-in'
-        );
-        const themes = ['light', 'dark', 'elegant', 'newsprint'];
-        for (const t of themes) {
+        const themesPath = path.resolve(__dirname, '../../../src/themes/built-in');
+        for (const t of BUILTIN_THEMES) {
             const cssPath = path.join(themesPath, `${t}.css`);
             assert.ok(fs.existsSync(cssPath), `${t}.css should exist`);
             const css = fs.readFileSync(cssPath, 'utf-8');
-            assert.ok(css.includes('--color-bg'), `${t}.css should have color-bg variable`);
+            for (const token of CONTRACT_TOKENS) {
+                assert.ok(css.includes(`${token}:`), `${t}.css should declare ${token}`);
+            }
+            assert.ok(css.includes(':root'), `${t}.css should declare variables on :root`);
         }
     });
 
-    test('foundation.css should exist and contain variables', () => {
+    test('removed themes and shared foundation file are gone from the theme directory', () => {
         const fs = require('fs');
         const path = require('path');
-        const cssPath = path.resolve(
-            __dirname, '../../../src/themes/foundation.css'
-        );
-        assert.ok(fs.existsSync(cssPath), 'foundation.css should exist');
-        const css = fs.readFileSync(cssPath, 'utf-8');
-        assert.ok(css.includes('--mermaid-cscale'), 'should have mermaid color scale');
-        assert.ok(css.includes('--font-family-base'), 'should have font-family-base');
+        const themesPath = path.resolve(__dirname, '../../../src/themes/built-in');
+        // newsprint 随 ColaMD 2.7.9 引擎迁移移除（v0.3.0），用户配置会回落 elegant。
+        assert.ok(!fs.existsSync(path.join(themesPath, 'newsprint.css')), 'newsprint.css should not ship');
+        // 基础版式已由 WebView 的 DSH 对齐层按令牌兜底，主题目录不再有 foundation.css。
+        assert.ok(!fs.existsSync(path.resolve(__dirname, '../../../src/themes/foundation.css')), 'foundation.css should not exist');
     });
 });

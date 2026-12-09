@@ -84,8 +84,8 @@ body {
 /* 纸面校准（与上游导出同一条路线）：主题的幻灯片令牌是「视口派生」的
    （--slide-page-pad-x: 3.2vw、kicker: clamp(18px,1.25vw,24px) …），在固定
    1920×1080 的纸面上必须钉成设计空间的 px，否则 cqw 之外的 vw 会按窗口解析。
-   正文基准同样钉在主题编辑字号：主题的 1.6.0 基准放大只服务侧栏放映，
-   纸面以参照页为准。 */
+   正文基准不在这里钉死：slides.css 的 --slide-body-size（clamp(17px,1.35cqw,26px)）
+   派生出整个 em 阶梯，与上游 0.8.20 一致；钉编辑字号会让阶梯整体偏小。 */
 .ct-stage.printing .cm-page,
 .ct-stage.presenting .cm-page {
   --slide-page-pad-x: 115.2px;
@@ -99,7 +99,6 @@ body {
 }
 .ct-stage.presenting .cm-page .cm-content,
 .ct-stage.printing .cm-page .cm-content {
-  font-size: var(--editor-font-size, 16px);
   line-height: 1.7;
 }
 /* cover / closing 与上游 spacer 同构整页居中；section 与普通页保持顶部对齐。
@@ -134,6 +133,19 @@ body {
 /* table 版式：上游基线把 width:100% 落在 widget 行上（DSH 行即表格）；
    这里的真实 <table> 也要跟着撑满 widget。 */
 .ct-stage .cm-md-table-widget.cm-md-slide-table table { width: 100%; }
+/* 真实 <table> 还要显式压掉浏览器 UA 的 th 居中与标题字体栈（上游
+   0.8.20 同款）：app 的 DOM 里这些 UA 规则根本不存在。背景、字重与
+   padding 已由 slides.css 基线的 remap 规则覆盖，这里只补归一化。 */
+.ct-stage .cm-page[data-slide-layout="table"] .cm-md-table-widget th {
+  font-family: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+  border: none;
+}
+.ct-stage .cm-page[data-slide-layout="table"] .cm-md-table-widget td {
+  border: none;
+}
 /* 图形 widget：块级 HTML（内联 SVG）与图，都是一张图占一行。 */
 .ct-stage .cm-md-html-widget,
 .ct-stage .mermaid-svg {
@@ -255,6 +267,13 @@ function slidePageHtml(slide: Slide, index: number, active: boolean): string {
     // quote 的 `directive + blockquote::before`、steps 的 counter-reset 才有落点。
     if (slide.layout !== '' || slide.kicker !== '' || slide.label !== '' || slide.chapter !== '') {
         push(['cm-md-slide-directive'], '', ' aria-hidden="true"');
+        // 源文件指令块后的空行在 app（CM6）里是一个真实空行，隔开了指令行与
+        // 首个正文行——`directive + blockquote::before` 大引号因此不命中。
+        // 合成 DOM 默认紧邻，会多画一个引号；补一个裸空行（不带版式类，
+        // 避免主题规则误命中），相邻性与 app 一致（上游 0.8.20 同款）。
+        if (slide.blankAfterDirective === true) {
+            rows.push(cmLine([], '', pageNo, ' aria-hidden="true"'));
+        }
     }
     if (slide.title !== '') {
         const attr = slide.kicker === '' ? '' : ` data-slide-kicker="${escapeAttr(slide.kicker)}"`;
@@ -338,15 +357,18 @@ function slidePageHtml(slide: Slide, index: number, active: boolean): string {
 
 /** 舞台：三种模式共用同一份内容结构，均不带渲染层页眉/页脚。 */
 function deckStageHtml(slides: readonly Slide[], mode: 'flow' | 'presenting' | 'printing'): string {
-    // 纸面（导出 / 分页预览）只走 printing 作用域，presenting-only 规则不再泄漏；
+    // 纸面（导出）只走 printing 作用域，presenting-only 规则不再泄漏；
     // 全屏放映挂 presenting，但同样只显示 Markdown 内容。
     const pages = slides
         .map((slide, index) => slidePageHtml(slide, index, mode !== 'presenting' || index === 0))
         .join('\n');
     const first = slides[0];
     const layout = first === undefined || first.layout === '' ? 'default' : first.layout;
-    // flow 与纸面同一套令牌/字号（printing 作用域），只是把所有页同时摊开。
-    const stageClass = mode === 'presenting' ? 'presenting' : 'printing';
+    // flow 与放映挂同一个 presenting 作用域类——上游与主题的版式规则
+    //（表格撑满、真双栏、chapter/statement 居中、字号基准）对非全屏预览
+    // 原样生效，与上游 0.8.20 一致；flow 自身的舞台行为（整册缩放、页盒
+    // 堆叠）由 DECK_CSS 的 [data-flow] 规则后到覆盖 presenting 的舞台规则。
+    const stageClass = mode === 'printing' ? 'printing' : 'presenting';
     const flowAttr = mode === 'flow' ? ' data-flow="1"' : '';
     return `<div class="ct-stage ${stageClass}" data-slide-layout="${escapeAttr(layout)}"${flowAttr}>${pages}</div>`;
 }

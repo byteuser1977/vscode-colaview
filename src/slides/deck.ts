@@ -22,6 +22,9 @@ export interface Slide {
     blocks: MdBlock[];
     /** 是否为一个 section 的首屏（续页为 false）。 */
     pageStart: boolean;
+    /** 页首指令块之后紧跟空行时为 true：渲染时据此补一个空行，让
+        `directive + blockquote` 相邻选择器与上游 DOM 命中情况一致。 */
+    blankAfterDirective?: boolean;
 }
 
 /** deck 级页眉页脚（`<!-- deck-brand: … -->` 一类指令）。 */
@@ -167,6 +170,10 @@ function buildSlide(
         lead,
         blocks: body,
         pageStart,
+        // 指令块后紧跟内容时 pageLines 首行为非空；源文件在指令块后留了空行
+        //（deck 约定的标准写法）时为 ""。渲染时据此补一个空行，避免 quote 页
+        // 误触 `.cm-md-slide-directive + .cm-md-blockquote` 相邻选择器的大引号装饰。
+        blankAfterDirective: (pageLines[0]?.trim() ?? '') === '',
     };
 }
 
