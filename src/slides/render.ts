@@ -189,6 +189,23 @@ body {
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
 }
 .ct-stage[data-flow] .cm-page:last-of-type { margin-bottom: 0; }
+/* flow（侧栏/页签预览）与全屏放映共用同一套页内结构：.cm-scroller 是 flex
+   滚动容器（safe center 垂直居中）、.cm-content 高度随内容。此前 flow 和打印
+   的 .cm-content 被钉成 height:100%，留白大的页（section / cover / closing 等）
+   内容贴着页顶，与全屏的整页居中完全对不上。 */
+.ct-stage[data-flow] .cm-page .cm-scroller,
+.ct-stage.printing .cm-page .cm-scroller {
+  display: flex;
+  align-items: safe center;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+.ct-stage[data-flow] .cm-page .cm-content,
+.ct-stage.printing .cm-page .cm-content {
+  flex: 0 0 auto;
+  height: auto;
+}
 .ct-stage.presenting .cm-page:not([data-active]) { display: none; }
 /* 放映：无纸面、无 zoom——活动页 = 100vw×100vh（与 ColaMD 应用放映同一结构），
    版式里的 cqh 与窗口 vh 同值；字号基准 --slide-font-size 由放映脚本按屏幕
