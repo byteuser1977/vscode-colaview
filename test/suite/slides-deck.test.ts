@@ -92,8 +92,12 @@ suite('Slides Deck', () => {
         assert.ok(!present.includes('font-size: 28px;'), 'fixed 28px base must defer to --slide-font-size');
         assert.ok(present.includes('var(--slide-font-size, 28px)'), present);
         assert.ok(present.includes('var(--slide-cover-title-size, 6.8em)'), 'bare token references need upstream fallbacks');
-        // 纸面路径（预览 / 导出）保持主题全量。
+        // paper 路径（flow 预览 / 导出纸面）同样收敛：28px 基准直接移除，回落
+        // slides.css 的 --slide-body-size（25.92px @1920），否则预览 28px、
+        // 导出 25.92px，三个视图比例分裂。
         const paper = composeDeckCss(theme, '', 'paper');
-        assert.ok(paper.includes('10.8em'), 'paper mode keeps the full theme');
+        assert.ok(!paper.includes('--slide-cover-title-size: 10.8em'), 'paper mode must strip theme size tokens too');
+        assert.ok(!paper.includes('font-size: 28px;'), 'paper mode must drop the fixed 28px base');
+        assert.ok(paper.includes('var(--slide-cover-title-size, 6.8em)'), 'paper mode keeps upstream fallbacks for bare references');
     });
 });

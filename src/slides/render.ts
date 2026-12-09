@@ -224,11 +224,20 @@ body {
 `;
 
 /**
- * 放映路径的主题收敛（与 ColaMD-themes dsh-preview 的 sanitizePresentTheme 同一套）：
- * 主题只带字体、配色与版式细节进放映面；字号阶梯走 slides.css 的上游默认
- * （封面 6.8em、页题 4.2em），基准字号挂在 --slide-font-size 上由放映脚本按
- * 屏幕分辨率解出。主题的 --slide-*-size 令牌与 §1.6.0 的固定 28px 基准会把
- * 巨题推到 302px 固定值，任何窗口都放不下。
+ * 幻灯片主题收敛（与 ColaMD-themes dsh-preview 的 sanitizePresentTheme 同一套，
+ * 但应用于全部三个幻灯片作用域）。主题只带字体、配色与版式装饰进幻灯片面；
+ * 字号阶梯走 slides.css 的上游默认（封面 6.8em、页题 4.2em）。
+ *
+ * 为什么三个作用域都要收敛：主题的字号令牌/28px 基准若只收敛放映面，
+ * 同一主题在预览（flow）、PDF（printing）里会保留固定巨题（如 pink-script-dark
+ * 的 10.8em×28px=302px），且 §1.6.0 的 `body.presenting … font-size:28px` 经
+ * adaptSlidesCss 后命中 `.ct-stage.presenting …`——flow 舞台同类名同样命中，
+ * 预览基准被顶成 28px 而导出仍是 25.92px，三个视图的比例就此分裂。
+ *
+ * 基准字号的落点按作用域区分：
+ * - present：挂 --slide-font-size，由放映脚本按屏幕分辨率解出；
+ * - paper（flow 预览 / 导出纸面）：移除固定基准，回落 slides.css 的
+ *   --slide-body-size（1.35cqw 按纸面容器解出 25.92px @1920）。
  */
 const PRESENT_SIZE_FALLBACKS: Record<string, string> = {
     '--slide-title-size': '4.2em',
@@ -242,21 +251,25 @@ const PRESENT_SIZE_FALLBACKS: Record<string, string> = {
     '--slide-stat-number-size': '3.8em',
 };
 
-function sanitizePresentTheme(css: string): string {
+function sanitizeSlideTheme(css: string, mode: 'paper' | 'present'): string {
     return (
         css
             // 主题声明的幻灯片字号令牌全部移除（slides.css 自己的 :root 默认不受影响）。
             .replace(/--slide-[a-z0-9-]+-size\s*:[^;]*;?/g, '')
-            // 页边距令牌同样回落上游默认（页顶安全区随窗口高度、左右 6vw）。
+            // 页边距令牌同样回落上游默认（页顶安全区随窗口高度、左右 3.2vw/6vw）；
+            // 纸面（printing）的 px 钉值由 DECK_CSS 纸面校准兜底。
             .replace(/--slide-page-(?:top-pad|pad-x)\s*:[^;]*;?/g, '')
-            // §1.6.0 的固定 28px 基准改挂 --slide-font-size：放映由脚本按分辨率写入。
-            .replace(/font-size:\s*28px\s*;/g, 'font-size: var(--slide-font-size, 28px);')
+            // §1.6.0 的固定 28px 基准按作用域落点改写。
+            .replace(
+                /font-size:\s*28px\s*;/g,
+                mode === 'present' ? 'font-size: var(--slide-font-size, 28px);' : '',
+            )
             // 主题里裸引用字号令牌的地方补上游默认——令牌已删，不给 fallback 会
             // invalid-at-computed-value 退化成继承，页题会掉到正文字号。
             .replace(/var\((--slide-[a-z0-9-]+-size)\)/g, (match, token: string) =>
                 PRESENT_SIZE_FALLBACKS[token] ? `var(${token}, ${PRESENT_SIZE_FALLBACKS[token]})` : match,
             )
-            // 主题的文档式表格/分隔线样式（mono 大写表头、彩色分隔线）不进放映面：
+            // 主题的文档式表格/分隔线样式（mono 大写表头、彩色分隔线）不进幻灯片面：
             // 表格观感由 DECK_CSS 的 table 版式规则给出（表头深底加粗、斑马纹、左对齐）。
             .replace(/([^{}]+)\{[^{}]*\}/g, (rule: string, sel: string) =>
                 sel.includes('.cm-md-table-widget') || sel.includes('.cm-md-hr') ? '' : rule,
@@ -269,14 +282,15 @@ function sanitizePresentTheme(css: string): string {
  *
  * 顺序遵循上游契约：先 slides.css 基础份，后主题覆盖——反过来会把主题声明的
  * `--slide-*` 令牌（页边距、kicker 字号等）压回默认值；纸面尺寸由末尾的
- * DECK_CSS 兜底。`present` 模式在主题份上做放映收敛（见 sanitizePresentTheme）。
+ * DECK_CSS 兜底。主题份统一做幻灯片收敛（sanitizeSlideTheme），flow 预览、
+ * 放映与导出纸面共用同一套字号阶梯，保证三者观感比例一致。
  */
 export function composeDeckCss(themeCss: string, slidesCss: string, mode: 'paper' | 'present' = 'paper'): string {
     // 主题的幻灯片规则同样写在 body.presenting / body.slides-printing / #editor
     // 作用域里，必须和基础份一起映射，否则分版式的配色、字号（pink-script-dark
     // 的品红封面标题、28px 正文基准、3.2vw 页边距）全部落空，纸面退回默认排版。
     const adaptedTheme = adaptSlidesCss(themeCss);
-    return `${adaptSlidesCss(slidesCss)}\n${mode === 'present' ? sanitizePresentTheme(adaptedTheme) : adaptedTheme}\n${DECK_CSS}`;
+    return `${adaptSlidesCss(slidesCss)}\n${sanitizeSlideTheme(adaptedTheme, mode)}\n${DECK_CSS}`;
 }
 
 /** 行内语法：复用文档渲染器的解析，只把标签换成编辑面的类名。 */
