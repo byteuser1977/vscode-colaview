@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.8] - 2026-12-09
+
+### Security
+
+A full code audit surfaced 15 findings (1 high, 5 medium, 9 low); all of them are fixed in this release.
+
+- **Command injection in fullscreen presenting (high)** — opening a presentation interpolated the file path into a shell command string, so a crafted document title could execute arbitrary commands. Presenting now calls `start` / `open` / `xdg-open` with argument arrays that never pass through a shell; the `openExternal` fallback is kept.
+- **Link protocol whitelist in slides (medium)** — `javascript:` / `data:` / `vbscript:` / `file:` links in slide markdown are downgraded to `#`; `http(s)`, `mailto`, page anchors and relative links are kept.
+- **Local image directory boundary (medium)** — relative, absolute and `file:` image paths are confined to the document's own directory, so a malicious markdown can no longer inline arbitrary local files (e.g. `..\..\secret.txt`) into the preview or exports. The same boundary applies to Word export.
+- **No more leaked Chrome processes on PDF export failure (medium)** — `browser.close()` moved into `finally`; a failed `goto` / `evaluate` / `pdf` no longer leaves a headless Chrome behind.
+- **CSP + SRI for standalone slide documents (medium)** — presenting and slide-PDF documents now carry a `default-src 'none'` CSP with CDN sources narrowed to the pinned `pele@1.13.0` / `katex@0.16.11` package paths, and those CDN resources are pinned by sha384 SRI integrity; the export renderer's mermaid `securityLevel` tightened from `loose` to `strict`.
+- **Further hardening (low)** — the preview CSP nonce now uses `crypto.randomBytes`; webview messages are validated against trusted origins; `scrollSync` values are finite-checked and clamped; preview panel listeners are released when the panel closes (no more per-open accumulation); concurrent HTML exports no longer overwrite each other's resolver; temporary files get random names and are written only after the save dialog is confirmed; `file:` URLs are built via `pathToFileURL` (paths with `#`/`?`/non-ASCII no longer break); the image data-URL cache is capped at 256 MB in bytes instead of entry count; theme `var()` resolution validates variable names before building regexes.
+
+### Changed
+
+- **Slide display aligned with ColaMD-themes 0.8.20** — slide font sizes come from the `--slide-body-size` clamp instead of a pinned editor font size; the flow preview stage mounts the `presenting` scope so two-column and centered rules apply; quote-block decoration and the table header/cell baselines match the reference deck; a directive page followed by a blank line emits a spacer row, matching the editor preview.
+
+### Added
+
+- **Security regression suite** — 14 unit tests covering the link whitelist, document CSP/SRI and the image directory boundary; the headless browser harness grew from 13 to 23 checks (CSP present, dangerous links downgraded, SRI carried, hydration not blocked).
+
 ## [0.4.7] - 2026-12-06
 
 ### Added

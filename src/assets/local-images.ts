@@ -11,9 +11,25 @@ import { fileURLToPath } from 'url';
 
 /** 单张图片上限；超过时保留原 src，交给浏览器按原路径处理。 */
 const MAX_ASSET_BYTES = 24 * 1024 * 1024;
-/** 进程内缓存：同一文件在 mtime/size 不变时复用 data URL。 */
-const assetCache = new Map<string, { stamp: string; dataUrl: string }>();
+/** 进程内缓存：同一文件在 mtime/size 不变时复用 data URL；按条数与字节总量双重限额。 */
+const assetCache = new Map<string, { stamp: string; dataUrl: string; bytes: number }>();
 const ASSET_CACHE_LIMIT = 64;
+/** 缓存字节总量上限（data URL 长度估算）：避免 64 条 × 24MB 撑到 ~1.5GB。 */
+const ASSET_CACHE_MAX_BYTES = 256 * 1024 * 1024;
+let assetCacheBytes = 0;
+
+function evictAssetCache(incomingBytes: number): void {
+    while (
+        assetCache.size > 0 &&
+        (assetCache.size >= ASSET_CACHE_LIMIT || assetCacheBytes + incomingBytes > ASSET_CACHE_MAX_BYTES)
+    ) {
+        const oldest = assetCache.keys().next();
+        if (oldest.done === true) break;
+        const evicted = assetCache.get(oldest.value);
+        assetCache.delete(oldest.value);
+        if (evicted) assetCacheBytes -= evicted.bytes;
+    }
+}
 
 const MIME_BY_EXT: Record<string, string> = {
     '.png': 'image/png',
@@ -50,6 +66,16 @@ function mimeFor(file: string): string | undefined {
     return MIME_BY_EXT[path.extname(file).toLowerCase()];
 }
 
+/**
+ * 目录边界校验：目标文件必须落在 baseDir 内。
+ * 防止 Markdown 里的绝对路径或 `..\..\` 逃出文档目录，
+ * 内联读取任意本地文件（数据外泄）。
+ */
+function withinBaseDir(baseDir: string, target: string): boolean {
+    const rel = path.relative(path.resolve(baseDir), path.resolve(target));
+    return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
+}
+
 async function dataUrlFor(file: string): Promise<string | undefined> {
     try {
         const info = await fs.stat(file);
@@ -61,11 +87,10 @@ async function dataUrlFor(file: string): Promise<string | undefined> {
         const mime = mimeFor(file);
         if (mime === undefined) return undefined;
         const dataUrl = `data:${mime};base64,${bytes.toString('base64')}`;
-        if (assetCache.size >= ASSET_CACHE_LIMIT) {
-            const oldest = assetCache.keys().next();
-            if (oldest.done !== true) assetCache.delete(oldest.value);
-        }
-        assetCache.set(file, { stamp, dataUrl });
+        const cost = dataUrl.length;
+        evictAssetCache(cost);
+        assetCache.set(file, { stamp, dataUrl, bytes: cost });
+        assetCacheBytes += cost;
         return dataUrl;
     } catch {
         return undefined;
@@ -87,13 +112,15 @@ export async function resolveLocalImage(src: string, baseDir: string): Promise<s
         } catch {
             return src;
         }
+        if (!withinBaseDir(baseDir, filePath)) return src;
         return (await dataUrlFor(filePath)) ?? src;
     }
     // 其它协议（vscode-webview、mailto…）不动；Windows 盘符除外。
     if (hasScheme(value)) return src;
 
     const decoded = decodeSegments(value).replace(/&amp;/g, '&');
-    const target = path.isAbsolute(decoded) ? decoded : path.resolve(baseDir, decoded);
+    const target = path.resolve(baseDir, decoded);
+    if (!withinBaseDir(baseDir, target)) return src;
     return (await dataUrlFor(target)) ?? src;
 }
 

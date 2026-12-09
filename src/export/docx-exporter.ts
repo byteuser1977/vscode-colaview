@@ -4,7 +4,7 @@
 // 图片解码/尺寸检测改用纯 JS 实现（sniffImage），截图类图片直接透传 PNG buffer。
 import * as vscode from 'vscode';
 import * as fs from 'fs';
-import { basename, dirname, extname, isAbsolute, resolve } from 'path';
+import { basename, dirname, extname, isAbsolute, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
 // 这三个必须在 package.json 里**直接声明**（而非仅作 colamd 的传递依赖）：
 // 曾经靠 npm 依赖提升侥幸能 load，一旦上游依赖树变动，Word 导出就会在运行时
@@ -478,12 +478,23 @@ function inlineRuns(
 function imagePath(url: string, sourcePath: string | null): string | null {
   if (/^(https?:|data:|blob:)/i.test(url)) return null;
   try {
-    if (url.startsWith('file:')) return fileURLToPath(url);
+    if (url.startsWith('file:')) {
+      const filePath = fileURLToPath(url);
+      if (!sourcePath || !withinSourceDir(sourcePath, filePath)) return null;
+      return filePath;
+    }
   } catch {
     return null;
   }
   if (!sourcePath) return null;
-  return isAbsolute(url) ? url : resolve(dirname(sourcePath), decodeURIComponent(url));
+  const target = isAbsolute(url) ? url : resolve(dirname(sourcePath), decodeURIComponent(url));
+  return withinSourceDir(sourcePath, target) ? target : null;
+}
+
+/** 目录边界：图片必须落在源文档目录内，防止绝对路径 / `..` 越界读取任意文件。 */
+function withinSourceDir(sourcePath: string, target: string): boolean {
+  const rel = relative(resolve(dirname(sourcePath)), resolve(target));
+  return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel);
 }
 
 const REMOTE_TIMEOUT_MS = 15000;

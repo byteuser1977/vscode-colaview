@@ -77,4 +77,23 @@ suite('Slides Deck', () => {
         assert.ok(mapped.includes('.ct-stage.presenting .cm-page[data-slide-layout="table"] .cm-content thead th'));
         assert.ok(mapped.includes('background: var(--table-header-bg)'));
     });
+
+    test('present mode strips theme slide size tokens and defers base font to --slide-font-size', () => {
+        const theme = [
+            ':root {',
+            '  --slide-cover-title-size: 10.8em;',
+            '  --slide-page-pad-x: 3.2vw;',
+            '}',
+            'body.presenting #editor .cm-content { font-size: 28px; }',
+            'body.presenting #editor .cm-content .cm-md-page-title { font-size: var(--slide-cover-title-size); }',
+        ].join('\n');
+        const present = composeDeckCss(theme, '', 'present');
+        assert.ok(!present.includes('--slide-cover-title-size: 10.8em'), 'theme cover title token must be stripped for presenting');
+        assert.ok(!present.includes('font-size: 28px;'), 'fixed 28px base must defer to --slide-font-size');
+        assert.ok(present.includes('var(--slide-font-size, 28px)'), present);
+        assert.ok(present.includes('var(--slide-cover-title-size, 6.8em)'), 'bare token references need upstream fallbacks');
+        // 纸面路径（预览 / 导出）保持主题全量。
+        const paper = composeDeckCss(theme, '', 'paper');
+        assert.ok(paper.includes('10.8em'), 'paper mode keeps the full theme');
+    });
 });

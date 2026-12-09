@@ -15,6 +15,18 @@ export function escapeAttr(value: string): string {
     return value.replace(/[&<>"]/g, (ch) => (ch === '"' ? '&quot;' : ESCAPE_MAP[ch] ?? ch));
 }
 
+/**
+ * 链接地址白名单：放行 http(s)、mailto、页内锚点与不含协议的相对地址，
+ * 其余（javascript: / data: / vbscript: / file: 等）一律降级为 '#'，
+ * 防止放映文档里的恶意链接在浏览器上下文执行脚本。
+ */
+function safeHref(href: string): string {
+    const value = href.trim();
+    if (/^https?:/i.test(value) || /^mailto:/i.test(value) || value.startsWith('#')) return value;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return '#';
+    return value;
+}
+
 /** 行内语法：代码 span、图片、链接、粗体、斜体、删除线、高亮。 */
 export function renderInline(text: string): string {
     const codes: string[] = [];
@@ -31,7 +43,7 @@ export function renderInline(text: string): string {
     out = out.replace(
         /\[([^\]]+)\]\(([^)\s]+?)(?:\s+"([^"]*)")?\)/g,
         (_all, label: string, href: string, title: string | undefined) =>
-            `<a href="${escapeAttr(href)}"${title ? ` title="${escapeAttr(title)}"` : ''}>${label}</a>`
+            `<a href="${escapeAttr(safeHref(href))}"${title ? ` title="${escapeAttr(title)}"` : ''}>${label}</a>`
     );
     out = out.replace(/(\*\*|__)(?=\S)([\s\S]*?\S)\1/g, '<strong>$2</strong>');
     // 边界除了 ASCII 空白/标点，还要允许中文、全角标点紧邻，否则中文里的斜体会漏成字面量星号。

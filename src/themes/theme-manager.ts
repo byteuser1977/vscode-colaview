@@ -168,7 +168,11 @@ export class ThemeManager {
         for (let depth = 0; depth < 5; depth += 1) {
             const ref = /^var\(\s*(--[\w-]+)\s*\)$/.exec(value);
             if (ref === null) break;
-            const resolved = new RegExp(`${ref[1]!.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')}\\s*:\\s*([^;}\\n]+)`).exec(css);
+            const varName = ref[1];
+            // 变量名前置校验：畸形变量名（超长、非常规字符）直接放弃解析，
+            // 不拿去构造 RegExp（避免静默失败或退化性能）。
+            if (!varName || !/^--[\w-]+$/.test(varName)) break;
+            const resolved = new RegExp(`${varName.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')}\\s*:\\s*([^;}\\n]+)`).exec(css);
             if (!resolved) break;
             value = resolved[1]!.trim();
         }

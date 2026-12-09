@@ -81,13 +81,15 @@ body {
   font-family: var(--slide-title-font, var(--font-body, var(--font-family-base, sans-serif)));
 }
 .ct-stage .cm-line { box-sizing: border-box; }
-/* 纸面校准（与上游导出同一条路线）：主题的幻灯片令牌是「视口派生」的
+/* 纸面校准（仅 printing：1920×1080 固定纸面）。主题的幻灯片令牌是「视口派生」的
    （--slide-page-pad-x: 3.2vw、kicker: clamp(18px,1.25vw,24px) …），在固定
    1920×1080 的纸面上必须钉成设计空间的 px，否则 cqw 之外的 vw 会按窗口解析。
-   正文基准不在这里钉死：slides.css 的 --slide-body-size（clamp(17px,1.35cqw,26px)）
-   派生出整个 em 阶梯，与上游 0.8.20 一致；钉编辑字号会让阶梯整体偏小。 */
-.ct-stage.printing .cm-page,
-.ct-stage.presenting .cm-page {
+   放映不走纸面（页 = 100vw×100vh），令牌保持视口实时解析——与上游 dsh-preview
+   的 presenting 一致（主题令牌在放映面被 sanitize 剥离，回落 slides.css 默认）。
+   正文基准不在这里钉死：slides.css 的 --slide-body-size（clamp(17px,1.35vw,26px)，
+   与上游 0.8.20 同款；打印视口即 1920×1080，1.35vw 解出 25.92px）
+   派生出整个 em 阶梯；钉编辑字号会让阶梯整体偏小。 */
+.ct-stage.printing .cm-page {
   --slide-page-pad-x: 115.2px;
   --slide-kicker-size: 13.824px;
   --slide-chrome-pad-y: 34.56px;
@@ -188,8 +190,30 @@ body {
 }
 .ct-stage[data-flow] .cm-page:last-of-type { margin-bottom: 0; }
 .ct-stage.presenting .cm-page:not([data-active]) { display: none; }
-/* 放映：一次一页，整页按容器缩放（flow 不走这条，它在舞台层缩放）。 */
-.ct-stage.presenting:not([data-flow]) .cm-page[data-active] { display: block; zoom: var(--deck-scale, 1); }
+/* 放映：无纸面、无 zoom——活动页 = 100vw×100vh（与 ColaMD 应用放映同一结构），
+   版式里的 cqh 与窗口 vh 同值；字号基准 --slide-font-size 由放映脚本按屏幕
+   分辨率解出（slideshow.ts layout() 同款公式），em 阶梯全部随动。
+   此前「1920 纸面 + --deck-scale 整页 zoom」会让主题的固定 em 巨题（10.8em×28px
+   = 302px）在任何窗口都折行溢出，再被内容级 zoom 压扁——与参照预览完全对不上。 */
+.ct-stage.presenting:not([data-flow]) .cm-page[data-active] {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  zoom: 1;
+}
+.ct-stage.presenting:not([data-flow]) .cm-page[data-active] .cm-scroller {
+  display: flex;
+  align-items: safe center;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+.ct-stage.presenting:not([data-flow]) .cm-page[data-active] .cm-content {
+  flex: 0 0 auto;
+  height: auto;
+}
 /* 打印继承 presenting 的分版式字号，但舞台与页流必须回到文档流。 */
 .ct-stage.printing { display: block !important; width: auto !important; height: auto !important; overflow: visible !important; }
 .ct-stage.printing .cm-page { break-after: page; }
@@ -200,17 +224,59 @@ body {
 `;
 
 /**
+ * 放映路径的主题收敛（与 ColaMD-themes dsh-preview 的 sanitizePresentTheme 同一套）：
+ * 主题只带字体、配色与版式细节进放映面；字号阶梯走 slides.css 的上游默认
+ * （封面 6.8em、页题 4.2em），基准字号挂在 --slide-font-size 上由放映脚本按
+ * 屏幕分辨率解出。主题的 --slide-*-size 令牌与 §1.6.0 的固定 28px 基准会把
+ * 巨题推到 302px 固定值，任何窗口都放不下。
+ */
+const PRESENT_SIZE_FALLBACKS: Record<string, string> = {
+    '--slide-title-size': '4.2em',
+    '--slide-cover-title-size': '6.8em',
+    '--slide-section-title-size': '5.2em',
+    '--slide-closing-title-size': '4.2em',
+    '--slide-lead-size': '1.25em',
+    '--slide-kicker-size': 'clamp(11px, 0.72vw, 15px)',
+    '--slide-kpi-number-size': '3.8em',
+    '--slide-quote-size': '2.4em',
+    '--slide-stat-number-size': '3.8em',
+};
+
+function sanitizePresentTheme(css: string): string {
+    return (
+        css
+            // 主题声明的幻灯片字号令牌全部移除（slides.css 自己的 :root 默认不受影响）。
+            .replace(/--slide-[a-z0-9-]+-size\s*:[^;]*;?/g, '')
+            // 页边距令牌同样回落上游默认（页顶安全区随窗口高度、左右 6vw）。
+            .replace(/--slide-page-(?:top-pad|pad-x)\s*:[^;]*;?/g, '')
+            // §1.6.0 的固定 28px 基准改挂 --slide-font-size：放映由脚本按分辨率写入。
+            .replace(/font-size:\s*28px\s*;/g, 'font-size: var(--slide-font-size, 28px);')
+            // 主题里裸引用字号令牌的地方补上游默认——令牌已删，不给 fallback 会
+            // invalid-at-computed-value 退化成继承，页题会掉到正文字号。
+            .replace(/var\((--slide-[a-z0-9-]+-size)\)/g, (match, token: string) =>
+                PRESENT_SIZE_FALLBACKS[token] ? `var(${token}, ${PRESENT_SIZE_FALLBACKS[token]})` : match,
+            )
+            // 主题的文档式表格/分隔线样式（mono 大写表头、彩色分隔线）不进放映面：
+            // 表格观感由 DECK_CSS 的 table 版式规则给出（表头深底加粗、斑马纹、左对齐）。
+            .replace(/([^{}]+)\{[^{}]*\}/g, (rule: string, sel: string) =>
+                sel.includes('.cm-md-table-widget') || sel.includes('.cm-md-hr') ? '' : rule,
+            )
+    );
+}
+
+/**
  * 预览/放映里的幻灯片样式层。
  *
  * 顺序遵循上游契约：先 slides.css 基础份，后主题覆盖——反过来会把主题声明的
  * `--slide-*` 令牌（页边距、kicker 字号等）压回默认值；纸面尺寸由末尾的
- * DECK_CSS 兜底。
+ * DECK_CSS 兜底。`present` 模式在主题份上做放映收敛（见 sanitizePresentTheme）。
  */
-export function composeDeckCss(themeCss: string, slidesCss: string): string {
+export function composeDeckCss(themeCss: string, slidesCss: string, mode: 'paper' | 'present' = 'paper'): string {
     // 主题的幻灯片规则同样写在 body.presenting / body.slides-printing / #editor
     // 作用域里，必须和基础份一起映射，否则分版式的配色、字号（pink-script-dark
     // 的品红封面标题、28px 正文基准、3.2vw 页边距）全部落空，纸面退回默认排版。
-    return `${adaptSlidesCss(slidesCss)}\n${adaptSlidesCss(themeCss)}\n${DECK_CSS}`;
+    const adaptedTheme = adaptSlidesCss(themeCss);
+    return `${adaptSlidesCss(slidesCss)}\n${mode === 'present' ? sanitizePresentTheme(adaptedTheme) : adaptedTheme}\n${DECK_CSS}`;
 }
 
 /** 行内语法：复用文档渲染器的解析，只把标签换成编辑面的类名。 */
@@ -436,37 +502,26 @@ const PRESENT_SCRIPT = `<script data-colaview-present>
   hud.className = 'present-hud';
   body.appendChild(hud);
   var index = 0;
-  function scaleToViewport() {
+  // 与 ColaMD 应用 slideshow.ts layout() 同一公式：基准字号按屏幕实际分辨率
+  // 等比缩放（1440×900 设计基准，clamp [20,44]px），版式字号全部 em 派生。
+  // 没有 zoom——缩放只发生在字号层，任何窗口下与应用放映同一比例。
+  function layout() {
     if (!stage) return;
-    var scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-    stage.style.setProperty('--deck-scale', String(scale));
+    var scale = Math.min(window.innerWidth / 1440, window.innerHeight / 900);
+    var size = Math.round(Math.min(Math.max(24 * scale, 20), 44));
+    // 必须带 px 单位：无单位的自定义属性值会让 font-size 的 var() 替换后
+    // 非法（invalid at computed-value time），整层字号回落到 body 的 16px。
+    stage.style.setProperty('--slide-font-size', String(size) + 'px');
   }
-  function fitPage(page) {
-    if (!page) return;
-    var content = page.querySelector('.cm-content');
-    if (!content) return;
-    // 与上游/纸面一致：装不下时对内容整体 zoom（字体、px 元素、间距一起缩），
-    // 不再只改字号——96px 步骤序号、320px 引号这类 px 值不会跟着字号缩。
-    // scrollHeight 与 zoom 无关，一次算出比例即可，避免循环里越缩越小。
-    content.style.zoom = '';
-    var room = page.clientHeight;
-    var need = content.scrollHeight;
-    if (!room || !need || need <= room + 1) return;
-    content.style.zoom = Math.max(0.2, (room / need) * 0.995).toFixed(4);
-  }
-  window.__colaviewFitSlides = function () { pages.forEach(fitPage); return true; };
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { window.__colaviewFitSlides(); });
-  window.addEventListener('load', function () { window.__colaviewFitSlides(); });
   function paint() {
-    scaleToViewport();
+    layout();
     if (isSlides) {
       for (var i = 0; i < pages.length; i++) {
         if (i === index) pages[i].setAttribute('data-active', '');
         else pages[i].removeAttribute('data-active');
       }
-      fitPage(pages[index]);
-      var layout = pages[index].getAttribute('data-slide-layout') || 'default';
-      stage.setAttribute('data-slide-layout', layout);
+      var layoutName = pages[index].getAttribute('data-slide-layout') || 'default';
+      stage.setAttribute('data-slide-layout', layoutName);
       hud.textContent = (index + 1) + ' / ' + pages.length + '  \\u2190/\\u2192 \\u7ffb\\u9875 \\u00b7 F \\u5168\\u5c4f' +
         (isFullscreen() ? '' : ' \\u00b7 \\u70b9\\u51fb\\u8fdb\\u5165\\u5168\\u5c4f');
     } else {
@@ -544,19 +599,45 @@ export interface StandaloneSlidesInput {
     mode: 'print' | 'present';
 }
 
+// CDN 来源按包路径前缀收窄（CSP 路径匹配）：jsdelivr 托管用户内容，整域放行
+// 会让注入脚本加载任意 npm 包的 JS；收窄后只剩 pele/katex 两个固定包可加载，
+// 与 SRI 一起把「远程脚本面」压到最小。
+const CDN_PELE_PREFIX = 'https://cdn.jsdelivr.net/npm/pele@1.13.0/';
+const CDN_KATEX_PREFIX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/';
+
+const SLIDES_CSP_META =
+    // 独立文档里的内容全部来自渲染层（转义过的 Markdown）与固定版本的 CDN 资源，
+    // 用 CSP 兜底。兜底边界（如实声明）：style/script 允许 'unsafe-inline'——
+    // 水合/放映脚本本身是内联 script，因此内联 <script>/事件处理器仍在放行面内；
+    // CSP 拦截的是非白名单来源的远程脚本/样式与其它外联（图片放行任意外链）。
+    // KaTeX 字体在 katex 包路径下，与脚本/样式同前缀。
+    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' ${CDN_KATEX_PREFIX}; script-src 'unsafe-inline' ${CDN_PELE_PREFIX} ${CDN_KATEX_PREFIX}; font-src ${CDN_KATEX_PREFIX} https://fonts.gstatic.com data:; img-src data: https:; connect-src https:;" />`;
+
+/** 固定版本 CDN 资源的 SRI 指纹（sha384，与 URL 里的版本号一致）。 */
+const SRI_PELE_GLOBAL = 'sha384-vDPV1LDXGIwjU5/gMUtHbn/WAmwRmOgkQpiq+Rm4d/BPTsdfpIUpvi2xVET6z85W';
+const SRI_KATEX_CSS = 'sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+';
+const SRI_KATEX_MJS = 'sha384-jxYpqBDdNtsW6t3RXKa4NxH2GRKDfo/JqPfxKfLxi2CnfoIkrIy5PkMV0xdM6O0h';
+const KATEX_MJS_URL = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.mjs';
+
 /** 独立幻灯片文档：放映与幻灯片 PDF 都走这里（CSS 全内联，可在浏览器里直接打开）。 */
 export function renderSlidesDocument(input: StandaloneSlidesInput): string {
     // 纸面页数与 `---` 一一对应（与 extend 导出一致）；超长页交给整页缩放收敛。
     const slides = splitDeck(input.markdown, input.title);
     const stageMode: SlideStageMode = input.mode === 'print' ? 'printing' : 'presenting';
-    const css = composeDeckCss(input.themeCss, input.slidesCss);
+    // 放映文档走主题收敛 + 分辨率字号（present）；导出纸面保持主题全量（paper）。
+    const css = composeDeckCss(input.themeCss, input.slidesCss, stageMode === 'presenting' ? 'present' : 'paper');
     const html = deckStageHtml(slides, stageMode);
     return (
         `<!doctype html>\n<html lang="zh-CN">\n<head>\n` +
         `<meta charset="utf-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1" />\n` +
+        SLIDES_CSP_META +
+        '\n' +
         `<title>${escapeHtml(input.title)}</title>\n` +
-        // KaTeX 样式外链：水合脚本渲染公式时需要（离线时公式保留源码）。
-        `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />\n` +
+        // KaTeX 样式外链：水合脚本渲染公式时需要（离线时公式保留源码）。SRI 校验指纹。
+        `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="${SRI_KATEX_CSS}" crossorigin="anonymous" />\n` +
+        // 动态 import() 无法直接带 SRI：用 modulepreload 预载并校验，
+        // import() 会复用校验通过的模块缓存（Chromium 支持）。
+        `<link rel="modulepreload" href="${KATEX_MJS_URL}" integrity="${SRI_KATEX_MJS}" crossorigin="anonymous" />\n` +
         `<style data-colaview-deck>${css}</style>\n` +
         `</head>\n<body class="colaview-slides ${escapeAttr(input.bodyClass)}">\n${html}\n${SLIDES_HYDRATE_SCRIPT}\n</body>\n</html>\n`
     );
@@ -575,6 +656,8 @@ function deckPele() {
     if (window.pele && window.pele.renderAsync) { resolve(window.pele); return; }
     var el = document.createElement('script');
     el.src = 'https://cdn.jsdelivr.net/npm/pele@1.13.0/dist/pele.global.js';
+    el.integrity = '${SRI_PELE_GLOBAL}';
+    el.crossOrigin = 'anonymous';
     el.onload = function () { window.pele && window.pele.render ? resolve(window.pele) : reject(new Error("pele global missing")); };
     el.onerror = function () { reject(new Error("pele CDN failed")); };
     document.head.appendChild(el);

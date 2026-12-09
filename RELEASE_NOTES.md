@@ -1,5 +1,29 @@
 # Release Notes
 
+## v0.4.8 (2026-12-09)
+
+### 🔒 Security Hardening — All 15 Audit Findings Fixed
+
+A full code audit found 15 issues (1 high, 5 medium, 9 low). This release fixes every one of them:
+
+- **Command injection in fullscreen presenting (high)** — a crafted document title could execute arbitrary shell commands when presenting. Opening a presentation now passes arguments as arrays (`start` / `open` / `xdg-open`) instead of interpolating paths into a shell command string.
+- **Slides link whitelist (medium)** — `javascript:`, `data:` and `vbscript:` links in slide markdown render as inert `#` links; `http(s)`, `mailto`, anchors and relative links keep working.
+- **Local image boundary (medium)** — image paths are confined to the document's directory, so markdown can no longer inline arbitrary local files (such as `..\..\secret.txt`) into the preview, presenting or any export. Word export enforces the same boundary.
+- **PDF export no longer leaks Chrome (medium)** — the headless browser is closed even when an export fails mid-way.
+- **CSP + SRI on standalone slide documents (medium)** — presenting and slide-PDF documents ship a restrictive Content-Security-Policy whose CDN sources are narrowed to the pinned `pele@1.13.0` / `katex@0.16.11` packages, and those CDN resources are integrity-checked (sha384 SRI). Mermaid rendering in exports tightened to `securityLevel: strict`.
+- **Stability & hygiene (low)** — cryptographic CSP nonce; webview messages checked against trusted origins; scroll-sync values validated and clamped; preview panel listeners fully released on close; concurrent exports no longer interfere; temporary files get unpredictable names and are written only after you confirm the save dialog; `file:` URLs are built correctly for paths with `#`, `?` or non-ASCII characters; the image cache is capped at 256 MB; theme variable parsing validates names before regex building.
+
+All fixes are covered by a new 14-case security regression suite plus 23 headless-browser checks (up from 13).
+
+### 🎯 Slide Display Aligned with the Reference Deck
+
+The slide renderer now matches ColaMD-themes 0.8.20 down to the pixel:
+
+- font sizes scale from the theme's `--slide-body-size` token instead of a pinned editor size;
+- the flow preview mounts the `presenting` scope, so two-column and centered layout rules apply there too;
+- quote-block decoration and table header/cell baselines match the reference deck;
+- directive pages followed by a blank line emit the same spacer row as the editor preview.
+
 ## v0.4.7 (2026-12-06)
 
 ### 🆕 Four New Slide Layouts

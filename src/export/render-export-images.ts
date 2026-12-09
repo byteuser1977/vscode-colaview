@@ -310,7 +310,7 @@ ${mermaidJs ? `<script>${mermaidJs}</script>` : ''}
 <script>
 (function () {
   if (!window.mermaid) { document.documentElement.dataset.ready = '1'; return; }
-  mermaid.initialize({ startOnLoad: false, theme: 'base', themeVariables: ${JSON.stringify(mermaidThemeVariables(palette))}, securityLevel: 'loose' });
+  mermaid.initialize({ startOnLoad: false, theme: 'base', themeVariables: ${JSON.stringify(mermaidThemeVariables(palette))}, securityLevel: 'strict' });
   var els = Array.prototype.slice.call(document.querySelectorAll('pre.mermaid'));
   var remaining = els.length;
   if (remaining === 0) { document.documentElement.dataset.ready = '1'; return; }

@@ -4,6 +4,8 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import * as os from 'os';
 import * as fs from 'fs';
+import * as crypto from 'crypto';
+import { pathToFileURL } from 'url';
 
 /**
  * 查找系统中已安装的 Chrome 或 Edge 可执行文件路径
@@ -54,9 +56,10 @@ export function findChromePath(): string | null {
  * 不再传 format（传了也会被忽略）。
  */
 export async function exportSlidesPDF(document: vscode.TextDocument, fullHTML: string): Promise<void> {
+    // 文件名带随机后缀（可预测命名在多用户机器上可被预判抢读）；
+    // 用户确认保存对话框之前不写临时文件。
     const tmpDir = os.tmpdir();
-    const tmpHtmlPath = path.join(tmpDir, `colaview-slides-${Date.now()}.html`);
-    fs.writeFileSync(tmpHtmlPath, fullHTML, 'utf-8');
+    const tmpHtmlPath = path.join(tmpDir, `colaview-slides-${Date.now()}-${crypto.randomBytes(6).toString('hex')}.html`);
 
     const defaultName = document.fileName.replace(/\.md$/, '.slides.pdf');
     const uri = await vscode.window.showSaveDialog({
@@ -64,9 +67,9 @@ export async function exportSlidesPDF(document: vscode.TextDocument, fullHTML: s
         filters: { 'PDF Files': ['pdf'] },
     });
     if (!uri) {
-        try { fs.unlinkSync(tmpHtmlPath); } catch { /* ignore */ }
         return;
     }
+    fs.writeFileSync(tmpHtmlPath, fullHTML, 'utf-8');
 
     await vscode.window.withProgress(
         {
@@ -83,41 +86,45 @@ export async function exportSlidesPDF(document: vscode.TextDocument, fullHTML: s
 
                 const puppeteer = require('puppeteer-core');
                 const browser = await puppeteer.launch({ headless: true, executablePath: chromePath });
-                const page = await browser.newPage();
-                await page.setViewport({ width: 1920, height: 1080 });
-                await page.goto(`file://${tmpHtmlPath.replace(/\\/g, '/')}`, { waitUntil: 'networkidle0' });
-                // 打印媒体下的盒模型与屏幕略有差异（容器查询单位、分页），切过去再打。
-                await page.emulateMediaType('print');
-                await page.evaluate('document.fonts && document.fonts.ready ? document.fonts.ready.then(() => true) : true');
-                // 幻灯片文档的水合脚本（mermaid/KaTeX 从 CDN 加载）完成后才打印；
-                // 没有该脚本的文档立即返回。
-                await page.evaluate('window.__colaviewSlidesHydrated ? window.__colaviewSlidesHydrated.then(() => true) : true');
-                // 与 DSH/extend 导出同一条路线：装不下时对每页内容整体 zoom（字体与 px
-                // 元素一起缩）。打印文档没有放映脚本，不能依赖 window.__colaviewFitSlides。
-                await page.evaluate(`(() => {
-                    const papers = Array.from(document.querySelectorAll('.cm-page'));
-                    for (const paper of papers) {
-                        const content = paper.querySelector('.cm-content');
-                        if (!content) continue;
-                        content.style.zoom = '';
-                        const room = paper.clientHeight;
-                        const need = content.scrollHeight;
-                        if (!room || !need || need <= room + 1) continue;
-                        content.style.zoom = Math.max(0.2, (room / need) * 0.995).toFixed(4);
-                    }
-                    return true;
-                })()`);
-                await new Promise(r => setTimeout(r, 300));
+                // close 必须在 finally：中途抛错（goto/evaluate/pdf 失败）时也不能泄漏浏览器进程。
+                try {
+                    const page = await browser.newPage();
+                    await page.setViewport({ width: 1920, height: 1080 });
+                    await page.goto(pathToFileURL(tmpHtmlPath).href, { waitUntil: 'networkidle0' });
+                    // 打印媒体下的盒模型与屏幕略有差异（容器查询单位、分页），切过去再打。
+                    await page.emulateMediaType('print');
+                    await page.evaluate('document.fonts && document.fonts.ready ? document.fonts.ready.then(() => true) : true');
+                    // 幻灯片文档的水合脚本（mermaid/KaTeX 从 CDN 加载）完成后才打印；
+                    // 没有该脚本的文档立即返回。
+                    await page.evaluate('window.__colaviewSlidesHydrated ? window.__colaviewSlidesHydrated.then(() => true) : true');
+                    // 与 DSH/extend 导出同一条路线：装不下时对每页内容整体 zoom（字体与 px
+                    // 元素一起缩）。打印文档没有放映脚本，不能依赖 window.__colaviewFitSlides。
+                    await page.evaluate(`(() => {
+                        const papers = Array.from(document.querySelectorAll('.cm-page'));
+                        for (const paper of papers) {
+                            const content = paper.querySelector('.cm-content');
+                            if (!content) continue;
+                            content.style.zoom = '';
+                            const room = paper.clientHeight;
+                            const need = content.scrollHeight;
+                            if (!room || !need || need <= room + 1) continue;
+                            content.style.zoom = Math.max(0.2, (room / need) * 0.995).toFixed(4);
+                        }
+                        return true;
+                    })()`);
+                    await new Promise(r => setTimeout(r, 300));
 
-                const pdfBuffer = await page.pdf({
-                    printBackground: true,
-                    margin: { top: '0', right: '0', bottom: '0', left: '0' },
-                    preferCSSPageSize: true,
-                });
+                    const pdfBuffer = await page.pdf({
+                        printBackground: true,
+                        margin: { top: '0', right: '0', bottom: '0', left: '0' },
+                        preferCSSPageSize: true,
+                    });
 
-                await browser.close();
-                await vscode.workspace.fs.writeFile(uri, pdfBuffer);
-                vscode.window.showInformationMessage(`Exported to ${uri.fsPath}`);
+                    await vscode.workspace.fs.writeFile(uri, pdfBuffer);
+                    vscode.window.showInformationMessage(`Exported to ${uri.fsPath}`);
+                } finally {
+                    await browser.close();
+                }
             } catch (e) {
                 vscode.window.showErrorMessage(
                     `Slides PDF export failed: ${e instanceof Error ? e.message : String(e)}`
@@ -145,8 +152,7 @@ body { max-width: none !important; margin: 0 !important; padding: 20px !importan
     const htmlWithPrint = fullHTML.replace('</head>', printCSS + '\n</head>');
 
     const tmpDir = os.tmpdir();
-    const tmpHtmlPath = path.join(tmpDir, `colaview-pdf-${Date.now()}.html`);
-    fs.writeFileSync(tmpHtmlPath, htmlWithPrint, 'utf-8');
+    const tmpHtmlPath = path.join(tmpDir, `colaview-pdf-${Date.now()}-${crypto.randomBytes(6).toString('hex')}.html`);
 
     const defaultName = document.fileName.replace(/\.md$/, '.pdf');
     const uri = await vscode.window.showSaveDialog({
@@ -154,9 +160,9 @@ body { max-width: none !important; margin: 0 !important; padding: 20px !importan
         filters: { 'PDF Files': ['pdf'] },
     });
     if (!uri) {
-        try { fs.unlinkSync(tmpHtmlPath); } catch { /* ignore */ }
         return;
     }
+    fs.writeFileSync(tmpHtmlPath, htmlWithPrint, 'utf-8');
 
     await vscode.window.withProgress(
         {
@@ -178,20 +184,24 @@ body { max-width: none !important; margin: 0 !important; padding: 20px !importan
                     headless: true,
                     executablePath: chromePath,
                 });
-                const page = await browser.newPage();
-                await page.goto(`file://${tmpHtmlPath}`, { waitUntil: 'networkidle0' });
+                // close 必须在 finally：中途抛错（goto/evaluate/pdf 失败）时也不能泄漏浏览器进程。
+                try {
+                    const page = await browser.newPage();
+                    await page.goto(pathToFileURL(tmpHtmlPath).href, { waitUntil: 'networkidle0' });
 
-                await new Promise(r => setTimeout(r, 500));
+                    await new Promise(r => setTimeout(r, 500));
 
-                const pdfBuffer = await page.pdf({
-                    format: 'A4',
-                    printBackground: true,
-                    margin: { top: '15mm', right: '15mm', bottom: '15mm', left: '15mm' },
-                });
+                    const pdfBuffer = await page.pdf({
+                        format: 'A4',
+                        printBackground: true,
+                        margin: { top: '15mm', right: '15mm', bottom: '15mm', left: '15mm' },
+                    });
 
-                await browser.close();
-                await vscode.workspace.fs.writeFile(uri, pdfBuffer);
-                vscode.window.showInformationMessage(`Exported to ${uri.fsPath}`);
+                    await vscode.workspace.fs.writeFile(uri, pdfBuffer);
+                    vscode.window.showInformationMessage(`Exported to ${uri.fsPath}`);
+                } finally {
+                    await browser.close();
+                }
             } catch (e) {
                 vscode.window.showErrorMessage(
                     `PDF export failed: ${e instanceof Error ? e.message : String(e)}`

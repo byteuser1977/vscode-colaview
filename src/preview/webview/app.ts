@@ -424,7 +424,23 @@ function ensureBodyThemeClass(): void {
     document.body.classList.add(`theme-${currentTheme}`);
 }
 
+/**
+ * 宿主→webview 消息的可信来源（纵深防御）：
+ * VS Code 的消息桥会把宿主 postMessage 在 webview 自身上下文转发（origin 等于
+ * webview 自身 origin），桌面/web/codespaces 各版本 webview 服务 origin 命名
+ * 不同，这里按已知模式放行，其余一律丢弃并记录。
+ */
+function isTrustedMessageOrigin(origin: string): boolean {
+    if (origin === window.location.origin) return true;
+    if (origin.startsWith('vscode-webview:')) return true;
+    return /\.vscode-cdn\.net$|\.vscode-webview\.net$|^vscode-file:/.test(origin);
+}
+
 window.addEventListener('message', async (event: MessageEvent) => {
+    if (!isTrustedMessageOrigin(event.origin)) {
+        console.warn('[ColaView] dropped message from untrusted origin:', event.origin);
+        return;
+    }
     const data = event.data;
     switch (data.type) {
         case 'init': {

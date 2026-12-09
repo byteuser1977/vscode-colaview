@@ -2,6 +2,7 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
+import * as crypto from 'crypto';
 import { ThemeManager } from '../themes/theme-manager';
 import { exportHTML, exportStandaloneHTML } from '../export/html-exporter';
 import { exportPDF, exportSlidesPDF } from '../export/pdf-exporter';
@@ -16,12 +17,8 @@ import { openPresentWindow } from '../present/presenter';
 type PreviewMode = 'document' | 'slides';
 
 function getNonce(): string {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    let result = '';
-    for (let i = 0; i < 32; i++) {
-        result += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return result;
+    // CSP nonce 必须不可预测：Math.random 非加密安全，改用 randomBytes。
+    return crypto.randomBytes(16).toString('hex');
 }
 
 function getTopVisibleLine(editor: vscode.TextEditor): number | undefined {
@@ -44,8 +41,12 @@ export class PreviewManager {
     private currentUri: vscode.Uri | null = null;
     private debounceTimer: NodeJS.Timeout | null = null;
     private disposables: vscode.Disposable[] = [];
+    /** 面板级监听器（onDidDispose / onDidReceiveMessage / 文档变更）：面板关闭时整体释放。 */
+    private panelDisposables: vscode.Disposable[] = [];
     private pendingDocument: vscode.TextDocument | null = null;
-    private exportResolve: ((html: string) => void) | null = null;
+    /** 导出 HTML 请求序号：结果按序号匹配，防止并发导出互相覆盖 resolve。 */
+    private exportSeq = 0;
+    private exportResolve: { seq: number; resolve: (html: string) => void } | null = null;
     private editorScrollDelay = Date.now();
     /** 当前面板处于文档模式还是幻灯片模式。 */
     private mode: PreviewMode = 'document';
@@ -185,10 +186,26 @@ export class PreviewManager {
             );
 
             this.panel.webview.html = this.buildWebViewHTML();
-            this.panel.onDidDispose(() => { this.panel = null; }, null, this.disposables);
+            this.panel.onDidDispose(() => {
+                this.panel = null;
+                this.currentUri = null;
+                this.pendingDocument = null;
+                this.mode = 'document';
+                // 悬挂的导出请求直接失败，防止 resolve 指向已销毁的面板。
+                if (this.exportResolve) {
+                    this.exportResolve.resolve('');
+                    this.exportResolve = null;
+                }
+                if (this.debounceTimer) {
+                    clearTimeout(this.debounceTimer);
+                    this.debounceTimer = null;
+                }
+                this.disposePanelListeners();
+            }, null, this.panelDisposables);
 
             this.panel.webview.onDidReceiveMessage(async (msg: { type: string; html?: string; message?: string; name?: string; scrollPercent?: number; mode?: string }) => {
-                switch (msg.type) {
+                try {
+                    switch (msg.type) {
                     case 'ready': {
                         const theme = ThemeManager.getCurrentTheme();
                         const markdown = this.pendingDocument ? await this.previewMarkdown(this.pendingDocument) : '';
@@ -212,7 +229,7 @@ export class PreviewManager {
                     }
                     case 'exportHTMLResult': {
                         if (this.exportResolve) {
-                            this.exportResolve(msg.html || '');
+                            this.exportResolve.resolve(msg.html || '');
                             this.exportResolve = null;
                         }
                         break;
@@ -268,16 +285,23 @@ export class PreviewManager {
                         break;
                     }
                     case 'scrollSync': {
-                        if (msg.scrollPercent !== undefined) {
-                            this.handleScrollSync({ scrollPercent: msg.scrollPercent });
+                        // 入口校验有限性并 clamp 到 [0,1]：异常值（NaN 等）进入
+                        // vscode.Range 会抛错，且该回调没有任何 catch。
+                        const percent = Number(msg.scrollPercent);
+                        if (Number.isFinite(percent)) {
+                            this.handleScrollSync({ scrollPercent: Math.max(0, Math.min(1, percent)) });
                         }
                         break;
                     }
                 }
-            }, null, this.disposables);
+                } catch (e) {
+                    console.error('[ColaView] webview message handler error:', e);
+                }
+            }, null, this.panelDisposables);
 
             this.pendingDocument = editor.document;
 
+            // 文档变更防抖监听与面板同生命周期：关闭面板即释放，避免随开关注册数线性增长。
             vscode.workspace.onDidChangeTextDocument(e => {
                 if (e.document.uri.toString() === this.currentUri?.toString()) {
                     if (this.debounceTimer) clearTimeout(this.debounceTimer);
@@ -285,8 +309,16 @@ export class PreviewManager {
                         void this.updatePreview(e.document);
                     }, 150);
                 }
-            }, null, this.disposables);
+            }, null, this.panelDisposables);
         }
+    }
+
+    /** 释放全部面板级监听器（onDidDispose 回调内也会调用）。 */
+    private disposePanelListeners(): void {
+        for (const d of this.panelDisposables) {
+            try { d.dispose(); } catch { /* ignore */ }
+        }
+        this.panelDisposables = [];
     }
 
     private async handleExportHTML(): Promise<void> {
@@ -586,15 +618,23 @@ export class PreviewManager {
         if (!this.panel) {
             throw new Error('No preview panel is open. Please open a preview first.');
         }
+        // 单槽 + 序号匹配：上一笔未完成的请求直接置空（拿空串走统一警告），
+        // 防止并发导出覆盖前一个 resolve 造成 30s 悬挂与误报。
+        if (this.exportResolve) {
+            this.exportResolve.resolve('');
+            this.exportResolve = null;
+        }
+        const seq = ++this.exportSeq;
         const html = await new Promise<string>((resolve) => {
-            this.exportResolve = resolve;
+            this.exportResolve = { seq, resolve };
             const title = this.currentUri
                 ? path.basename(this.currentUri.fsPath, '.md')
                 : undefined;
             this.panel!.webview.postMessage({ type: 'exportHTML', title });
             setTimeout(() => {
-                if (this.exportResolve) {
-                    this.exportResolve('');
+                // 超时只结算仍占用槽位的请求，不碰后继请求。
+                if (this.exportResolve && this.exportResolve.seq === seq) {
+                    this.exportResolve.resolve('');
                     this.exportResolve = null;
                 }
             }, 30000);
@@ -788,6 +828,8 @@ export class PreviewManager {
     }
 
     dispose(): void {
+        this.disposePanelListeners();
+        if (this.debounceTimer) clearTimeout(this.debounceTimer);
         this.panel?.dispose();
         this.disposables.forEach(d => d.dispose());
     }

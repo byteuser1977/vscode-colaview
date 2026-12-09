@@ -5,7 +5,8 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import * as os from 'os';
 import * as fs from 'fs';
-import { exec } from 'child_process';
+import * as crypto from 'crypto';
+import { execFile, spawn } from 'child_process';
 
 const PRESENT_DIR = path.join(os.tmpdir(), 'colaview-present');
 const MAX_KEPT_FILES = 8;
@@ -46,13 +47,18 @@ function prunePresentDir(keep: string): void {
  */
 function openWithShell(filePath: string): Promise<void> {
     return new Promise((resolve, reject) => {
-        const command =
-            process.platform === 'win32'
-                ? `start "" "${filePath}"`
-                : process.platform === 'darwin'
-                    ? `open "${filePath}"`
-                    : `xdg-open "${filePath}"`;
-        exec(command, { timeout: 15000 }, (err) => (err ? reject(err) : resolve()));
+        // 参数以数组传入、不经 shell 拼接：文件名里的引号/$(...)/反引号只会被
+        // 当作路径字符，不会再被 shell 解释成命令（防注入）。
+        if (process.platform === 'win32') {
+            // `start` 是 cmd 内建命令，必须经 cmd.exe；空参数占位窗口标题，
+            // 参数转义由 Node 的 spawn 完成（默认对含空格参数加引号）。
+            const child = spawn('cmd.exe', ['/c', 'start', '', filePath], { timeout: 15000 });
+            child.on('error', reject);
+            child.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`start exited with ${code}`))));
+            return;
+        }
+        const launcher = process.platform === 'darwin' ? 'open' : 'xdg-open';
+        execFile(launcher, [filePath], { timeout: 15000 }, (err) => (err ? reject(err) : resolve()));
     });
 }
 
@@ -63,7 +69,8 @@ function openWithShell(filePath: string): Promise<void> {
  */
 export async function openPresentWindow(title: string, html: string): Promise<void> {
     fs.mkdirSync(PRESENT_DIR, { recursive: true });
-    const name = `${safeFilename(title)}-${Date.now()}.html`;
+    // 文件名带随机后缀：固定格式（标题+时间戳）在多用户机器上可被预判抢读。
+    const name = `${safeFilename(title)}-${Date.now()}-${crypto.randomBytes(6).toString('hex')}.html`;
     const filePath = path.join(PRESENT_DIR, name);
     fs.writeFileSync(filePath, html, 'utf-8');
     prunePresentDir(name);
