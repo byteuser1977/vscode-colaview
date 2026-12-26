@@ -175,10 +175,11 @@
     "esbuild-base": "node esbuild.js",
     "build": "node esbuild.js",
     "watch": "node esbuild.js --watch",
-    "pretest": "npm run build",
-    "test": "node ./out/test/runTest.js",
-    "package": "vsce package",
-    "postinstall": "patch-package"
+    "clean": "node -e \"const fs=require('fs');fs.rmSync('out',{recursive:true,force:true});fs.rmSync('out-test',{recursive:true,force:true})\"",
+    "build:test": "tsc -p tsconfig.test.json",
+    "pretest": "npm run build:test",
+    "test": "node ./out-test/test/runTest.js",
+    "package": "vsce package"
   },
   "dependencies": {
     "@bytechain.cn/colamd": "2.8.2",
@@ -193,13 +194,14 @@
   },
   "devDependencies": {
     "@types/katex": "^0.16.8",
+    "@types/mocha": "^10.0.10",
     "@types/node": "^20.0.0",
     "@types/vscode": "^1.85.0",
     "@vscode/test-electron": "^2.4.0",
     "@vscode/vsce": "^3.0.0",
     "esbuild": "^0.28.0",
     "eslint": "^9.0.0",
-    "patch-package": "^8.0.1",
+    "mocha": "^12.0.3",
     "typescript": "^5.7.0"
   }
 }

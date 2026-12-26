@@ -1,8 +1,11 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "rootDir": "."
+    "outDir": "./out-test",
+    "rootDir": ".",
+    "declaration": false,
+    "sourceMap": false
   },
-  "include": ["test/**/*.ts"],
-  "exclude": ["node_modules", "out"]
+  "include": ["test/**/*.ts", "src/export/css-collector.ts"],
+  "exclude": ["node_modules", "out", "out-test"]
 }

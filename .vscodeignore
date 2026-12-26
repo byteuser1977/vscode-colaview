@@ -3,7 +3,9 @@
 src/**
 test/**
 tsconfig.json
+tsconfig.test.json
 esbuild.js
+out-test/**
 debug-load.js
 node_modules/**
 !node_modules/puppeteer-core/**

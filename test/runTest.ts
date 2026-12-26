@@ -8,7 +8,7 @@ export function run(): Promise<void> {
         color: true,
     });
 
-    const testsRoot = path.resolve(__dirname, '..');
+    const testsRoot = __dirname;
 
     return new Promise((resolve, reject) => {
         mocha.addFile(path.resolve(testsRoot, 'suite', 'markdown-parser.test.js'));
@@ -26,5 +26,12 @@ export function run(): Promise<void> {
         } catch (err) {
             reject(err);
         }
+    });
+}
+
+if (require.main === module) {
+    run().catch(err => {
+        console.error(err);
+        process.exit(1);
     });
 }

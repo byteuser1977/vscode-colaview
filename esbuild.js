@@ -33,18 +33,47 @@ const webviewOpts = {
     logLevel: 'info',
 };
 
+// 资源源文件路径：watch 模式下监听这些路径，变化时重新复制到 out/
+const RESOURCE_SOURCES = [
+    'src/preview/webview/index.html',
+    'src/themes/built-in',
+    'src/slides/slides.css',
+];
+
 async function build() {
     if (isWatch) {
+        copyResources();
         const ctx1 = await esbuild.context(extensionOpts);
         const ctx2 = await esbuild.context(webviewOpts);
         await Promise.all([ctx1.watch(), ctx2.watch()]);
+        watchResources();
         console.log('Watching for changes...');
     } else {
+        // 构建前清空 out/，避免旧的 tsc 产物（out/src、out/test 等）残留并被一起打包
+        fs.rmSync('out', { recursive: true, force: true });
         await Promise.all([
             esbuild.build(extensionOpts),
             esbuild.build(webviewOpts),
         ]);
         copyResources();
+    }
+}
+
+/**
+ * 监听资源源文件变化并重新复制（watch 模式）
+ */
+function watchResources() {
+    for (const src of RESOURCE_SOURCES) {
+        if (!fs.existsSync(src)) continue;
+        const recursive = fs.statSync(src).isDirectory();
+        fs.watch(src, { recursive }, () => {
+            try {
+                copyResources();
+                console.log(`Resources re-copied (changed: ${src})`);
+            } catch (err) {
+                console.error('Failed to copy resources:', err);
+            }
+        });
     }
 }
 
