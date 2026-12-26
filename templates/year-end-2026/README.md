@@ -1,157 +1,166 @@
-# 2026 年终述职模板体系 · 适配说明与校验清单
+# 2026 Year-End Review Template System · Adaptation Guide and Compliance Checklist
 
-> 随 **ColaView MD v0.5.0** 发布　|　模板体系版本：**v1.0（2026-12-26）**
-> 年度主题：**丙午奔腾 · 岁末交卷**　|　内置主题标识：`year-end-2026`
-> 设计范式：[design.md](./design.md)（与主题 CSS、模板同源）
+> Released with **ColaView MD v0.5.0** | Template system version: **v1.0 (2026-12-26)**
+> Annual theme: **Gallop Through 2026 · Deliver the Year's Work** | Built-in theme ID: `year-end-2026`
+> Design paradigm: [design.md](./design.md) (same source as the theme CSS and templates)
 
 ---
 
-## 一、这套模板是什么
+## 1. What This Is
 
-围绕 2026 年终（丙午马年岁末）设计的一整套**会议纪要 + 述职报告 + 述职 PPT** 模板，覆盖个人、主管、负责人三个岗位层级，统一使用内置主题 `year-end-2026`（宣纸米白底、墨色宋体正文、黑体标题、朱砂点缀），在 ColaView MD 中一份 Markdown 即可完成预览、全屏放映与 PDF / Word / PPTX 导出。
+A complete set of **meeting minutes + performance review reports + review decks** templates designed for the 2026 year-end review season (Bingwu, Year of the Fire Horse). It covers three levels — individual contributor, manager and head of function — and uses the built-in theme `year-end-2026` (rice-paper surface, ink serif body, bold sans headings, cinnabar accents). In ColaView MD, one Markdown file is enough to preview, present full-screen and export to PDF / Word / PPTX.
 
-### 目录结构
+### Directory Layout
 
 ```
 templates/year-end-2026/
-├── design.md                              # 设计范式（主题、令牌、字体、版式、内容框架、Do/Don't、验收）
-├── README.md                              # 本文件：使用方法、填充规范、Trae 代码马拉松校验清单
-├── minutes/                               # 年终会议纪要（Markdown）
-│   ├── 年终总结会纪要.md                  # 公司 / 部门年度总结暨 2027 部署会
-│   ├── 述职评议会纪要.md                  # 年度述职评审会（含评议规则、逐人摘要、等级汇总）
-│   └── 年度复盘会纪要.md                  # 管理层经营复盘暨 2027 战略共创会
-├── report/                                # 年终述职报告（Markdown）
-│   ├── 年终述职报告-个人版.md             # 基层 / 骨干员工
-│   ├── 年终述职报告-主管版.md             # 主管 / 中层管理者
-│   └── 年终述职报告-负责人版.md           # 业务 / 职能负责人、高层
-└── slides/                                # 年终述职 PPT（ColaMD deck Markdown）
-    ├── 年终述职PPT-个人版.slides.md       # 11 页
-    ├── 年终述职PPT-主管版.slides.md       # 12 页
-    └── 年终述职PPT-负责人版.slides.md     # 13 页
+├── design.md                                       # Design paradigm (theme, tokens, type, layouts, content, Do/Don't, acceptance)
+├── README.md                                       # This file: usage, filling rules, Trae Code Marathon checklist
+├── minutes/                                        # Annual meeting minutes (Markdown)
+│   ├── annual-summary-meeting-minutes.md           # Company / department annual summary & 2027 deployment
+│   ├── performance-review-meeting-minutes.md       # Annual review meeting (rules, per-presenter summary, grades)
+│   └── annual-retrospective-meeting-minutes.md     # Leadership business retrospective & 2027 strategy workshop
+├── report/                                         # Review reports and work summaries (Markdown)
+│   ├── year-end-review-report-individual.md        # Individual contributors / key staff
+│   ├── year-end-review-report-manager.md           # Supervisors / middle managers
+│   ├── year-end-review-report-head.md              # Business / function heads, senior executives
+│   ├── annual-work-summary-template.md             # General annual work summary template (all roles)
+│   └── annual-work-summary-example.md              # Filled example following the template
+└── slides/                                         # Year-end review decks (ColaMD deck Markdown)
+    ├── year-end-review-deck-individual.slides.md   # 11 pages
+    ├── year-end-review-deck-manager.slides.md      # 12 pages
+    └── year-end-review-deck-head.slides.md         # 13 pages
 ```
 
-### 选型矩阵
+### Selection Matrix
 
-| 你的角色 | 交付物 | 选用文件 |
+| Your role | Deliverable | Files to use |
 |---|---|---|
-| 基层 / 骨干员工 | 述职报告 + 述职 PPT | `report/年终述职报告-个人版.md` + `slides/年终述职PPT-个人版.slides.md` |
-| 主管 / 中层 | 述职报告 + 述职 PPT | `report/年终述职报告-主管版.md` + `slides/年终述职PPT-主管版.slides.md` |
-| 负责人 / 高层 | 述职报告 + 述职 PPT | `report/年终述职报告-负责人版.md` + `slides/年终述职PPT-负责人版.slides.md` |
-| 会议组织者 / 记录人 | 会议纪要 | `minutes/` 下按会议类型三选一 |
-| 述职评审组 | 评议规则 + 结果归档 | `minutes/述职评议会纪要.md` |
+| Individual contributor / key staff | Review report + review deck | `report/year-end-review-report-individual.md` + `slides/year-end-review-deck-individual.slides.md` |
+| Manager / middle management | Review report + review deck | `report/year-end-review-report-manager.md` + `slides/year-end-review-deck-manager.slides.md` |
+| Head / senior executive | Review report + review deck | `report/year-end-review-report-head.md` + `slides/year-end-review-deck-head.slides.md` |
+| Any role | Annual work summary | `report/annual-work-summary-template.md` (see `report/annual-work-summary-example.md`) |
+| Meeting organizer / recorder | Meeting minutes | Pick one from `minutes/` by meeting type |
+| Review panel | Review rules + result archive | `minutes/performance-review-meeting-minutes.md` |
 
 ---
 
-## 二、使用方法
+## 2. How to Use
 
-### 1. 启用 2026 年终主题
+### 1. Enable the Year-end 2026 Theme
 
-在 VS Code 设置中把主题设为 `year-end-2026`，或在预览面板内右键 → **主题 ▸ 内置 · 亮色 ▸ Year-end 2026**：
+Set the theme to `year-end-2026` in VS Code settings, or right-click the preview panel → **Theme ▸ Built-in · Light ▸ Year-end 2026**:
 
 ```json
 { "colaview.theme": "year-end-2026" }
 ```
 
-主题 CSS 位于 `src/themes/built-in/year-end-2026.css`，幻灯片令牌位于 `src/slides/slides.css` 的 `body.theme-year-end-2026`，设计依据见 [design.md](./design.md)。
+The theme CSS lives in `src/themes/built-in/year-end-2026.css`; the slide tokens live in `src/slides/slides.css` under `body.theme-year-end-2026`. The design rationale is in [design.md](./design.md).
 
-### 2. 使用会议纪要 / 述职报告（Markdown）
+### 2. Use the Minutes / Review Reports (Markdown)
 
-1. 复制对应模板到你的工作目录并重命名（如 `2026年度述职报告-张三.md`）。
-2. `Ctrl+Alt+V` 打开预览，按模板中的「填写提示」替换全部 `【】` 占位符。
-3. 删除所有「填写提示」引用块后定稿。
-4. 右键导出：**Export to PDF**（A4 打印版）或 **Export to Word**（`.docx` 编辑版）。
+1. Copy the template to your working directory and rename it (e.g. `2026-review-report-jane-doe.md`).
+2. Press `Ctrl+Alt+V` to open the preview and replace every `[...]` placeholder following the "How to fill" notes.
+3. Delete all "How to fill" quote blocks before finalizing.
+4. Right-click to export: **Export to PDF** (A4 print) or **Export to Word** (`.docx`).
 
-### 3. 使用述职 PPT（`.slides.md`）
+### 3. Use the Review Decks (`.slides.md`)
 
-1. 复制对应 `.slides.md` 文件到工作目录。
-2. `Ctrl+Alt+S` 打开幻灯片预览；右键 → **Present (Fullscreen)** 全屏放映（←/→ 翻页、`F` 全屏）。
-3. 右键导出：**Export to PDF**（1920×1080 幻灯片 PDF）或 **Export to PPTX**（原生 PowerPoint）。
-4. 如需命令行校验或导出，可用 ColaMD-themes CLI：
+1. Copy the `.slides.md` file to your working directory.
+2. Press `Ctrl+Alt+S` to open the slide preview; right-click → **Present (Fullscreen)** (←/→ to navigate, `F` for fullscreen).
+3. Right-click to export: **Export to PDF** (1920×1080 slide PDF) or **Export to PPTX** (native PowerPoint).
+4. For command-line validation or export, use the ColaMD-themes CLI:
 
 ```bash
-# 校验 deck 指令与版式契约（SLIDES-01…08）
-colamd-themes validate 年终述职PPT-个人版.slides.md
-# 导出 16:9 幻灯片 PDF（内嵌 PDF-01…05 检查）
-colamd-themes export-slides 年终述职PPT-个人版.slides.md -t src/themes/built-in/year-end-2026.css
+# Validate deck directives and layout contracts (SLIDES-01…08)
+colamd-themes validate year-end-review-deck-individual.slides.md
+# Export a 16:9 slide PDF (includes PDF-01…05 checks)
+colamd-themes export-slides year-end-review-deck-individual.slides.md -t src/themes/built-in/year-end-2026.css
 ```
 
-### 4. deck 语法要点（改模板前先看）
+### 4. Deck Syntax Essentials (Read Before Editing)
 
-- 顶部 `<!-- deck ... -->` 只写一次，字段只用 `brand / title / meta`（可选 `logo`）；其后**直接写封面内容，不要紧跟 `---`**。
-- 每页以 `---` 分隔，页首写 `<!-- slide: <版式>` + 可选 `kicker / label / chapter`；页头块必须在该页第一个内容之前。
-- 版式与内容形状一一对应：数字用 `kpi` / `stat`，日期用 `timeline`，有序步骤用 `agenda` / `steps`，并列条目用 `matrix`，双栏用 `two-col`，整页表格用 `table`，图 / Mermaid 用 `figure`，金句用 `quote`，收尾行动用 `closing`。
-- `timeline` 至少两项带年份（如 `**2026 年 Q1**`）；`kpi` 的 `**…**` 必须以数字 / 单位开头；`agenda` / `steps` 用有序列表，其余列表版式用无序列表。
-- 版式项数契约：`agenda` 3–6、`kpi` 2–6、`timeline` 3–6、`steps` 3–5、`matrix` 3–8、`closing` 2–8；超出先删文案或拆页（`label: 标题（续）`），不压字号。
-- 不在页内写 `slide-css` 覆盖主题令牌；样式统一由 `year-end-2026` 主题与 `design.md` 管理。
+- Write the `<!-- deck ... -->` block once at the top; use only `brand / title / meta` (optional `logo`); write the cover content right after it, **with no `---` in between**.
+- Separate pages with `---`; open each page with `<!-- slide: <layout>` plus optional `kicker / label / chapter`; the header block must come before the page's first content.
+- Match layout to content shape: numbers → `kpi` / `stat`; dates → `timeline`; ordered steps → `agenda` / `steps`; parallel items → `matrix`; two columns → `two-col`; a full-page table → `table`; image / Mermaid → `figure`; quote → `quote`; closing actions → `closing`.
+- At least two `timeline` items must carry a year (e.g. `**2026-01** Q1 — …`); `**…**` in `kpi` items must start with a number / unit; `agenda` / `steps` use ordered lists, the other list layouts use unordered lists.
+- Item-count contracts: `agenda` 3–6, `kpi` 2–6, `timeline` 3–6, `steps` 3–5, `matrix` 3–8, `closing` 2–8. When over capacity, cut copy or split the page (`label: Title (cont.)`) rather than shrinking type.
+- Do not override theme tokens with `slide-css` inside pages; styling is governed by the `year-end-2026` theme and `design.md`.
 
 ---
 
-## 三、内容填充规范
+## 3. Content Filling Rules
 
-### 3.1 通用约定
+### 3.1 General Conventions
 
-| 规则 | 说明 |
+| Rule | Explanation |
 |---|---|
-| 占位符 | `【】` 内写示例或待填项；正式提交前必须全部替换，无残留 `【】` |
-| 提示块 | 以 `> **填写提示**` 开头的引用块仅作指导，定稿前整段删除 |
-| 结论先行 | 每份材料、每一页先写结论（标题即结论），再写论据与数据 |
-| 数据口径 | 所有数字写清统计范围、计算公式、时间区间与对比基准；不确定的判断标「定性判断」 |
-| 单位与数字 | 百分比、金额、人数带单位；同一份材料小数位一致（金额两位、比率一位或整数） |
-| 脱敏 | 可分发模板不写未脱敏的客户名、个人信息、薪酬数据 |
-| 中文排版 | 中文引号「」、书名号《》、全角标点；中英文之间留一个空格；不混用 emoji |
+| Placeholders | `[...]` holds an example or a to-fill item; replace every placeholder before submitting; no `[...]` may remain |
+| Hint blocks | Quote blocks starting with `> **How to fill**` are guidance only; delete the whole block before finalizing |
+| Conclusion first | Start each document and each page with the conclusion (the title is the conclusion), then the evidence and data |
+| Data definitions | Every number states its scope, formula, time range and comparison basis; judgments without data are labelled "qualitative" |
+| Units and digits | Percentages, amounts and headcounts carry units; decimal places stay consistent within a document (two for amounts, one or integer for ratios) |
+| Redaction | Shareable templates contain no unredacted customer names, personal data or compensation figures |
+| Typography | Use consistent punctuation and spacing; no emoji; keep terminology consistent across documents |
 
-### 3.2 会议纪要
+### 3.2 Meeting Minutes
 
-- 统一八段式：会议信息 → 会议议程 → 核心结论 → 议题纪要 → 决议与行动项 → 风险与待决 → 下次会议安排 → 附件与归档。
-- 决议四要素缺一不可：**编号、责任人、完成时限、验收标准**；缺任一要素的条目只能进「待决事项」。
-- 状态只用：`未开始 / 进行中 / 已完成 / 已延期`；延期写原因与新时限。
-- 纪要编号 `YE2026-<场次序号>`；密级与分发范围必填；签发人 / 日期在归档前补齐。
+- Shared eight-section structure: Meeting information → Agenda → Executive summary → Discussion notes → Decisions and action items → Risks and pending decisions → Next meeting → Attachments and filing.
+- A decision needs all four elements: **ID, owner, due date, acceptance criteria**. An item missing any element belongs only in "pending decisions".
+- Status values: `Not started / In progress / Done / Delayed`; delayed items state the reason and new due date.
+- Minutes number `YE2026-<session no.>`; confidentiality and distribution are mandatory; approver / date are completed before filing.
 
-### 3.3 述职报告
+### 3.3 Review Reports
 
-- 结构：述职人信息 → 年度概览（年度关键词 + 一句话结论）→ 目标达成表 → 重点成果（STAR，3–5 项）→ 复盘与反思（含根因表）→ 2027 规划与所需支持 → 附录（数据口径）。
-- 每项成果必须回答：背景、任务、我的行动、量化结果；突出个人 / 团队的可归因贡献。
-- 反思写到根因与可验收的改进动作，不写空泛表态；2027 目标要有里程碑与验收标准。
-- 篇幅参考：个人版 1200–1800 字，主管版 1800–2600 字，负责人版 2200–3200 字。
+- Structure: Presenter information → Year in brief (keywords + one-sentence summary) → Goal attainment table → Key achievements (STAR, 3–5) → Reflection (including root-cause table) → 2027 plan and support needed → Appendix (data definitions).
+- Every achievement answers: situation, task, my action, quantified result; make the attributable contribution of the individual / team explicit.
+- Reflection goes down to root cause and verifiable improvement actions, not empty statements; 2027 goals need milestones and acceptance criteria.
+- Suggested length: individual 1,200–1,800 words; manager 1,800–2,600 words; head 2,200–3,200 words.
 
-### 3.4 述职 PPT
+### 3.4 Annual Work Summary
 
-- 单页约 ≤14 行、每行 ≤46 个汉字；超容量先删文案或拆页，不压字号。
-- `cover` 开场、`closing` 收尾；避免连续 3 页同一版式；每 3–4 页用 `section` 呼吸页。
-- `chapter` 是跨页稳定的栏目标签，`kicker` 是本页独有钩子短句，二者不互相翻译。
-- 标题即结论（如「交付周期缩短 35%」），不要写「交付情况」这类无信息量标题。
-- 数据页保留来源与口径脚注（可写在页面导语或备注中，不放正文堆叠）。
+- Structure: Basic information → Year in brief → Goal attainment table → Key work and results (3 results, Situation—Action—Result) → Gaps and improvements → Lessons captured and capability growth → 2027 work plan → Appendix.
+- Overall attainment = weighted average of goal attainment rates; show the calculation note.
+- Suggested length: 1,200–1,800 words; `report/annual-work-summary-example.md` is a fully filled reference.
+
+### 3.5 Review Decks
+
+- About ≤14 lines per page and ≤46 characters per line; when over capacity, cut copy or split the page rather than shrinking type.
+- `cover` opens and `closing` closes; avoid 3 consecutive pages with the same layout; insert a `section` breather every 3–4 pages.
+- `chapter` is a stable cross-page section label; `kicker` is a one-off hook for the page; do not translate one into the other.
+- Make the title the conclusion (e.g. "Delivery cycle cut by 35%"), not a content-free label like "Delivery status".
+- Keep source and definition footnotes for data pages (in the page lead or speaker notes; do not stack them in the body).
 
 ---
 
-## 四、与 Trae 代码马拉松需求的对应校验清单
+## 4. Compliance Checklist Against Trae Code Marathon Requirements
 
-> 合规基线：以本次任务给出的 6 条要求作为 Trae 代码马拉松需求规范逐条复核（已与需求方确认）。状态为本次发布时的实际校验结果。
+> Compliance baseline: the 6 requirements given in this task are used as the Trae Code Marathon requirement specification for item-by-item review (confirmed with the requester). Status reflects the actual checks at release time.
 
-| 需求 | 需求要点 | 设计落点 | 校验方法与证据 | 状态 |
+| Requirement | Key points | Design implementation | Verification method and evidence | Status |
 |---|---|---|---|---|
-| **1. 核心设计主题** | 围绕 2026 年终最新主题元素完成整体视觉与内容框架设计 | 丙午马年岁末「丙午奔腾 · 岁末交卷」：宣纸米白 `#f6f1e6` + 墨色 `#1f1b18` + 朱砂 `#b02a1f` + 鎏金高亮 `#f2d8a0`；黑体标题 + 宋体正文 + 等宽 kicker；叙事弧 Hook→Core→Shift→Takeaway | `design.md` §1–§4；`colamd-themes validate src/themes/built-in/year-end-2026.css` → `ok: true`（仅 `SL-01 / SL-02` 身份项豁免）；对比度：正文 15.2:1、次要 6.9:1、弱化 4.4:1、朱砂 5.8:1 | 通过 |
-| **2. 交付产物** | 设计一套完整的年终会议纪要模板体系 | `minutes/` 三套：年终总结会纪要、述职评议会纪要、年度复盘会纪要；统一八段式 + 决议四要素 + 风险待决 + 归档 | 目录清单见本文 §1；三份纪要均含会议信息、议程、核心结论、议题纪要、决议与行动项、风险与待决、下次会议、附件归档 | 通过 |
-| **3. 覆盖内容形态** | 同步适配 Markdown 年终述职报告、年终述职 PPT 两类标准交付物 | `report/` 三份 Markdown 述职报告；`slides/` 三份 `.slides.md` deck（11 / 12 / 13 页），分别覆盖个人、主管、负责人 | `colamd-themes validate` 三份 deck 均 `ok: true`、`issues: []`（`SLIDES-01…08` 零违规）；报告结构对照 `design.md` §5.2 | 通过 |
-| **4. 合规校验** | 所有设计产出严格复核 Trae 代码马拉松需求规范，完全符合要求 | 主题 CSS 按 ColaMD 2.8 契约编写；deck 按 ColaMD 2.8.3 版式契约编写；设计范式写入 `design.md` 并机器可读声明身份项豁免 | 主题校验 `ok: true`；三份 deck 校验 `issues: []`；需求 1–6 与本清单逐条对应，无未关闭项 | 通过 |
-| **5. 质量标准** | 可直接复用、结构逻辑清晰、视觉风格统一、满足不同岗位层级述职场景 | 模板全部带 `【】` 占位符与填写提示；三层级共用同一套 `design.md` 令牌与叙事弧；岗位层级差异矩阵（`design.md` §5.4）明确各层级叙事重心、数据口径、篇幅与版式序列 | `design.md` §5.4；模板选型矩阵见本文 §1；三份报告 / 三份 deck 结构一致、仅层级侧重不同；主题在文档与幻灯片共用同一套色彩与字体 | 通过 |
-| **6. 验证要求** | 输出适配说明文档，明确各模板使用方法、内容填充规范与对应校验清单 | 本文件：使用方法（§2）、内容填充规范（§3）、需求对应校验清单（§4）、发布前自检（§5）；配套 `design.md` 验收清单 D-01…D-08 | 本文档章节齐全并与实际文件一一对应；`design.md` 验收清单可复跑 | 通过 |
+| **1. Core design theme** | Build the overall visual and content framework around the latest 2026 year-end theme elements | Bingwu (Fire Horse) year-end concept "Gallop Through 2026 · Deliver the Year's Work": rice-paper `#f6f1e6` + ink `#1f1b18` + cinnabar `#b02a1f` + gold highlight `#f2d8a0`; sans headings + serif body + mono kickers; narrative arc Hook → Core → Shift → Takeaway | `design.md` §1–§4; `colamd-themes validate src/themes/built-in/year-end-2026.css` → `ok: true` (only `SL-01 / SL-02` identity waivers); contrast: body 15.2:1, secondary 6.9:1, muted 4.4:1, cinnabar 5.8:1 | Passed |
+| **2. Deliverable** | Design a complete annual meeting minutes template system | `minutes/` three templates: annual summary, performance review, annual retrospective; shared eight-section structure + four decision elements + risks / pending decisions + filing | Directory list in §1 of this file; all three minutes include meeting information, agenda, executive summary, discussion notes, decisions and action items, risks and pending decisions, next meeting, attachments and filing | Passed |
+| **3. Content formats** | Adapt both Markdown year-end review reports and year-end review decks | `report/` three Markdown review reports (+ general work summary template and example); `slides/` three `.slides.md` decks (11 / 12 / 13 pages) for individual, manager and head | `colamd-themes validate` on all three decks → `ok: true`, `issues: []` (zero `SLIDES-01…08` violations); report structure checked against `design.md` §5.2 | Passed |
+| **4. Compliance review** | All design outputs strictly reviewed against the Trae Code Marathon requirements | Theme CSS written to the ColaMD 2.8 contract; decks written to the ColaMD 2.8.3 layout contract; design paradigm recorded in `design.md` with machine-readable identity waivers | Theme validation `ok: true`; all three decks `issues: []`; requirements 1–6 mapped item by item in this checklist with no open items | Passed |
+| **5. Quality standard** | Directly reusable, clear structure, consistent visual style, suitable for different role levels | Templates carry `[...]` placeholders and filling hints; all three levels share one `design.md` token set and narrative arc; level matrix (`design.md` §5.4) defines narrative focus, data basis, length and layout sequence | `design.md` §5.4; selection matrix in §1; the three reports / decks share structure and differ only in level emphasis; documents and slides share the same colour and type system | Passed |
+| **6. Verification** | Deliver an adaptation guide stating how to use each template, content filling rules and a compliance checklist | This file: usage (§2), content filling rules (§3), requirement-by-requirement checklist (§4), pre-release self-check (§5); companion `design.md` acceptance list D-01…D-08 | All sections present and mapped one-to-one to actual files; `design.md` checklist is re-runnable | Passed |
 
 ---
 
-## 五、发布前自检清单
+## 5. Pre-Release Self-Check
 
-- [ ] 主题 `year-end-2026` 已注册：`src/themes/theme-manager.ts`（内置列表 + 类名映射）、`package.json` 枚举、`src/slides/slides.css` 令牌、`src/themes/built-in/year-end-2026.css` 四处一致。
-- [ ] `colamd-themes validate src/themes/built-in/year-end-2026.css` 返回 `ok: true`。
-- [ ] 三份 `.slides.md` 经 `colamd-themes validate` 校验无 `issues`。
-- [ ] `npm run build` 构建成功，`out/themes/built-in/year-end-2026.css` 已生成。
-- [ ] 模板内 `【】` 占位符与「填写提示」已按实际内容替换 / 删除。
-- [ ] 纪要决议条目均含责任人、完成时限、验收标准；述职报告附录写明数据口径。
-- [ ] 对外分发前完成脱敏（客户名、个人信息、薪酬数据）。
+- [ ] Theme `year-end-2026` is registered consistently in `src/themes/theme-manager.ts` (built-in list + class map), `package.json` enum, `src/slides/slides.css` tokens and `src/themes/built-in/year-end-2026.css`.
+- [ ] `colamd-themes validate src/themes/built-in/year-end-2026.css` returns `ok: true`.
+- [ ] All three `.slides.md` decks pass `colamd-themes validate` with no `issues`.
+- [ ] `npm run build` succeeds and `out/themes/built-in/year-end-2026.css` is generated.
+- [ ] `[...]` placeholders and "How to fill" blocks are replaced / removed in final documents.
+- [ ] Every decision in the minutes has an owner, due date and acceptance criteria; every report appendix states data definitions.
+- [ ] Redaction is done before external distribution (customer names, personal data, compensation figures).
 
-## 六、已知限制
+## 6. Known Limitations
 
-- 模板中的数字、姓名、部门均为示例占位，正式使用前必须替换为真实数据与口径。
-- `year-end-2026` 为亮色主题；需要深色投屏时可临时切到内置暗色主题，但模板的朱砂点缀语义仍以 `design.md` 为准。
-- 幻灯片每页按 `---` 与版式契约排版，超容量内容会被整页缩放或提示拆分，不保证自动重排为多页。
-- 主题 CSS 的 `SL-01 / SL-02`（暖调表面饱和度）为身份项豁免，已在主题文件头部与 `design.md` §2.2 说明；如后续需要严格套用通用饱和度阈值，可改用中性表面色板并重跑校验。
+- Names, departments and numbers in the templates are illustrative placeholders; replace them with real data and definitions before use.
+- `year-end-2026` is a light theme; switch to a built-in dark theme for dark-room projection if needed, while keeping the cinnabar accent semantics defined in `design.md`.
+- Slides are laid out per `---` and the layout contracts; over-capacity content is scaled to fit or flagged for splitting rather than automatically reflowed across pages.
+- The `SL-01 / SL-02` (warm surface saturation) waivers are identity items, documented in the theme file header and `design.md` §2.2; to enforce the generic saturation thresholds strictly, switch to a neutral surface palette and re-run validation.

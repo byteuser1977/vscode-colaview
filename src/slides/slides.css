@@ -141,8 +141,8 @@ body.theme-midnight {
   --slide-chrome-opacity: 0.82;
 }
 
-/* 2026 年终主题（丙午岁末）：黑体标题压阵、朱砂强调、宽边距留白，
-   与文档侧「黑体标题 + 宋体正文」保持同一套文书气质。 */
+/* Year-end 2026 theme: bold sans headings, cinnabar accents and generous margins,
+   matching the document-side "sans headings + serif body" dossier character. */
 body.theme-year-end-2026 {
   --slide-title-font: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --slide-title-weight: 700;

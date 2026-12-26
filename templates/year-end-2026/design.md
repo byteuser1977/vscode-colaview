@@ -1,185 +1,187 @@
-# 2026 年终主题设计范式（design.md）
+# 2026 Year-End Theme Design Paradigm (design.md)
 
-> 主题标识：`year-end-2026` · 中文名：**丙午岁末** · 版本：v1.0（2026-12-26）
-> 对应主题 CSS：`src/themes/built-in/year-end-2026.css`
-> 适用交付物：年终会议纪要（Markdown）· 年终述职报告（Markdown）· 年终述职 PPT（`.slides.md`）
-> 本文件是这套视觉与内容体系的唯一设计依据；主题 CSS、模板与适配说明均以本文件为准。
-
----
-
-## 1. 设计主题
-
-### 1.1 核心概念
-
-**丙午奔腾 · 岁末交卷**
-
-2026 年为丙午马年。岁末述职与年终会议，恰如一场贯穿全年的长跑在年末冲线：既有「马」的奔腾进取，也有「马拉松」的节奏、耐力与配速。设计把这两层意象收敛为三个词：
-
-| 关键词 | 视觉落点 | 内容落点 |
-|---|---|---|
-| **长跑** | 细线、宽留白、克制的节奏感 | 以时间轴、阶段里程碑讲清全年节奏 |
-| **交卷** | 朱砂红只标重点与结论 | 每页只讲一个结论，数据先行、证据可查 |
-| **新程** | 宣纸底 + 墨色字的卷轴感 | 每份材料结尾都落到 2027 的下一步行动 |
-
-### 1.2 视觉风格
-
-- **底色**：宣纸米白 `#f6f1e6`，如年终卷宗与会议纪要纸面；表面层（面板 / 表头 / 引用）保持同色相暖调，不用大面积色块。
-- **文字**：墨色 `#1f1b18` 承担正文；标题用黑体压阵，正文用宋体，形成中文公文 / 述职材料熟悉的「黑体标题 + 宋体正文」对比。
-- **点缀**：朱砂红 `#b02a1f` 只用于链接、加粗重点、编号、细线、卡片描边与 KPI 数字，不铺大面积背景。
-- **高亮**：鎏金浅色 `#f2d8a0` 仅作 `==高亮==` 的底色，提示关键句，不参与常规配色。
-- **图形**：不引入位图插画与 logo 装饰。封面靠 kicker（等宽小字）+ 大标题 + 导语 + 留白建立气质；图表统一走 Mermaid / Pele，配色随主题令牌切换。
-
-### 1.3 叙事弧（所有交付物共用）
-
-| 阶段 | 对应述职报告章节 | 对应述职 PPT 版式 | 会议纪要落点 |
-|---|---|---|---|
-| **定调 Hook** | 年度概览 / 一句话结论 | `cover` · `section` | 会议信息 · 核心结论 |
-| **结果 Core** | 目标达成 · 重点成果 | `kpi` · `table` · `matrix` | 议题纪要 · 评议结果 |
-| **复盘 Shift** | 问题反思 · 根因分析 | `two-col` · `timeline` · `quote` | 复盘结论 · 风险与待决 |
-| **收束 Takeaway** | 2027 规划 · 所需支持 | `steps` · `closing` | 决议与行动项 |
+> Theme ID: `year-end-2026` · Display name: **Year-end 2026** · Version: v1.0 (2026-12-26)
+> Theme CSS: `src/themes/built-in/year-end-2026.css`
+> Deliverables: annual meeting minutes (Markdown) · year-end performance review reports (Markdown) · year-end review decks (`.slides.md`)
+> This file is the single design source of truth for the visual and content system; the theme CSS, templates and adaptation guide follow it.
 
 ---
 
-## 2. 色彩令牌
+## 1. Design Theme
 
-### 2.1 令牌表（`:root`，ColaMD 2.8 活变量）
+### 1.1 Core Concept
 
-| 令牌 | 值 | 用途 | 对比度（对 `#f6f1e6`） |
+**Gallop Through 2026 · Deliver the Year's Work**
+
+2026 is the Bingwu year (Year of the Fire Horse). Year-end reviews and annual meetings are the finish line of a year-long marathon: the drive of the horse, and the pace, endurance and pacing of a marathon. The design distils both images into three words:
+
+| Keyword | Visual expression | Content expression |
+|---|---|---|
+| **Long run** | Fine rules, generous whitespace, measured rhythm | Explain the year's cadence with timelines and milestones |
+| **Deliver** | Cinnabar red marks only key points and conclusions | One conclusion per page; data first, evidence verifiable |
+| **New journey** | Rice-paper surface with ink-coloured type, a scroll-like feel | Every artifact ends with concrete 2027 actions |
+
+### 1.2 Visual Style
+
+- **Surface**: rice-paper `#f6f1e6`, like year-end dossiers and meeting-minutes paper; raised surfaces (panels / table headers / quotes) stay in the same warm family; no large colour blocks.
+- **Type**: ink `#1f1b18` carries body copy; headings are bold sans-serif and body text is serif, echoing the familiar "sans heading + serif body" contrast of formal Chinese reports.
+- **Accent**: cinnabar `#b02a1f` is reserved for links, bold emphasis, numbering, hairlines, card outlines and KPI numbers; never as a large background.
+- **Highlight**: pale gold `#f2d8a0` is only the background of `==highlight==`, to flag key sentences; it is not part of the regular palette.
+- **Graphics**: no bitmap illustrations or logo ornaments. The cover earns its character from an equal-width kicker + large title + lead + whitespace. Charts use Mermaid / Pele, coloured through the theme tokens.
+
+### 1.3 Narrative Arc (Shared by All Deliverables)
+
+| Stage | Review report section | Deck layout | Minutes section |
 |---|---|---|---|
-| `--seed-surface` / `--bg-color` / `--page-bg` | `#f6f1e6` | 宣纸底、页面与幻灯片底色 | — |
-| `--seed-panel` / `--code-bg` / `--blockquote-bg` / `--table-header-bg` | `#efe8da` | 行内代码、引用块、表头 | — |
-| `--seed-panel-alt` | `#e7ddca` | 次级表面 | — |
-| `--seed-ink` / `--text-color` | `#1f1b18` | 正文、标题 | 15.2 : 1（AAA） |
-| `--seed-ink-muted` / `--text-secondary` | `#5b5148` | 次要文字、导语 | 6.9 : 1（AA） |
-| `--seed-ink-dim` / `--text-muted` | `#7b6d60` | 弱化文字、标记符号 | 4.4 : 1（AA 大文本） |
-| `--seed-border` / `--border-color` | `#d0cfcc` | 分割线、表格线、卡片描边 | 中性灰，与面板明度差 0.088 |
-| `--seed-accent` / `--link-color` / `--seed-emphasis` / `--blockquote-border` | `#b02a1f` | 朱砂点缀：链接、加粗、编号、竖线 | 5.8 : 1（AA） |
-| `--code-block-bg` | `#26211d` | 代码块 / 图表底色 | — |
-| `--code-block-text` | `#f0e6d2` | 代码块 / 图表文字 | 高对比暖白 |
-| `--highlight-bg` | `#f2d8a0` | 鎏金高亮底 | 仅作底色 |
-| `--selection-bg` | `rgba(176, 42, 31, 0.18)` | 选区 | — |
-
-### 2.2 色彩约束
-
-- 朱砂只做点缀：单页面积不超过 10%，禁止作为大面积背景或整表底色。
-- 正文 / 次要 / 弱化文字保持同一暖色相轴（H≈26°–29°），只做明度递减。
-- 身份项豁免：`SL-01`、`SL-02`（宣纸底与暖色表面的饱和度高于通用范式阈值）为「丙午岁末」刻意保留的身份色，已在主题 CSS 头部声明 `/* colamd-allow: SL-01, SL-02 */`；所有文字对比度均达标，不豁免对比度规则。
-- 不新增其他饱和色；需要区分图表系列时，用同一朱砂色的明度 / 透明度阶梯，或退回墨色 + 鎏金。
+| **Hook** | Year in brief / one-sentence summary | `cover` · `section` | Meeting info · Executive summary |
+| **Core** | Goal attainment · key achievements | `kpi` · `table` · `matrix` | Discussion notes · review results |
+| **Shift** | Gaps and root causes | `two-col` · `timeline` · `quote` | Retrospective findings · risks and pending decisions |
+| **Takeaway** | 2027 plan · support needed | `steps` · `closing` | Decisions and action items |
 
 ---
 
-## 3. 字体系统
+## 2. Colour Tokens
 
-| 角色 | 字体栈 | 用法 |
-|---|---|---|
-| 正文 `--font-body` | `"Source Han Serif SC", "Noto Serif SC", "Songti SC", "SimSun", Georgia, "Times New Roman", serif` | 纪要 / 述职报告正文，行高 1.85 |
-| 标题（文档） | `"Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif`，700 | `#editor .cm-content .cm-md-atxheading*` 与 `.colamd-document h1–h6` |
-| 标题（幻灯片）`--slide-title-font` | 同标题栈（`body.theme-year-end-2026`） | 封面、章节页、页标题、KPI 大数字 |
-| 等宽 `--font-mono` / `--slide-mono` | `"JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, monospace` | 代码、kicker、页码、数据标签 |
+### 2.1 Token Table (`:root`, ColaMD 2.8 live variables)
 
-规则：
+| Token | Value | Purpose | Contrast (vs `#f6f1e6`) |
+|---|---|---|---|
+| `--seed-surface` / `--bg-color` / `--page-bg` | `#f6f1e6` | Rice-paper surface, page and slide background | — |
+| `--seed-panel` / `--code-bg` / `--blockquote-bg` / `--table-header-bg` | `#efe8da` | Inline code, blockquotes, table headers | — |
+| `--seed-panel-alt` | `#e7ddca` | Secondary surface | — |
+| `--seed-ink` / `--text-color` | `#1f1b18` | Body copy and headings | 15.2 : 1 (AAA) |
+| `--seed-ink-muted` / `--text-secondary` | `#5b5148` | Secondary text, lead paragraphs | 6.9 : 1 (AA) |
+| `--seed-ink-dim` / `--text-muted` | `#7b6d60` | Muted text, list markers | 4.4 : 1 (AA large) |
+| `--seed-border` / `--border-color` | `#d0cfcc` | Rules, table borders, card outlines | Neutral grey; lightness gap 0.088 vs panel |
+| `--seed-accent` / `--link-color` / `--seed-emphasis` / `--blockquote-border` | `#b02a1f` | Cinnabar accents: links, bold, numbering, vertical rules | 5.8 : 1 (AA) |
+| `--code-block-bg` | `#26211d` | Code blocks / diagram background | — |
+| `--code-block-text` | `#f0e6d2` | Code blocks / diagram text | High-contrast warm white |
+| `--highlight-bg` | `#f2d8a0` | Gold highlight background | Background only |
+| `--selection-bg` | `rgba(176, 42, 31, 0.18)` | Text selection | — |
 
-- 文档字号基准 16px，内容列宽 820px；不在模板里写死字号。
-- 数字统一用等宽数字（`tnum`）对齐；百分比、金额、人数必须带单位与统计口径。
-- 字体总数控制在 3 类以内（正文衬线 / 标题无衬线 / 等宽），不引入第四种字体。
-- 中文字体栈必须包含 CJK 回退并以通用字体族结尾；西文 webfont 随主题 CSS 镜像，离线自动回退。
+### 2.2 Colour Constraints
+
+- Cinnabar is an accent only: no more than 10% of any page; never a large background or a full-table fill.
+- Body, secondary and muted text stay on one warm hue axis (H ≈ 26°–29°) and step down only in lightness.
+- Identity waiver: `SL-01` and `SL-02` (surface and panel saturation above the generic paradigm threshold) are deliberately kept as the "Year-end 2026" identity colours and declared in the theme CSS header with `/* colamd-allow: SL-01, SL-02 */`. All text contrast ratios pass; contrast rules are never waived.
+- No additional saturated colours. To distinguish chart series, use lightness / alpha steps of the same cinnabar, or fall back to ink + gold.
 
 ---
 
-## 4. 版式系统（幻灯片）
+## 3. Typography
 
-### 4.1 主题幻灯片令牌（`src/slides/slides.css` → `body.theme-year-end-2026`）
-
-| 令牌 | 值 | 说明 |
+| Role | Font stack | Usage |
 |---|---|---|
-| `--slide-title-font` | 黑体栈（见 §3） | 与文档标题同一气质 |
-| `--slide-title-weight` | `700` | 黑体加粗压阵 |
-| `--slide-title-tracking` | `-0.01em` | 大标题收紧 |
-| `--slide-cover-title-size` | `6.2em` | 封面主标题 |
-| `--slide-section-title-size` | `4.6em` | 章节呼吸页 |
-| `--slide-closing-title-size` | `4em` | 收束页 |
-| `--slide-kpi-number-size` | `3.6em` | KPI 大数字 |
-| `--slide-quote-size` | `2.2em` | 金句页 |
-| `--slide-kicker-tracking` | `0.24em` | 等宽 kicker 拉开字距 |
-| `--slide-kicker-transform` | `none` | 中文 kicker 不做大写变换 |
-| `--slide-chrome-opacity` | `0.72` | 页眉页脚存在感 |
+| Body `--font-body` | `"Source Han Serif SC", "Noto Serif SC", "Songti SC", "SimSun", Georgia, "Times New Roman", serif` | Minutes and report body copy, line-height 1.85 |
+| Headings (documents) | `"Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif`, weight 700 | `#editor .cm-content .cm-md-atxheading*` and `.colamd-document h1–h6` |
+| Headings (slides) `--slide-title-font` | Same heading stack (`body.theme-year-end-2026`) | Covers, section pages, page titles, KPI numbers |
+| Mono `--font-mono` / `--slide-mono` | `"JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, monospace` | Code, kickers, page numbers, data labels |
 
-### 4.2 版式映射（15 种版式，按内容形状选择）
+Rules:
 
-| 版式 | 内容契约（项数 / 写法） | 在述职 PPT 中的用法 |
-|---|---|---|
-| `cover` | `h1` 主标题 + `h2` 副标题 + 首段导语 | 第 1 页：主题句 + 姓名 / 部门 / 日期 |
-| `section` | 一个短标题 + 一句说明 | 每 3–4 页插入一个呼吸页，切换章节 |
-| `chapter` | `#` 章节隔页标题 | 多章节大 deck 的章节隔页（个人版可不用） |
-| `statement` | 单个 `##` 主张句 | 强调一句核心判断（如「增长来自结构，不是运气」） |
-| `agenda` | 有序列表 3–6 项，`**章名** 说明` | 目录页 |
-| `kpi` | 无序列表 2–6 项，`**数字+单位** 说明` | 年度核心数据速览 |
-| `stat` | 单个无序项 `**数值** 说明` | 一个年度第一数字单独成页 |
-| `timeline` | 列表 3–6 项，`**时间** 事件`（至少两项带年份，如 `**2026 年 Q1**`） | 全年关键节点 / 里程碑 |
-| `steps` | 有序列表 3–5 项，`**步骤名** 说明` | 方法论、2027 关键举措 |
-| `matrix` | 无序列表 3–8 项，`**名称** 说明` | 重点成果 / 关键战役 / 能力矩阵 |
-| `two-col` | 两个 `##` 块 | 做对了什么 vs 还可以更好；组织能力 vs 风险合规 |
-| `figure` | 图片 / Mermaid / 表格为主体 | 架构图、流程、趋势图 |
-| `table` | 整页仅一个 Markdown 表格 | 目标达成表、评议结果表 |
-| `quote` | 引用块 + 可选署名行 | 年度金句 / 个人信条 |
-| `closing` | 2–8 项行动清单 | 2027 行动与所需支持 |
-
-### 4.3 页面节奏与信息密度
-
-- 单页上限：约 14 行、每行 46 个汉字以内；超出时先删文案或拆页（`label: 标题（续）`），不压字号。
-- 节奏：`cover` 开场、`closing` 收尾；避免连续 3 页使用同一版式；每 3–4 页用一个 `section` 呼吸。
-- `chapter`（跨页稳定的栏目标签）与 `kicker`（本页独有的钩子短句）各司其职，不互相翻译。
-- deck 顶部写一次 `<!-- deck ... -->`，字段只用 `brand / title / meta`（可选 `logo`）；其后直接写第一页内容，不紧跟 `---`。
-- 每页页头块只用 `kicker / label / chapter` 三个字段；页内不写 `slide-css` 覆盖主题令牌。
+- Document base size 16px, content column 820px; never hard-code font sizes in templates.
+- Numbers use tabular figures; percentages, amounts and headcounts always carry units and a stated definition.
+- At most 3 font families (serif body / sans heading / mono); no fourth family.
+- CJK stacks must include CJK fallbacks and end with a generic family; Latin webfonts are mirrored in the theme CSS and fall back offline.
 
 ---
 
-## 5. 内容框架
+## 4. Layout System (Slides)
 
-### 5.1 年终会议纪要（`minutes/`）
+### 4.1 Theme Slide Tokens (`src/slides/slides.css` → `body.theme-year-end-2026`)
 
-统一八段式：**会议信息 → 会议议程 → 核心结论 → 议题纪要 → 决议与行动项 → 风险与待决 → 下次会议安排 → 附件与归档**。
-
-| 模板 | 适用场景 | 必备增量 |
+| Token | Value | Notes |
 |---|---|---|
-| `minutes/年终总结会纪要.md` | 公司 / 部门年度总结暨 2027 部署会 | 年度经营与项目成果、表彰名单、2027 重点部署 |
-| `minutes/述职评议会纪要.md` | 年度述职评审会 | 评议规则与权重、逐人评议摘要、等级与改进要求 |
-| `minutes/年度复盘会纪要.md` | 管理层战略复盘 / 共创会 | 复盘四步（回顾目标 / 评估结果 / 分析原因 / 总结规律）、关键假设验证、2027 战略主题 |
+| `--slide-title-font` | Heading stack (see §3) | Same character as document headings |
+| `--slide-title-weight` | `700` | Bold sans headings |
+| `--slide-title-tracking` | `-0.01em` | Tight display titles |
+| `--slide-cover-title-size` | `6.2em` | Cover title |
+| `--slide-section-title-size` | `4.6em` | Section breather pages |
+| `--slide-closing-title-size` | `4em` | Closing page |
+| `--slide-kpi-number-size` | `3.6em` | KPI figures |
+| `--slide-quote-size` | `2.2em` | Quote pages |
+| `--slide-kicker-tracking` | `0.24em` | Wide-tracked mono kickers |
+| `--slide-kicker-transform` | `none` | No forced uppercase |
+| `--slide-chrome-opacity` | `0.72` | Subtle header / footer chrome |
 
-填写规范：
+### 4.2 Layout Mapping (15 Layouts, Chosen by Content Shape)
 
-- 每条决议必须有 **编号、责任人、完成时限、验收标准** 四要素；无责任人的条目只能进入「待决事项」。
-- 行动项状态只用：`未开始 / 进行中 / 已完成 / 已延期`；延期必须写原因与新时限。
-- 纪要编号规则：`YE2026-<场次序号>`；密级与分发范围必填。
+| Layout | Content contract (count / syntax) | Use in review decks |
+|---|---|---|
+| `cover` | `h1` title + `h2` subtitle + lead paragraph | Page 1: theme line + name / department / date |
+| `section` | One short title + one line | Insert a breather every 3–4 pages to switch chapters |
+| `chapter` | `#` chapter divider title | Chapter divider for long multi-chapter decks (optional for individual decks) |
+| `statement` | A single `##` claim | Emphasize one core judgment (e.g. "growth comes from structure, not momentum") |
+| `agenda` | Ordered list, 3–6 items, `**Section** description` | Contents page |
+| `kpi` | Unordered list, 2–6 items, `**Number+unit** description` | Headline annual numbers |
+| `stat` | A single unordered item `**Number** description` | One signature number on its own page |
+| `timeline` | List, 3–6 items, `**Time** event` (at least two items carry a year, e.g. `**2026-01** Q1 — …`) | Key moments / milestones of the year |
+| `steps` | Ordered list, 3–5 items, `**Step** description` | Methods, 2027 key initiatives |
+| `matrix` | Unordered list, 3–8 items, `**Name** description` | Key achievements / battles / capability matrix |
+| `two-col` | Two `##` blocks | What worked vs. what could be better; capability vs. risk |
+| `figure` | Image / Mermaid / table as the main body | Architecture diagrams, flows, trend charts |
+| `table` | A single Markdown table on the page | Goal attainment table, review score table |
+| `quote` | Blockquote + optional attribution line | Quote of the year / personal credo |
+| `closing` | Action list, 2–8 items | 2027 actions and support needed |
 
-### 5.2 年终述职报告（`report/`，Markdown）
+### 4.3 Pacing and Density
 
-统一结构：**述职人信息 → 年度概览（一句话结论 + 年度关键词）→ 目标达成表 → 重点成果（STAR，3–5 项）→ 复盘与反思 → 2027 规划与所需支持 → 附录（数据口径）**。
+- Page limit: about 14 lines and no more than 46 characters per line; when over capacity, cut copy or split the page (`label: Title (cont.)`) rather than shrinking type.
+- Pacing: `cover` opens, `closing` closes; avoid 3 consecutive pages with the same layout; insert a `section` breather every 3–4 pages.
+- `chapter` (a stable cross-page section label) and `kicker` (a one-off hook for this page) each do their own job; do not translate one into the other.
+- Write the `<!-- deck ... -->` block once at the top; use only `brand / title / meta` (optional `logo`). Write the first page right after it, with no `---` in between.
+- Page header blocks use only `kicker / label / chapter`; do not override theme tokens with `slide-css` inside pages.
 
-| 模板 | 适用岗位层级 | 叙事重心 | 建议篇幅 |
+---
+
+## 5. Content Framework
+
+### 5.1 Annual Meeting Minutes (`minutes/`)
+
+Shared eight-section structure: **Meeting information → Agenda → Executive summary → Discussion notes → Decisions and action items → Risks and pending decisions → Next meeting → Attachments and filing**.
+
+| Template | Use case | Required additions |
+|---|---|---|
+| `minutes/annual-summary-meeting-minutes.md` | Company / department annual summary and 2027 deployment meeting | Annual business and project results, awards list, 2027 priorities |
+| `minutes/performance-review-meeting-minutes.md` | Annual performance review meeting | Review rules and weights, per-presenter summary, grades and improvement requirements |
+| `minutes/annual-retrospective-meeting-minutes.md` | Leadership business retrospective / strategy workshop | Four-step retrospective (review goals / assess results / analyze causes / extract lessons), key-assumption validation, 2027 strategic themes |
+
+Filling rules:
+
+- Every decision must carry four elements: **ID, owner, due date, acceptance criteria**. An item missing any element belongs in "pending decisions".
+- Action status values: `Not started / In progress / Done / Delayed`; delayed items must state the reason and new due date.
+- Minutes number: `YE2026-<session no.>`; confidentiality and distribution are mandatory.
+
+### 5.2 Year-End Performance Review Reports (`report/`, Markdown)
+
+Shared structure: **Presenter information → Year in brief (one-sentence summary + keywords) → Goal attainment table → Key achievements (STAR, 3–5) → Reflection → 2027 plan and support needed → Appendix (data definitions)**.
+
+| Template | Audience | Narrative focus | Suggested length |
 |---|---|---|---|
-| `report/年终述职报告-个人版.md` | 基层 / 骨干员工 | 个人目标达成、岗位贡献、专业成长、协作 | 1200–1800 字 |
-| `report/年终述职报告-主管版.md` | 主管 / 中层管理者 | 团队经营结果、重点战役、团队建设与人才培养、跨部门协同 | 1800–2600 字 |
-| `report/年终述职报告-负责人版.md` | 业务 / 职能负责人、高层 | 经营大盘、战略解码、组织能力、风险合规、行业洞察与 2027 战略 | 2200–3200 字 |
+| `report/year-end-review-report-individual.md` | Individual contributors / key staff | Personal goal attainment, job contribution, professional growth, collaboration | 1,200–1,800 words |
+| `report/year-end-review-report-manager.md` | Supervisors / middle managers | Team business results, key battles, team building and talent, cross-functional collaboration | 1,800–2,600 words |
+| `report/year-end-review-report-head.md` | Business / function heads, senior executives | Business dashboard, strategy decoding, organizational capability, risk and compliance, industry insight, 2027 strategy | 2,200–3,200 words |
 
-### 5.3 年终述职 PPT（`slides/`，`.slides.md`）
+General annual work summary: `report/annual-work-summary-template.md` (for all roles; seven-part structure: Basic information → Year in brief → Goal attainment → Key work and results → Gaps and improvements → Lessons and capability growth → 2027 plan → Appendix). A filled example is in `report/annual-work-summary-example.md`.
 
-| 模板 | 页数 | 版式序列（示意） | 适用层级 |
+### 5.3 Year-End Review Decks (`slides/`, `.slides.md`)
+
+| Template | Pages | Layout sequence | Audience |
 |---|---|---|---|
-| `slides/年终述职PPT-个人版.slides.md` | 11 | cover → agenda → kpi → stat → section → matrix → steps → two-col → timeline → quote → closing | 基层 / 骨干员工 |
-| `slides/年终述职PPT-主管版.slides.md` | 12 | cover → agenda → kpi → section → table → matrix → timeline → two-col → steps → statement → quote → closing | 主管 / 中层 |
-| `slides/年终述职PPT-负责人版.slides.md` | 13 | cover → agenda → kpi → section → table → matrix → timeline → two-col → figure → steps → statement → quote → closing | 负责人 / 高层 |
+| `slides/year-end-review-deck-individual.slides.md` | 11 | cover → agenda → kpi → stat → section → matrix → steps → two-col → timeline → quote → closing | Individual contributors / key staff |
+| `slides/year-end-review-deck-manager.slides.md` | 12 | cover → agenda → kpi → section → table → matrix → timeline → two-col → steps → statement → quote → closing | Supervisors / middle managers |
+| `slides/year-end-review-deck-head.slides.md` | 13 | cover → agenda → kpi → section → table → matrix → timeline → two-col → figure → steps → statement → quote → closing | Heads / senior executives |
 
-### 5.4 岗位层级差异矩阵
+### 5.4 Level Difference Matrix
 
-| 维度 | 个人版 | 主管版 | 负责人版 |
+| Dimension | Individual | Manager | Head |
 |---|---|---|---|
-| 核心问题 | 我交出了什么答卷？ | 我带团队打赢了什么仗？ | 我把业务带到了哪里？ |
-| 数据口径 | 个人 KPI / 任务完成率 | 团队目标 / 人效 / 项目 ROI | 营收 / 利润 / 市占 / 组织效能 |
-| 重点成果 | 3 项个人成果 | 3–4 场重点战役 | 3–5 项战略级成果 |
-| 反思深度 | 方法、习惯、协作 | 管理机制、梯队、跨部门 | 战略假设、组织能力、风险 |
-| 2027 落点 | 个人目标 + 成长计划 + 支持诉求 | 团队目标 + 打法 + 资源需求 | 战略主题 + 关键举措 + 授权诉求 |
-| 纪要角色 | 参会 / 记录 | 主持 / 汇报 | 决策 / 签发 |
+| Core question | What did I deliver? | Which battles did my team win? | Where did I take the business? |
+| Data basis | Individual KPIs / task completion | Team goals / productivity / project ROI | Revenue / profit / market share / organizational effectiveness |
+| Key achievements | 3 personal achievements | 3–4 key battles | 3–5 strategic achievements |
+| Depth of reflection | Methods, habits, collaboration | Management mechanisms, pipeline, cross-functional work | Strategic assumptions, organizational capability, risk |
+| 2027 focus | Personal goals + growth plan + support | Team goals + playbook + resource needs | Strategic themes + key initiatives + authority requests |
+| Role in minutes | Attend / take notes | Chair / present | Decide / approve |
 
 ---
 
@@ -187,31 +189,31 @@
 
 **Do**
 
-- 每页只讲一个结论，标题即结论（如「交付周期缩短 35%」而不是「交付情况」）。
-- 数据写清口径、时间范围与对比基准；没有数据支撑的判断标为「定性判断」。
-- 反思写到根因与改进动作，不写空泛表态；2027 规划写到可验收的里程碑。
-- 会议纪要的每条决议都能追溯到议题与责任人；模板里的 `【】` 占位符全部替换后再提交。
-- 正式提交前删除所有「填写提示」引用块与幻灯片注释。
+- One conclusion per page; make the title the conclusion (e.g. "Delivery cycle cut by 35%", not "Delivery status").
+- State the definition, time range and comparison basis for every number; label judgments without data as "qualitative".
+- Write reflections down to root cause and corrective action; write 2027 plans down to verifiable milestones.
+- Make every decision in the minutes traceable to a topic and an owner; replace every `[...]` placeholder before submitting.
+- Delete all "How to fill" blocks and slide comments before final submission.
 
 **Don't**
 
-- 不用大面积朱砂色块、渐变色、阴影或位图装饰。
-- 不在幻灯片里堆超过 6 个要点的列表、不压小字号塞内容；超容量就删或拆页。
-- 不用未声明的版式名、页头字段（`kicker / label / chapter` 之外）或 deck 字段（`logo / brand / title / meta` 之外）。
-- 不在模板正文保留与主题无关的 emoji 或网络流行语；引号、书名号、单位符号保持中文排版习惯。
-- 不把未脱敏的客户名称、个人信息、薪酬数据写进可分发模板。
+- No large cinnabar blocks, gradients, shadows or bitmap ornaments.
+- Do not cram more than 6 bullets on a slide or shrink type to fit; cut or split instead.
+- Do not use undeclared layout names, page fields outside `kicker / label / chapter`, or deck fields outside `logo / brand / title / meta`.
+- Do not keep emoji or internet slang unrelated to the theme; keep typographic conventions consistent.
+- Do not put unredacted customer names, personal data or compensation figures into shareable templates.
 
 ---
 
-## 7. 验收清单
+## 7. Acceptance Checklist
 
-| 编号 | 验收项 | 方法 | 通过标准 |
+| ID | Check | Method | Pass criteria |
 |---|---|---|---|
-| D-01 | 主题契约 | `colamd-themes validate src/themes/built-in/year-end-2026.css` | `ok: true`；仅 `SL-01 / SL-02` 身份项豁免 |
-| D-02 | 对比度 | WCAG 2.1 相对亮度计算 | 正文 ≥ 7:1、次要 ≥ 4.5:1、弱化 ≥ 3:1、朱砂 ≥ 4.5:1 |
-| D-03 | 主题注册 | 检查 `theme-manager.ts`、`package.json`、`slides.css` | 内置主题列表、类名映射、配置枚举、幻灯片令牌四处一致 |
-| D-04 | 幻灯片契约 | `colamd-themes validate <deck>.slides.md` | `SLIDES-01…08` 零 MUST 违规 |
-| D-05 | 版式内容匹配 | 逐页对照 §4.2 项数契约与 `**行标题**` 写法 | 项数、数字、日期、主体均符合 |
-| D-06 | 模板完整性 | 对照 §5 检查三类模板与三岗位层级 | 每类模板均有对应文件且结构齐全 |
-| D-07 | 填充规范 | 抽查占位符与决议四要素 | 无残留 `【】` 的成品、决议含责任人 / 时限 / 验收标准 |
-| D-08 | 构建可用 | `npm run build` | 构建成功，主题 CSS 被复制到 `out/themes/built-in/` |
+| D-01 | Theme contract | `colamd-themes validate src/themes/built-in/year-end-2026.css` | `ok: true`; only `SL-01 / SL-02` identity waivers |
+| D-02 | Contrast | WCAG 2.1 relative luminance | Body ≥ 7:1, secondary ≥ 4.5:1, muted ≥ 3:1, cinnabar ≥ 4.5:1 |
+| D-03 | Theme registration | Inspect `theme-manager.ts`, `package.json`, `slides.css` | Built-in list, class map, config enum and slide tokens all consistent |
+| D-04 | Slide contract | `colamd-themes validate <deck>.slides.md` | Zero MUST violations for `SLIDES-01…08` |
+| D-05 | Layout-content match | Check each page against §4.2 item counts and `**Row title**` syntax | Counts, numbers, dates and bodies all conform |
+| D-06 | Template completeness | Check the three families and three levels against §5 | Every family and level has its file with a complete structure |
+| D-07 | Filling rules | Spot-check placeholders and the four decision elements | No `[...]` left in final output; decisions carry owner / due / acceptance criteria |
+| D-08 | Build works | `npm run build` | Build succeeds; theme CSS is copied to `out/themes/built-in/` |

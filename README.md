@@ -54,7 +54,7 @@ Every thumbnail below is a **real export** of the same document rendered with th
 - **PPTX Export** — Native PowerPoint (16:9), one slide per page, zero-dependency OOXML
 - **Theme-Faithful Export** — PDF/HTML/Word exports inherit the current preview theme's fonts, accent colors, table styling and blockquote padding
 - **DSH-Aligned Rendering** — fonts, 820px content column, line-height/letter-spacing and heading metrics follow the ColaMD 2.8 contract and the DSH plugin's BASE_CSS; themes mirror JetBrains Mono / Fira Code webfonts and keep their own font identity (Elegant serif, Writer mono…)
-- **13 Built-in Themes** — Light, Dark, Elegant, Sepia, Notion, Bear, Writer, Solarized Dark, Nord, Gruvbox, Dracula, Midnight, Year-end 2026 (丙午岁末, 2026 year-end theme)
+- **13 Built-in Themes** — Light, Dark, Elegant, Sepia, Notion, Bear, Writer, Solarized Dark, Nord, Gruvbox, Dracula, Midnight, Year-end 2026 (2026 year-end theme)
 - **2026 Year-End Template System** — bundled meeting-minute, performance-review report and slide-deck templates for individual contributors, managers and department heads, with a [design paradigm](https://github.com/byteuser1977/vscode-colaview/blob/develop/templates/year-end-2026/design.md) and an [adaptation guide with compliance checklist](https://github.com/byteuser1977/vscode-colaview/blob/develop/templates/year-end-2026/README.md)
 - **Custom Theme Directory** — Drop `.css` files into `.themes/` folder in your workspace root; they appear automatically in the theme menu
 - **Right-click Context Menu** — Present (fullscreen) pinned first; exports follow the current mode (documents: PDF/HTML/Word, slides: PDF/PPTX); grouped theme submenu (Built-in · Light / Dark / Custom, scrollable) and import theme
@@ -121,7 +121,7 @@ The Theme ▸ submenu is grouped into Built-in · Light / Built-in · Dark / Cus
 | **Gruvbox** | Retro 80s terminal | Nostalgia, high-contrast |
 | **Dracula** | Zeno Rocha palette | Vibrant dark theme |
 | **Midnight** | Deep navy, gold accents | Night writing, premium feel |
-| **Year-end 2026（丙午岁末）** | Rice-paper surface, ink serif body, sans headings, cinnabar accents | 2026 year-end minutes, performance-review reports and decks |
+| **Year-end 2026** | Rice-paper surface, ink serif body, sans headings, cinnabar accents | 2026 year-end minutes, performance-review reports and decks |
 
 ### Custom Themes
 
