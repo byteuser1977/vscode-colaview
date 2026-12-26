@@ -1,148 +1,148 @@
-# 2026 Head of Function Year-End Performance Review Report
+# 2026 年度负责人述职报告
 
-> **How to fill**: `[...]` marks a placeholder. Delete every "How to fill" block before submitting.
-> Audience: business / function heads, senior executives | Suggested length: 2,200–3,200 words | Theme: **Gallop Through 2026 · Deliver the Year's Work**
+> **填写提示**：`【】` 为待填占位符；引用块中的「填写提示」在正式提交前全部删除。
+> 适用对象：业务 / 职能负责人、高层管理者　|　建议篇幅：2200–3200 字　|　主题：**丙午奔腾 · 岁末交卷**
 
-## Presenter Information
+## 述职人信息
 
-| Item | Details |
+| 项目 | 内容 |
 |---|---|
-| Name / Employee ID | [Name / ID] |
-| Department / Role | [Business line / Function center · Head] |
-| Span of control | [Team N / Budget size / Scope] |
-| Reports to | [Name / Title] |
-| Review period | 2026 (2026-01-01 to 2026-12-31) |
-| Reviewers | [Board / Executive team] |
-| Submitted on | [Dec 26, 2026] |
+| 姓名 / 工号 | 【姓名 / 工号】 |
+| 部门 / 岗位 | 【业务线 / 职能中心 · 负责人】 |
+| 管理幅度 | 【团队 N 人 / 预算规模 / 管辖范围】 |
+| 汇报对象 | 【姓名 / 职务】 |
+| 述职周期 | 2026 年度（2026-01-01 至 2026-12-31） |
+| 评审人 | 【董事会 / 经营班子】 |
+| 提交日期 | 2026 年【12】月【26】日 |
 
-## 1. Year in Brief
+## 一、年度概览
 
-- **Keywords of the year**: [Three words, e.g. Protect the core / Reshape the mix / Seed the next curve]
-- **One-sentence summary**: [The business contribution and strategic progress delivered in 2026, with key numbers]
-- **Business dashboard**: [2–3 core numbers such as revenue / profit / cash flow / market share]
-- **Strategic theme progress**: [One sentence on how far the year's strategic theme advanced]
+- **年度关键词**：【三个词，例如：稳大盘 / 调结构 / 蓄新势】
+- **一句话结论**：【用一句话说清 2026 年对公司的经营贡献与战略进展，带关键数字】
+- **年度经营大盘**：【营收 / 利润 / 现金流 / 市占率等 2–3 个核心数字】
+- **战略主题进展**：【年初战略主题完成度，一句话】
 
-> How to fill: your readers are the executive team. Answer "where did you take the business" first, then "how" and "where next".
+> 填写提示：负责人述职的读者是经营班子，先回答「业务被带到哪里」，再回答「靠什么带到」与「2027 往哪走」。
 
-## 2. Annual Business Metrics
+## 二、年度经营指标达成
 
-| Metric | 2026 target | 2026 actual | Attainment | YoY | vs. industry / budget | Rating |
+| 指标 | 2026 目标 | 2026 实际 | 达成率 | 同比 | 行业 / 预算对比 | 评价 |
 |---|---|---|---|---|---|---|
-| Revenue | [Target] | [Actual] | [xx%] | [+xx%] | […] | […] |
-| Operating profit | [Target] | [Actual] | [xx%] | [+xx%] | […] | […] |
-| Operating cash flow | [Target] | [Actual] | [xx%] | […] | […] | […] |
-| Core business metric | [Target] | [Actual] | [xx%] | […] | […] | […] |
-| Organizational productivity | [Target] | [Actual] | [xx%] | […] | […] | […] |
+| 营业收入 | 【目标】 | 【实际】 | 【xx%】 | 【+xx%】 | 【…】 | 【…】 |
+| 经营利润 | 【目标】 | 【实际】 | 【xx%】 | 【+xx%】 | 【…】 | 【…】 |
+| 经营性现金流 | 【目标】 | 【实际】 | 【xx%】 | 【…】 | 【…】 | 【…】 |
+| 核心业务指标 | 【目标】 | 【实际】 | 【xx%】 | 【…】 | 【…】 | 【…】 |
+| 组织效能 | 【目标】 | 【实际】 | 【xx%】 | 【…】 | 【…】 | 【…】 |
 
-> How to fill: state the definition and data source for every metric. Explain any large deviation (well above or below 100%).
+> 填写提示：每个指标写明口径与数据来源；达成率异常（显著超 / 低于 100%）必须解释原因。
 
-## 3. Strategy Decoding and Key Battles
+## 三、战略解码与关键战役
 
-### 3.1 Review of the Year's Strategic Themes
+### 3.1 年度战略主题复盘
 
-| Strategic theme at start of year | Key assumption | Validation result | Decision (continue / adjust / exit) |
+| 年初战略主题 | 关键假设 | 验证结果 | 结论（继续 / 调整 / 退出） |
 |---|---|---|---|
-| [Theme 1] | [Assumption] | [Confirmed / partly confirmed / refuted + evidence] | […] |
-| [Theme 2] | [Assumption] | […] | […] |
+| 【主题一】 | 【假设】 | 【被证实 / 部分证实 / 被证伪 + 证据】 | 【…】 |
+| 【主题二】 | 【假设】 | 【…】 | 【…】 |
 
-### 3.2 Key Battles
+### 3.2 关键战役
 
-> How to fill: pick 3–5 strategic-level achievements and cover the goal, key decisions, organizational support and business result.
+> 填写提示：选 3–5 项战略级成果，每项写清目标、关键决策、组织保障与经营结果。
 
-#### Battle 1: [Conclusion-style title]
+#### 战役一：【一句话结论式标题】
 
-- **Strategic goal**: [Target + link to company strategy]
-- **Key decisions**: [1–2 critical trade-offs you made]
-- **Organizational support**: [Resources, mechanisms, cross-functional coordination]
-- **Business result**: [Quantified result + baseline + long-term impact]
+- **战略目标**：【目标 + 与公司战略的关系】
+- **关键决策**：【我做出的 1–2 个关键取舍】
+- **组织保障**：【资源投入、机制设计、跨部门协同】
+- **经营结果**：【量化结果 + 对比基准 + 长期影响】
 
-#### Battle 2: [Conclusion-style title]
+#### 战役二：【一句话结论式标题】
 
-- **Strategic goal**: […]
-- **Key decisions**: […]
-- **Organizational support**: […]
-- **Business result**: […]
+- **战略目标**：【…】
+- **关键决策**：【…】
+- **组织保障**：【…】
+- **经营结果**：【…】
 
-#### Battle 3: [Conclusion-style title]
+#### 战役三：【一句话结论式标题】
 
-- **Strategic goal**: […]
-- **Key decisions**: […]
-- **Organizational support**: […]
-- **Business result**: […]
+- **战略目标**：【…】
+- **关键决策**：【…】
+- **组织保障**：【…】
+- **经营结果**：【…】
 
-## 4. Organizational Capability and Talent Pipeline
+## 四、组织能力与人才梯队
 
-| Area | Start of year | End of year | Key actions | Evidence |
+| 维度 | 年初状态 | 年末状态 | 关键动作 | 证据 |
 |---|---|---|---|---|
-| Leadership pipeline | […] | […] | [Succession / rotation / external hires] | [Key-role succession coverage xx%] |
-| Professional capability | […] | […] | [Capability standards / development system] | [Certifications / outputs] |
-| Organizational productivity | […] | […] | [Restructuring / process improvement] | [Productivity / output per head] |
-| Culture and mechanisms | […] | […] | [Performance and incentives / collaboration mechanisms] | [Engagement / attrition] |
+| 干部梯队 | 【…】 | 【…】 | 【继任计划 / 轮岗 / 引进】 | 【关键岗位继任覆盖率 xx%】 |
+| 专业能力 | 【…】 | 【…】 | 【能力标准 / 培养体系】 | 【认证 / 产出】 |
+| 组织效能 | 【…】 | 【…】 | 【组织调整 / 流程提效】 | 【人效 / 人均产出】 |
+| 文化与机制 | 【…】 | 【…】 | 【考核激励 / 协同机制】 | 【敬业度 / 流失率】 |
 
-- **Key talent decisions**: [Promotions / hires / reassignments / exits and rationale]
+- **关键人才决策**：【提拔 / 引进 / 调整 / 退出及理由】
 
-## 5. Risk, Compliance and Governance
+## 五、风险、合规与治理
 
-| Category | Main risk / issue | Mitigation | Current status | Residual risk |
+| 类别 | 主要风险 / 问题 | 应对动作 | 当前状态 | 残余风险 |
 |---|---|---|---|---|
-| Business risk | […] | […] | [Mitigated / under monitoring] | […] |
-| Compliance and controls | […] | […] | […] | […] |
-| Safety and quality | […] | […] | […] | […] |
-| Talent risk | […] | […] | […] | […] |
+| 经营风险 | 【…】 | 【…】 | 【已缓释 / 持续监控】 | 【…】 |
+| 合规与内控 | 【…】 | 【…】 | 【…】 | 【…】 |
+| 安全与质量 | 【…】 | 【…】 | 【…】 | 【…】 |
+| 人才风险 | 【…】 | 【…】 | 【…】 | 【…】 |
 
-- **Major matters reported**: [Significant events, decisions and progress the executive team should know]
+- **重大事项报告**：【需经营班子知悉的重大事项、决策与进展】
 
-## 6. Industry Insight and Competitive Landscape
+## 六、行业洞察与竞争格局
 
-- **Industry trends**: [2–3 trends relevant to the business + evidence]
-- **Competitive landscape**: [Key competitor moves, our position and gaps]
-- **Opportunities and threats**: [Top opportunity to capture and top threat to guard against in 2027]
+- **行业趋势**：【2–3 条与业务相关的趋势判断 + 依据】
+- **竞争格局**：【主要对手动作、我方位置与差距】
+- **机会与威胁**：【2027 年最值得抓住的机会、最需要防范的威胁】
 
-## 7. Reflection
+## 七、复盘与反思
 
-### 7.1 What We Did Right
+### 7.1 做对了什么
 
-- [Decision 1: decision + rationale + result + what is reusable]
-- [Decision 2: …]
+- 【做对 1：决策 + 依据 + 结果 + 可复用之处】
+- 【做对 2：…】
 
-### 7.2 Gaps and Root Causes
+### 7.2 不足与根因
 
-| Gap | Manifestation | Root cause | Improvement action | Due |
+| 不足 | 具体表现 | 根因分析 | 改进动作 | 完成时限 |
 |---|---|---|---|---|
-| [Strategy / business variance] | [Manifestation + data] | [Assumption / decision / organization / external] | [Verifiable action] | [2027-06-30] |
-| [Organization / management gap] | […] | […] | […] | […] |
+| 【战略 / 经营偏差】 | 【表现 + 数据】 | 【假设 / 决策 / 组织 / 外部】 | 【可验收动作】 | 【2027-06-30】 |
+| 【组织 / 管理短板】 | 【…】 | 【…】 | 【…】 | 【…】 |
 
-## 8. 2027 Strategic Plan and Resource Requests
+## 八、2027 年战略规划与资源诉求
 
-### 8.1 2027 Strategic Theme
+### 8.1 2027 年战略主题
 
-- **Theme**: [One sentence + 3 keywords]
-- **Annual targets**: [Revenue / profit / core business / organizational productivity]
+- **战略主题**：【一句话 + 3 个关键词】
+- **年度目标**：【营收 / 利润 / 核心业务 / 组织效能目标】
 
-### 8.2 Key Initiatives
+### 8.2 关键举措
 
-| ID | Strategic theme | Key initiative | Owner | Milestones (Q1 / Q2 / Q3 / Q4) | Budget / Resources | Acceptance metrics |
+| 序号 | 战略主题 | 关键举措 | 责任人 | 里程碑（Q1 / Q2 / Q3 / Q4） | 预算 / 资源 | 验收指标 |
 |---|---|---|---|---|---|---|
-| S-01 | [Theme 1] | [Initiative 1] | [Name] | […] | […] | [Metric + target] |
-| S-02 | [Theme 2] | [Initiative 2] | [Name] | […] | […] | […] |
-| S-03 | [Theme 3] | [Initiative 3] | [Name] | […] | […] | […] |
+| S-01 | 【主题一】 | 【举措 1】 | 【姓名】 | 【…】 | 【…】 | 【指标 + 目标值】 |
+| S-02 | 【主题二】 | 【举措 2】 | 【姓名】 | 【…】 | 【…】 | 【…】 |
+| S-03 | 【主题三】 | 【举措 3】 | 【姓名】 | 【…】 | 【…】 | 【…】 |
 
-### 8.3 Resource and Authority Requests
+### 8.3 资源与授权诉求
 
-| Request | Details | Expected return | Risk and fallback | Decision owner |
+| 诉求 | 具体内容 | 预期回报 | 风险与兜底 | 需谁决策 |
 |---|---|---|---|---|
-| Budget | [Amount / purpose] | [Output / ROI] | […] | […] |
-| Headcount | [Role / number] | […] | […] | […] |
-| Authority | [Matter / boundary] | […] | […] | […] |
+| 预算 | 【金额 / 用途】 | 【产出 / ROI】 | 【…】 | 【…】 |
+| 编制 | 【岗位 / 数量】 | 【…】 | 【…】 | 【…】 |
+| 授权 | 【事项 / 边界】 | 【…】 | 【…】 | 【…】 |
 
-## 9. Closing
+## 九、结语
 
-[One or two sentences on your commitment to the 2027 strategy and organization. Avoid empty slogans.]
+【用 1–2 句表达对 2027 年战略与组织的承诺，不写空泛口号。】
 
-## Appendix: Data Definitions and Evidence
+## 附录：数据口径与佐证材料
 
-| Metric | Definition | Source | Evidence |
+| 指标 | 口径说明 | 数据来源 | 佐证材料 |
 |---|---|---|---|
-| Revenue | [Recognition basis / scope / time range] | [Finance system] | [Link or attachment] |
-| Profit | [Basis / audited or not] | [Finance system] | […] |
-| Market share | [Data source / method] | [Third-party report] | […] |
+| 【营收】 | 【确认口径 / 统计范围 / 时间区间】 | 【财务系统】 | 【链接或附件名】 |
+| 【利润】 | 【口径 / 是否经审计】 | 【财务系统】 | 【…】 |
+| 【市占率】 | 【数据源 / 统计方法】 | 【第三方报告】 | 【…】 |

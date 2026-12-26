@@ -3,30 +3,34 @@
 > Released with **ColaView MD v0.5.0** | Template system version: **v1.0 (2026-12-26)**
 > Annual theme: **Gallop Through 2026 · Deliver the Year's Work** | Built-in theme ID: `year-end-2026`
 > Design paradigm: [design.md](./design.md) (same source as the theme CSS and templates)
+> Chinese version: [README_CN.md](./README_CN.md)
 
 ---
 
 ## 1. What This Is
 
-A complete set of **meeting minutes + performance review reports + review decks** templates designed for the 2026 year-end review season (Bingwu, Year of the Fire Horse). It covers three levels — individual contributor, manager and head of function — and uses the built-in theme `year-end-2026` (rice-paper surface, ink serif body, bold sans headings, cinnabar accents). In ColaView MD, one Markdown file is enough to preview, present full-screen and export to PDF / Word / PPTX.
+A complete set of **meeting minutes + performance review reports + annual work summaries + review decks** templates designed for the 2026 year-end review season (Bingwu, Year of the Fire Horse). It covers three levels — individual contributor, manager and head of function — and uses the built-in theme `year-end-2026` (rice-paper surface, ink serif body, bold sans headings, cinnabar accents). In ColaView MD, one Markdown file is enough to preview, present full-screen and export to PDF / Word / PPTX.
+
+> Language convention: template file names are in English; template body and deck content are in Simplified Chinese; this guide (`README.md`) and `design.md` are kept in English.
 
 ### Directory Layout
 
 ```
 templates/year-end-2026/
-├── design.md                                       # Design paradigm (theme, tokens, type, layouts, content, Do/Don't, acceptance)
-├── README.md                                       # This file: usage, filling rules, Trae Code Marathon checklist
-├── minutes/                                        # Annual meeting minutes (Markdown)
+├── design.md                                       # Design paradigm (English)
+├── README.md                                       # This file (English): usage, filling rules, Trae Code Marathon checklist
+├── README_CN.md                                    # Chinese version of this guide
+├── minutes/                                        # Annual meeting minutes (Markdown, Chinese content)
 │   ├── annual-summary-meeting-minutes.md           # Company / department annual summary & 2027 deployment
 │   ├── performance-review-meeting-minutes.md       # Annual review meeting (rules, per-presenter summary, grades)
 │   └── annual-retrospective-meeting-minutes.md     # Leadership business retrospective & 2027 strategy workshop
-├── report/                                         # Review reports and work summaries (Markdown)
+├── report/                                         # Review reports and work summaries (Markdown, Chinese content)
 │   ├── year-end-review-report-individual.md        # Individual contributors / key staff
 │   ├── year-end-review-report-manager.md           # Supervisors / middle managers
 │   ├── year-end-review-report-head.md              # Business / function heads, senior executives
 │   ├── annual-work-summary-template.md             # General annual work summary template (all roles)
 │   └── annual-work-summary-example.md              # Filled example following the template
-└── slides/                                         # Year-end review decks (ColaMD deck Markdown)
+└── slides/                                         # Year-end review decks (ColaMD deck Markdown, Chinese content)
     ├── year-end-review-deck-individual.slides.md   # 11 pages
     ├── year-end-review-deck-manager.slides.md      # 12 pages
     └── year-end-review-deck-head.slides.md         # 13 pages
@@ -65,8 +69,6 @@ The theme CSS lives in `src/themes/built-in/year-end-2026.css`; the slide tokens
 4. Right-click to export: **Export to PDF** (A4 print) or **Export to Word** (`.docx`).
 
 ### 3. Use the Review Decks (`.slides.md`)
-
-> Deck content is written in Simplified Chinese; file names remain English.
 
 1. Copy the `.slides.md` file to your working directory.
 2. Press `Ctrl+Alt+S` to open the slide preview; right-click → **Present (Fullscreen)** (←/→ to navigate, `F` for fullscreen).

@@ -172,6 +172,8 @@ General annual work summary: `report/annual-work-summary-template.md` (for all r
 | `slides/year-end-review-deck-manager.slides.md` | 12 | cover → agenda → kpi → section → table → matrix → timeline → two-col → steps → statement → quote → closing | Supervisors / middle managers |
 | `slides/year-end-review-deck-head.slides.md` | 13 | cover → agenda → kpi → section → table → matrix → timeline → two-col → figure → steps → statement → quote → closing | Heads / senior executives |
 
+> Language convention: template file names are in English; template body and deck content are in Simplified Chinese; this design document is kept in English.
+
 ### 5.4 Level Difference Matrix
 
 | Dimension | Individual | Manager | Head |

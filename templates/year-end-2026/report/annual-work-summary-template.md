@@ -1,87 +1,87 @@
-# 2026 Annual Work Summary
+# 2026 年度工作总结
 
-> **How to fill**: `[...]` marks a placeholder. Replace every placeholder and delete this note block before submitting.
-> Audience: all roles | Suggested length: 1,200–1,800 words | Theme: **Gallop Through 2026 · Deliver the Year's Work**
+> 填写提示：`【】` 为待填占位符；正式提交前替换全部占位符并删除本提示块。
+> 适用对象：各岗位员工通用　|　建议篇幅：1200–1800 字　|　主题：**丙午奔腾 · 岁末交卷**
 
-## Basic Information
+## 基本信息
 
-| Item | Details |
+| 项目 | 内容 |
 |---|---|
-| Name / Employee ID | [Name / ID] |
-| Department / Role | [Department / Role] |
-| Line manager | [Name] |
-| Summary period | 2026 (2026-01-01 to 2026-12-31) |
-| Submitted on | [Dec 26, 2026] |
+| 姓名 / 工号 | 【姓名 / 工号】 |
+| 部门 / 岗位 | 【部门 / 岗位】 |
+| 直属上级 | 【姓名】 |
+| 总结周期 | 2026 年度（2026-01-01 至 2026-12-31） |
+| 提交日期 | 2026 年【12】月【26】日 |
 
-## 1. Year in Brief
+## 一、年度概览
 
-- **Keywords of the year**: [Three words, e.g. Reliable delivery / Efficiency / Collaboration]
-- **One-sentence summary**: [The most important result of the year in one sentence, with key numbers]
-- **Headline numbers**: Completed [N] priority tasks; annual goal attainment [xx%]; [core metric] up [xx%] YoY.
+- **年度关键词**：【三个词，例如：稳交付 / 提效率 / 强协作】
+- **一句话总结**：【用一句话说清全年最重要的结果，带关键数字】
+- **核心数据**：全年完成重点任务【N】项，年度目标综合达成率【xx%】，【核心指标】同比【+xx%】。
 
-## 2. Goal Attainment
+## 二、年度目标完成情况
 
-| # | Annual goal | Weight | Target | Actual | Attainment | Rating |
+| 序号 | 年度目标 | 权重 | 目标值 | 实际完成 | 达成率 | 评价 |
 |---|---|---|---|---|---|---|
-| 1 | [Goal description] | [35%] | [Target] | [Actual] | [xx%] | [Exceeded / Met / Missed] |
-| 2 | [Goal description] | [25%] | [Target] | [Actual] | [xx%] | […] |
-| 3 | [Goal description] | [20%] | [Target] | [Actual] | [xx%] | […] |
-| 4 | [Goal description] | [20%] | [Target] | [Actual] | [xx%] | […] |
+| 1 | 【目标描述】 | 【35%】 | 【目标值】 | 【实际值】 | 【xx%】 | 【超预期 / 达成 / 未达成】 |
+| 2 | 【目标描述】 | 【25%】 | 【目标值】 | 【实际值】 | 【xx%】 | 【…】 |
+| 3 | 【目标描述】 | 【20%】 | 【目标值】 | 【实际值】 | 【xx%】 | 【…】 |
+| 4 | 【目标描述】 | 【20%】 | 【目标值】 | 【实际值】 | 【xx%】 | 【…】 |
 
-> How to fill: overall attainment = weighted average of goal attainment rates. Keep target, actual and attainment on the same definition.
+> 填写提示：综合达成率 = 各目标达成率按权重加权平均；目标值、实际值、达成率保持同一口径。
 
-## 3. Key Work and Results
+## 三、重点工作与成果
 
-> How to fill: pick the 3 most valuable results. Make the heading a conclusion, and structure the body as Situation—Action—Result with numbers.
+> 填写提示：挑选 3 项最有含金量的成果，标题直接写结论，正文按「背景—行动—结果」展开，结果必须有数据。
 
-### 3.1 [Conclusion-style title, e.g. Core-link refactor cut average response time by 28%]
+### 3.1 【结论式标题，例如：核心链路重构，平均响应时间下降 28%】
 
-- **Situation**: [Business context and problem, with data where possible]
-- **Action**: [Key actions you took, highlighting your contribution and trade-offs]
-- **Result**: [Quantified result + baseline + business impact]
+- **背景**：【当时的业务场景与问题，尽量带数据】
+- **行动**：【我做的关键动作，突出个人贡献与取舍】
+- **结果**：【量化结果 + 对比基准 + 业务影响】
 
-### 3.2 [Conclusion-style title]
+### 3.2 【结论式标题】
 
-- **Situation**: […]
-- **Action**: […]
-- **Result**: […]
+- **背景**：【…】
+- **行动**：【…】
+- **结果**：【…】
 
-### 3.3 [Conclusion-style title]
+### 3.3 【结论式标题】
 
-- **Situation**: […]
-- **Action**: […]
-- **Result**: […]
+- **背景**：【…】
+- **行动**：【…】
+- **结果**：【…】
 
-## 4. Gaps and Improvements
+## 四、不足与改进
 
-| Gap | Manifestation | Root cause | Improvement action | Due |
+| 不足 | 具体表现 | 根因分析 | 改进措施 | 完成时限 |
 |---|---|---|---|---|
-| [Gap 1] | [Manifestation + data] | [Capability / method / collaboration / external] | [Verifiable action] | [2027-03-31] |
-| [Gap 2] | […] | […] | […] | […] |
-| [Gap 3] | […] | […] | […] | […] |
+| 【不足 1】 | 【表现 + 数据】 | 【能力 / 方法 / 协作 / 外部】 | 【可验收的动作】 | 【2027-03-31】 |
+| 【不足 2】 | 【…】 | 【…】 | 【…】 | 【…】 |
+| 【不足 3】 | 【…】 | 【…】 | 【…】 | 【…】 |
 
-## 5. Lessons Captured and Capability Growth
+## 五、经验沉淀与能力成长
 
-- **Lessons captured**: [Which docs, templates or tools you produced, where they live, and how often they were reused]
-- **Capability growth**: [Start-of-year level → end-of-year level, backed by evidence such as talks, certifications, review pass rate]
+- **经验沉淀**：【输出哪些文档、模板或工具，放在哪里，被复用多少次】
+- **能力成长**：【年初水平 → 年末水平，用证据说明，如分享、认证、评审通过率】
 
-## 6. 2027 Work Plan
+## 六、2027 年工作计划
 
-| # | 2027 goal | Key actions | Milestones | Acceptance criteria |
+| 序号 | 2027 年目标 | 关键动作 | 里程碑 | 验收标准 |
 |---|---|---|---|---|
-| 1 | [Goal 1] | [Actions] | [Q1 / Q2 / Q3 / Q4] | [Metric + target] |
-| 2 | [Goal 2] | [Actions] | […] | […] |
-| 3 | [Goal 3] | [Actions] | […] | […] |
+| 1 | 【目标 1】 | 【动作】 | 【Q1 / Q2 / Q3 / Q4】 | 【指标 + 目标值】 |
+| 2 | 【目标 2】 | 【动作】 | 【…】 | 【…】 |
+| 3 | 【目标 3】 | 【动作】 | 【…】 | 【…】 |
 
-- **Support needed**: [Resources, opportunities or decisions you need from your manager / team; be specific]
+- **所需支持**：【需要上级 / 团队提供的资源、机会或决策，写具体】
 
-## 7. Closing
+## 七、结语
 
-[One or two sentences summarizing the year and stating your commitment for 2027. Avoid empty slogans.]
+【用 1–2 句总结全年、表达对 2027 的态度与承诺，不写空泛口号。】
 
-## Appendix: Data Definitions and Evidence
+## 附录：数据口径与佐证材料
 
-| Metric | Definition | Source | Evidence |
+| 指标 | 口径说明 | 数据来源 | 佐证材料 |
 |---|---|---|---|
-| [Metric 1] | [Scope / formula / time range] | [System / report] | [Link or attachment] |
-| [Metric 2] | […] | […] | […] |
+| 【指标 1】 | 【统计范围 / 计算公式 / 时间区间】 | 【系统 / 报表】 | 【链接或附件名】 |
+| 【指标 2】 | 【…】 | 【…】 | 【…】 |

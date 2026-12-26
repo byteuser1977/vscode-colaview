@@ -1,96 +1,96 @@
-# Minutes — 2026 Annual Summary & 2027 Work Deployment Meeting
+# 2026 年度总结暨 2027 年工作部署会会议纪要
 
-> **How to fill**: `[...]` marks a placeholder. Replace every placeholder and delete this note block before issuing the minutes.
-> Annual theme: **Gallop Through 2026 · Deliver the Year's Work** | Minutes No.: `YE2026-[001]`
+> **填写提示**：`【】` 为待填占位符；正式发文前请替换全部占位符并删除本提示块。
+> 年度主题：**丙午奔腾 · 岁末交卷**　|　纪要编号：`YE2026-【001】`
 
-## 1. Meeting Information
+## 一、会议信息
 
-| Item | Details |
+| 项目 | 内容 |
 |---|---|
-| Meeting | 2026 Annual Summary & 2027 Work Deployment Meeting |
-| Date & time | [Dec 26, 2026] · [09:00–11:30] |
-| Venue | [On-site: 3F Auditorium / Online: meeting ID xxx] |
-| Chair | [Name / Title] |
-| Recorder | [Name / Department] |
-| Attendees | [Departments / Names (N people in total)] |
-| Absent | [Name / Reason] |
-| Meeting purpose | [Summarize 2026 business and project results; deploy 2027 priorities] |
-| Confidentiality / Distribution | [Internal / Management only / All staff] |
-| Approved by | [Name / Title] |
+| 会议名称 | 2026 年度总结暨 2027 年工作部署会 |
+| 会议时间 | 2026 年【12】月【26】日【09:00–11:30】 |
+| 会议地点 | 【线下：3F 报告厅 / 线上：会议号 xxx】 |
+| 主持人 | 【姓名 / 职务】 |
+| 记录人 | 【姓名 / 部门】 |
+| 参会人员 | 【部门 / 姓名（共 N 人）】 |
+| 缺席人员 | 【姓名 / 原因】 |
+| 会议主题 | 【总结 2026 年经营与项目成果，部署 2027 年重点工作】 |
+| 密级 / 分发范围 | 【内部公开 / 限管理层 / 全员】 |
+| 签发人 | 【姓名 / 职务】 |
 
-## 2. Agenda
+## 二、会议议程
 
-1. [Opening by the chair: annual theme and meeting objectives] ([09:00–09:10])
-2. [2026 business and key-work summary report] ([Presenter / Duration])
-3. [Department / business-line highlights] ([Presenters / Duration])
-4. [2026 awards and experience sharing] ([Presenter / Duration])
-5. [2027 targets and priority work deployment] ([Presenter / Duration])
-6. [Closing remarks and confirmation of decisions] ([Chair / Duration])
+1. 【主持人开场，说明年度主题与会议目标】（【09:00–09:10】）
+2. 【年度经营与重点工作总结报告】（【汇报人 / 时长】）
+3. 【各部门 / 业务线年度述职要点汇报】（【汇报人 / 时长】）
+4. 【2026 年度表彰与经验分享】（【宣读人 / 时长】）
+5. 【2027 年目标宣贯与重点工作部署】（【汇报人 / 时长】）
+6. 【会议总结与决议确认】（【主持人 / 时长】）
 
-## 3. Executive Summary (One-Page View)
+## 三、核心结论（一页速览）
 
-- **Keywords of the year**: [e.g. Reliable delivery / Structural improvement / Efficiency]
-- **Highlights of the year**: [1–2 sentences on the 2–3 most important results, with numbers]
-- **Main shortfall**: [One sentence on the most critical issue and its root cause]
-- **2027 main line**: [One sentence on next year's core goal and top priority]
+- **年度关键词**：【例如：稳中求进 / 结构优化 / 交付提效】
+- **年度成绩**：【用 1–2 句写清最重要的 2–3 个结果，带数字】
+- **主要不足**：【用 1 句写清最需要正视的问题及根因】
+- **2027 主线**：【用 1 句写清明年的核心目标与第一优先级】
 
-## 4. Discussion Notes
+## 四、议题纪要
 
-### Topic 1: 2026 Business and Key-Work Summary
+### 议题一：2026 年度经营与重点工作总结
 
-- **Report highlights**: [Revenue / profit / delivery / customer metrics, with definitions and YoY comparison]
-- **Discussion**:
-  - [Comment 1: speaker + key point]
-  - [Comment 2: speaker + key point]
-- **Decision**: [State the conclusion, or "Approved in principle, subject to the actions below"]
+- **汇报要点**：【营收 / 利润 / 交付 / 客户等核心指标，注明口径与同比】
+- **讨论意见**：
+  - 【意见 1：提出人 + 要点】
+  - 【意见 2：提出人 + 要点】
+- **会议结论**：【明确结论或“原则同意，按以下决议执行”】
 
-### Topic 2: Department / Business-Line Highlights
+### 议题二：部门 / 业务线年度述职要点
 
-- **Report highlights**: [Goal attainment, signature results and main gaps of each unit]
-- **Discussion**: [Cross-functional collaboration, resource allocation, capability building]
-- **Decision**: [Evaluation of each unit and improvement requirements]
+- **汇报要点**：【各单元目标达成情况、标志性成果、主要短板】
+- **讨论意见**：【跨部门协同、资源投入、能力建设等方面的意见】
+- **会议结论**：【对述职单元的评价与改进要求】
 
-### Topic 3: 2027 Targets and Priority Work Deployment
+### 议题三：2027 年目标与重点工作部署
 
-- **Report highlights**: [Annual targets, key battles, milestones and resource budget]
-- **Discussion**: [Reasonableness of targets, feasibility of paths, resource assurance]
-- **Decision**: [Confirmed 2027 targets and list of key battles]
+- **汇报要点**：【年度目标、关键战役、里程碑与资源预算】
+- **讨论意见**：【目标合理性、路径可行性、资源保障方面的意见】
+- **会议结论**：【确认的 2027 年度目标与重点战役清单】
 
-## 5. 2026 Awards
+## 五、年度表彰
 
-| Award | Recipient | Citation (one sentence) | Presented by |
+| 奖项 | 获奖对象 | 表彰理由（一句话） | 颁奖人 |
 |---|---|---|---|
-| [Outstanding Team of the Year] | [Department / Team] | [Key result + data] | [Name] |
-| [Outstanding Individual of the Year] | [Name / Department] | [Key contribution + data] | [Name] |
-| [Special Breakthrough Award] | [Name / Team] | [Breakthrough + impact] | [Name] |
+| 【年度杰出团队】 | 【部门 / 团队】 | 【关键成果 + 数据】 | 【姓名】 |
+| 【年度优秀个人】 | 【姓名 / 部门】 | 【关键贡献 + 数据】 | 【姓名】 |
+| 【年度专项突破奖】 | 【姓名 / 团队】 | 【突破点 + 影响】 | 【姓名】 |
 
-## 6. Decisions and Action Items
+## 六、决议与行动项
 
-| ID | Decision / Action | Owner | Support | Due | Acceptance criteria | Status |
+| 编号 | 决议事项 | 责任人 | 协办 | 完成时限 | 验收标准 | 状态 |
 |---|---|---|---|---|---|---|
-| R-01 | [e.g. Cascade 2027 targets to every department] | [Name] | [Department] | [2027-01-15] | [100% of target responsibility letters signed] | Not started |
-| R-02 | [e.g. Launch Q1 key-battle project charters] | [Name] | [Department] | [2027-01-31] | [Charters approved with budget confirmed] | Not started |
-| R-03 | [Close 2026 open items] | [Name] | [Department] | [2026-12-31] | [All open items closed or moved to pending decisions] | Not started |
+| R-01 | 【例如：完成 2027 年度目标分解到部门】 | 【姓名】 | 【部门】 | 【2027-01-15】 | 【各部门目标责任书签署完成率 100%】 | 未开始 |
+| R-02 | 【例如：启动 Q1 重点战役立项】 | 【姓名】 | 【部门】 | 【2027-01-31】 | 【立项书通过评审并明确预算】 | 未开始 |
+| R-03 | 【补齐本年度遗留事项】 | 【姓名】 | 【部门】 | 【2026-12-31】 | 【遗留问题清单全部关闭或转入待决】 | 未开始 |
 
-> Status values: Not started / In progress / Done / Delayed. For delayed items, add the reason and new due date in the notes.
+> 状态只填：未开始 / 进行中 / 已完成 / 已延期；延期需在备注写原因与新时限。
 
-## 7. Risks and Pending Decisions
+## 七、风险与待决事项
 
-| ID | Item | Impact | Decision owner | Due |
+| 编号 | 事项 | 影响 | 需谁决策 | 截止时间 |
 |---|---|---|---|---|
-| Q-01 | [Describe the pending item] | [Impact on targets / schedule / cost] | [Name / Title] | [2027-01-10] |
+| Q-01 | 【待决事项描述】 | 【对目标 / 进度 / 成本的影响】 | 【姓名 / 职务】 | 【2027-01-10】 |
 
-## 8. Next Meeting
+## 八、下次会议安排
 
-- **Topic**: [2027 Q1 Business Kick-off]
-- **Date & venue**: [2027-01-[xx] / [Venue]]
-- **Materials**: [Department Q1 target breakdown, key-battle charters]
-- **Owner**: [Name]
+- **会议主题**：【2027 年度 Q1 经营启动会】
+- **时间 / 地点**：【2027-01-【xx】 / 【地点】】
+- **准备材料**：【各部门 Q1 目标分解表、重点战役立项书】
+- **责任人**：【姓名】
 
-## 9. Attachments and Filing
+## 九、附件与归档
 
-- Attachment 1: [2026 business data appendix]
-- Attachment 2: [2027 target breakdown]
-- Attachment 3: [Awards list]
-- Filed at: [Shared drive / knowledge-base link]
-- Confirmed by: [Chair signature / date]
+- 附件 1：【2026 年度经营数据附表】
+- 附件 2：【2027 年度目标分解表】
+- 附件 3：【表彰名单】
+- 归档位置：【共享盘 / 知识库链接】
+- 纪要确认：【主持人签字 / 日期】

@@ -1,83 +1,83 @@
-# 2026 Annual Work Summary
+# 2026 年度工作总结
 
-## Basic Information
+## 基本信息
 
-| Item | Details |
+| 项目 | 内容 |
 |---|---|
-| Name / Employee ID | Li Ming / 20260317 |
-| Department / Role | R&D Center / Backend Engineer |
-| Line manager | Wang Qiang |
-| Summary period | 2026 (2026-01-01 to 2026-12-31) |
-| Submitted on | Dec 26, 2026 |
+| 姓名 / 工号 | 李明 / 20260317 |
+| 部门 / 岗位 | 研发中心 / 后端开发工程师 |
+| 直属上级 | 王强 |
+| 总结周期 | 2026 年度（2026-01-01 至 2026-12-31） |
+| 提交日期 | 2026 年 12 月 26 日 |
 
-## 1. Year in Brief
+## 一、年度概览
 
-- **Keywords of the year**: Reliable delivery, Efficiency, Collaboration
-- **One-sentence summary**: In 2026, all 6 core projects I owned were delivered on time, average core API response time dropped by 28%, production defects dropped by 28%, and overall goal attainment reached 108%.
-- **Headline numbers**: All 4 annual goals met; 2 core modules refactored; 5 reusable templates published and reused 23 times by the team.
+- **年度关键词**：稳交付、提效率、强协作
+- **一句话总结**：2026 年我负责的 6 个核心项目全部按期交付，核心接口平均响应时间下降 28%，线上缺陷数下降 28%，年度目标综合达成率 108%。
+- **核心数据**：年度目标 4 项全部达成；主导重构 2 个核心模块；沉淀可复用模板 5 份，累计被团队复用 23 次。
 
-## 2. Goal Attainment
+## 二、年度目标完成情况
 
-| # | Annual goal | Weight | Target | Actual | Attainment | Rating |
+| 序号 | 年度目标 | 权重 | 目标值 | 实际完成 | 达成率 | 评价 |
 |---|---|---|---|---|---|---|
-| 1 | On-time delivery of core projects | 35% | 6 projects, 100% on time | 6 / 6 delivered on time | 100% | Met |
-| 2 | Core API performance | 25% | Average response time -25% | -28% (620ms → 446ms) | 112% | Exceeded |
-| 3 | Production quality | 20% | Production defects -25% | -28% (25 → 18) | 112% | Exceeded |
-| 4 | Team knowledge sharing | 20% | 4 templates, reused ≥ 20 times | 5 templates, reused 23 times | 115% | Exceeded |
+| 1 | 核心项目按期交付 | 35% | 6 个项目 100% 按期 | 6 / 6 按期交付 | 100% | 达成 |
+| 2 | 核心接口性能优化 | 25% | 平均响应时间下降 25% | 下降 28%（620ms → 446ms） | 112% | 超预期 |
+| 3 | 线上质量提升 | 20% | 线上缺陷数下降 25% | 下降 28%（25 个 → 18 个） | 112% | 超预期 |
+| 4 | 团队知识沉淀 | 20% | 输出 4 份模板、复用 ≥ 20 次 | 输出 5 份、复用 23 次 | 115% | 超预期 |
 
-> Overall attainment = weighted average: 100% × 35% + 112% × 25% + 112% × 20% + 115% × 20% ≈ 108%.
+> 综合达成率 = 各目标达成率按权重加权平均：100% × 35% + 112% × 25% + 112% × 20% + 115% × 20% ≈ 108%。
 
-## 3. Key Work and Results
+## 三、重点工作与成果
 
-### 3.1 Core-link refactor cut average response time by 28%
+### 3.1 核心链路重构，平均响应时间下降 28%
 
-- **Situation**: The order system's core path repeated calculations, pushing average response time above 620ms at peak and hurting checkout experience.
-- **Action**: Mapped 12 call sites, split out 3 shared services, introduced caching and an async queue, and rolled out in 4 canary batches with a rollback plan.
-- **Result**: Average core API response time fell from 620ms to 446ms (-28%); peak error rate dropped from 0.8% to 0.2%; the design was reused by 2 sibling teams.
+- **背景**：订单系统核心链路存在重复计算，高峰期平均响应时间超过 620ms，影响下单体验。
+- **行动**：梳理 12 个调用点，拆分 3 个公共服务，引入缓存与异步队列；制定灰度发布与回滚方案，分 4 批上线。
+- **结果**：核心接口平均响应时间由 620ms 降至 446ms，下降 28%；高峰期错误率由 0.8% 降至 0.2%；方案被 2 个兄弟团队复用。
 
-### 3.2 Quality push cut production defects by 28%
+### 3.2 质量攻坚，线上缺陷数下降 28%
 
-- **Situation**: In H1 2026 there were 25 valid production defects, 3 of which affected core transactions.
-- **Action**: Introduced a pre-QA self-check list and code-review checklist, added 68 automated regression cases, published a weekly quality report, and closed 9 recurring issues.
-- **Result**: Production defects fell to 18 in H2 (-28% vs. H1); zero major incidents all year; regression testing time dropped from 4 hours to 1.5 hours.
+- **背景**：2026 年上半年线上有效缺陷 25 个，其中 3 个影响核心交易。
+- **行动**：建立提测自检清单与代码评审检查项，补充自动化回归用例 68 条；每周输出质量周报，推动 9 个高频问题闭环。
+- **结果**：下半年线上缺陷降至 18 个，较上半年下降 28%；全年零重大事故；回归测试时间由 4 小时缩短至 1.5 小时。
 
-### 3.3 Cross-team alignment unified data definitions across three departments
+### 3.3 协作提效，打通三个部门数据口径
 
-- **Situation**: Operations, product and engineering used inconsistent weekly-report definitions, costing about 6 hours of manual reconciliation per week.
-- **Action**: Led alignment on 18 metric definitions, wrote a unified data-extraction script, and automated weekly-report generation.
-- **Result**: Report preparation time dropped from 6 hours to 40 minutes; cross-team data discrepancies went to zero; the tool was adopted by 3 additional teams.
+- **背景**：运营、产品、研发三方周报数据口径不一致，每周人工核对耗时约 6 小时。
+- **行动**：牵头对齐 18 个指标定义，编写统一取数脚本，将周报生成流程自动化。
+- **结果**：周报制作时间由 6 小时降至 40 分钟；三方数据差异清零；工具已在 3 个小组推广。
 
-## 4. Gaps and Improvements
+## 四、不足与改进
 
-| Gap | Manifestation | Root cause | Improvement action | Due |
+| 不足 | 具体表现 | 根因分析 | 改进措施 | 完成时限 |
 |---|---|---|---|---|
-| Retrospectives stay at the symptom level | Analysis mostly describes results without verifying root causes | Relying on experience instead of data | Use a "symptom—root cause—verification" format with at least 1 data point | 2027-03-31 |
-| Slow priority switching under parallel work | 3 projects ran in parallel in Q3; one slipped by 2 days | Scheduling was not driven by urgency and importance | Plan weekly with a priority matrix and keep 20% buffer for priority tasks | 2027-01-31 |
-| Knowledge capture is late | Some projects ended without timely documentation | Wrap-up time was squeezed by new requests | Publish retrospective docs within 3 working days of project closure | 2027-03-31 |
+| 复盘停留在现象层 | 问题分析多描述结果，缺少根因验证 | 习惯凭经验判断，未用数据验证 | 复盘统一输出「现象—根因—验证」三段式，至少附 1 条数据佐证 | 2027-03-31 |
+| 多任务并行时优先级切换偏慢 | Q3 同时推进 3 个项目，其中 1 个延期 2 天 | 未按重要紧急程度排期 | 每周一用优先级矩阵排期，重要任务预留 20% 缓冲 | 2027-01-31 |
+| 经验沉淀不够及时 | 部分项目结束后未及时整理文档 | 收尾阶段时间被新需求挤占 | 项目结项 3 个工作日内输出复盘文档并入库 | 2027-03-31 |
 
-## 5. Lessons Captured and Capability Growth
+## 五、经验沉淀与能力成长
 
-- **Lessons captured**: Published 5 documents including the Core-Link Refactor Playbook and Pre-QA Self-Check List, reused 23 times by the team.
-- **Capability growth**: System design improved — now independently own module-level architecture; delivered 2 internal talks; first-pass code-review pass rate rose from 72% to 88%.
+- **经验沉淀**：输出《核心链路重构操作手册》《提测自检清单》等 5 份文档，累计被团队复用 23 次。
+- **能力成长**：系统设计能力提升，可独立负责模块级架构设计；完成 2 次内部分享；代码评审一次通过率由 72% 提升至 88%。
 
-## 6. 2027 Work Plan
+## 六、2027 年工作计划
 
-| # | 2027 goal | Key actions | Milestones | Acceptance criteria |
+| 序号 | 2027 年目标 | 关键动作 | 里程碑 | 验收标准 |
 |---|---|---|---|---|
-| 1 | Complete phase-2 order-link refactor | Split 2 core services; improve API performance by another 20% | Q1 design review, Q2 canary release | Average response time ≤ 320ms |
-| 2 | Build a module-level quality dashboard | Visualize defect trends and regression coverage | Q1 launch, Q2 iteration | Regression coverage ≥ 85% |
-| 3 | Grow system-design capability | Lead 1 cross-team project; deliver 2 tech talks | Q2 / Q4 | Project on time; talk rating ≥ 4.5 / 5 |
+| 1 | 完成订单链路二期重构 | 拆分 2 个核心服务，接口性能再提升 20% | Q1 方案评审，Q2 灰度上线 | 平均响应时间 ≤ 320ms |
+| 2 | 建立模块级质量看板 | 缺陷趋势与回归覆盖率可视化 | Q1 上线，Q2 迭代 | 回归覆盖率 ≥ 85% |
+| 3 | 提升系统设计能力 | 主导 1 个跨团队项目，完成 2 次技术分享 | Q2 / Q4 | 项目按期交付，分享评分 ≥ 4.5 / 5 |
 
-- **Support needed**: One opportunity to lead a cross-team project, plus 2 days per month for focused learning.
+- **所需支持**：希望获得 1 次跨部门项目主导机会，以及每月 2 天的专项学习时间。
 
-## 7. Closing
+## 七、结语
 
-In 2026 I put "reliable delivery, efficiency and collaboration" into every project and every handoff. In 2027 I will keep letting data speak and results decide, aligning personal growth with team goals to deliver more stable systems and more effective support for the business.
+2026 年，我把「稳交付、提效率、强协作」落到每一个项目和每一次协作里；2027 年，我将继续以数据说话、以结果交卷，把个人成长融入团队目标，为业务提供更稳定的交付与更高效的支持。
 
-## Appendix: Data Definitions and Evidence
+## 附录：数据口径与佐证材料
 
-| Metric | Definition | Source | Evidence |
+| 指标 | 口径说明 | 数据来源 | 佐证材料 |
 |---|---|---|---|
-| Average API response time | P50 from production APM, Jan–Dec 2026 | Monitoring platform | Attachment 1 |
-| Production defects | Valid production defects, counted half-yearly, Jan–Dec 2026 | Defect tracking system | Attachment 2 |
-| Overall goal attainment | Weighted average of goal attainment rates | Annual goal sheet | Attachment 3 |
+| 接口平均响应时间 | 生产环境 APM 统计 P50 值，统计区间 2026-01 至 2026-12 | 监控平台 | 附件 1 |
+| 线上缺陷数 | 线上有效缺陷数，按半年统计，统计区间 2026-01 至 2026-12 | 缺陷管理系统 | 附件 2 |
+| 年度目标综合达成率 | 各目标达成率按权重加权平均 | 年度目标表 | 附件 3 |

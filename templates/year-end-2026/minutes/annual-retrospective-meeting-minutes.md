@@ -1,106 +1,106 @@
-# Minutes — 2026 Annual Business Retrospective & 2027 Strategy Workshop
+# 2026 年度经营复盘暨 2027 战略共创会会议纪要
 
-> **How to fill**: `[...]` marks a placeholder. Replace every placeholder and delete this note block before issuing the minutes.
-> Annual theme: **Gallop Through 2026 · Deliver the Year's Work** | Minutes No.: `YE2026-[003]`
+> **填写提示**：`【】` 为待填占位符；正式发文前请替换全部占位符并删除本提示块。
+> 年度主题：**丙午奔腾 · 岁末交卷**　|　纪要编号：`YE2026-【003】`
 
-## 1. Meeting Information
+## 一、会议信息
 
-| Item | Details |
+| 项目 | 内容 |
 |---|---|
-| Meeting | 2026 Annual Business Retrospective & 2027 Strategy Workshop |
-| Date & time | [Dec 27, 2026] · [09:00–17:00] |
-| Venue | [On-site: meeting room / Online: meeting ID xxx] |
-| Chair | [Name / Title] |
-| Recorder | [Name / Department] |
-| Attendees | [Leadership team / business owners / function heads (N people in total)] |
-| Absent | [Name / Reason] |
-| Objective | [Review 2026 key assumptions and results; define the 2027 strategic themes and initiatives] |
-| Confidentiality / Distribution | [Management only] |
+| 会议名称 | 2026 年度经营复盘暨 2027 战略共创会 |
+| 会议时间 | 2026 年【12】月【27】日【09:00–17:00】 |
+| 会议地点 | 【线下：会议室 / 线上：会议号 xxx】 |
+| 主持人 | 【姓名 / 职务】 |
+| 记录人 | 【姓名 / 部门】 |
+| 参会人员 | 【管理层 / 业务负责人 / 职能负责人（共 N 人）】 |
+| 缺席人员 | 【姓名 / 原因】 |
+| 会议目标 | 【复盘 2026 关键假设与结果，形成 2027 战略主题与举措】 |
+| 密级 / 分发范围 | 【限管理层】 |
 
-## 2. Agenda
+## 二、会议议程
 
-1. [Chair sets the retrospective discipline: focus on issues, not people; speak with data; turn conclusions into actions] ([09:00–09:15])
-2. [Annual business review and data alignment] ([09:15–10:15])
-3. [Workshop: review goals → assess results → analyze causes → extract lessons] ([10:30–12:00])
-4. [Co-create 2027 strategic themes and key initiatives] ([13:30–15:30])
-5. [Prioritize initiatives and align resources] ([15:45–16:45])
-6. [Closing remarks and confirmation of decisions] ([16:45–17:00])
+1. 【主持人说明复盘纪律：对事不对人、用数据说话、结论落到行动】（【09:00–09:15】）
+2. 【年度经营大盘回顾与关键数据对齐】（【09:15–10:15】）
+3. 【复盘工作坊：回顾目标 → 评估结果 → 分析原因 → 总结规律】（【10:30–12:00】）
+4. 【2027 战略主题与关键举措共创】（【13:30–15:30】）
+5. 【举措优先级排序与资源对齐】（【15:45–16:45】）
+6. 【会议总结与决议确认】（【16:45–17:00】）
 
-## 3. Executive Summary (One-Page View)
+## 三、核心结论（一页速览）
 
-- **What we did right in 2026**: [1–2 sentences, with data]
-- **Biggest lesson of 2026**: [One sentence on the root cause, not the symptom]
-- **Key assumptions validated**: [Which assumptions were confirmed / refuted]
-- **2027 strategic theme**: [One-sentence theme + 3 keywords]
-- **Must-win battles for 2027**: [2–3 key battles]
+- **2026 做对了什么**：【1–2 句，带数据】
+- **2026 最大的教训**：【1 句，写根因而非现象】
+- **关键假设验证**：【哪些假设被证实 / 证伪】
+- **2027 战略主题**：【一句话主题 + 3 个关键词】
+- **2027 必须打赢的仗**：【2–3 场关键战役】
 
-## 4. Retrospective Notes (Four-Step Method)
+## 四、复盘纪要（四步法）
 
-### 4.1 Review Goals
+### 4.1 回顾目标
 
-| Area | Goal set at the start of the year | Basis (key assumptions) | Owner |
+| 维度 | 年初目标 | 目标设定依据（关键假设） | 负责人 |
 |---|---|---|---|
-| Business metrics | [Revenue / profit / cash flow] | [Assumptions: market growth / ARPU / conversion…] | [Name] |
-| Operational metrics | [Users / orders / delivery] | [Assumptions: …] | [Name] |
-| Organization metrics | [Productivity / key-role fill rate] | [Assumptions: …] | [Name] |
+| 经营指标 | 【营收 / 利润 / 现金流】 | 【假设：市场增速 / 客单价 / 转化率…】 | 【姓名】 |
+| 业务指标 | 【用户 / 订单 / 交付】 | 【假设：…】 | 【姓名】 |
+| 组织指标 | 【人效 / 关键岗位到岗率】 | 【假设：…】 | 【姓名】 |
 
-### 4.2 Assess Results
+### 4.2 评估结果
 
-| Area | Actual result | Attainment | Benchmark (YoY / budget) | Assessment |
+| 维度 | 实际结果 | 达成率 | 对比基准（同比 / 预算） | 评价 |
 |---|---|---|---|---|
-| Business metrics | [Data + definition] | [xx%] | [YoY +xx% / budget -xx%] | [Exceeded / Met / Missed] |
-| Operational metrics | [Data + definition] | [xx%] | […] | […] |
-| Organization metrics | [Data + definition] | [xx%] | […] | […] |
+| 经营指标 | 【数据 + 口径】 | 【xx%】 | 【同比 +xx% / 预算 -xx%】 | 【超预期 / 达成 / 未达成】 |
+| 业务指标 | 【数据 + 口径】 | 【xx%】 | 【…】 | 【…】 |
+| 组织指标 | 【数据 + 口径】 | 【xx%】 | 【…】 | 【…】 |
 
-### 4.3 Analyze Causes
+### 4.3 分析原因
 
-| ID | Gap / highlight | Direct cause | Root cause (mechanism / capability / resource / external) | Evidence |
+| 编号 | 偏差 / 亮点 | 直接原因 | 根因（机制 / 能力 / 资源 / 外部） | 证据 |
 |---|---|---|---|---|
-| A-01 | [e.g. Q3 delivery slipped] | [Frequent requirement changes] | [No cost-of-change check in project intake review] | [Change requests, days delayed] |
-| A-02 | [e.g. New-customer growth beat plan] | [Better channel mix] | [Content channel piloted in March is repeatable] | [Channel ROI comparison] |
+| A-01 | 【例如：Q3 交付延期】 | 【需求变更频繁】 | 【立项评审缺少变更成本评估机制】 | 【变更单数量、延期天数】 |
+| A-02 | 【例如：新客增长超预期】 | 【渠道结构优化】 | 【3 月起试点的内容渠道可复制】 | 【渠道 ROI 对比】 |
 
-### 4.4 Extract Lessons (Reuse / Avoid)
+### 4.4 总结规律（可复用 / 需避免）
 
-- **Reusable practices**: [Practice 1: when it applies + what to do + expected effect]
-- **Practices to avoid**: [Lesson 1: early warning signal + stop-loss action]
-- **Mechanism improvements**: [Policies, processes or templates to add or revise]
+- **可复用经验**：【经验 1：适用条件 + 做法 + 预期效果】
+- **需避免做法**：【教训 1：触发信号 + 止损动作】
+- **机制沉淀**：【需要新增 / 修订的制度、流程或模板】
 
-## 5. 2027 Strategic Themes and Key Initiatives
+## 五、2027 战略主题与关键举措
 
-| ID | Strategic theme | Key initiative | Owner | Milestones (Q1 / Q2 / Q3 / Q4) | Budget / Resources | Acceptance metrics |
+| 编号 | 战略主题 | 关键举措 | 责任人 | 里程碑（Q1 / Q2 / Q3 / Q4） | 预算 / 资源 | 验收指标 |
 |---|---|---|---|---|---|---|
-| S-01 | [Theme 1] | [Initiative 1] | [Name] | […] | [Headcount / budget] | [Metric + target] |
-| S-02 | [Theme 2] | [Initiative 2] | [Name] | […] | […] | […] |
-| S-03 | [Theme 3] | [Initiative 3] | [Name] | […] | […] | […] |
+| S-01 | 【主题一】 | 【举措 1】 | 【姓名】 | 【…】 | 【人力 / 预算】 | 【指标 + 目标值】 |
+| S-02 | 【主题二】 | 【举措 2】 | 【姓名】 | 【…】 | 【…】 | 【…】 |
+| S-03 | 【主题三】 | 【举措 3】 | 【姓名】 | 【…】 | 【…】 | 【…】 |
 
-> Prioritization rule: rank first by contribution to the 2027 strategic themes, then by return on investment and reversibility. Every initiative on the list must state its acceptance metrics and resource source.
+> 举措排序规则：先按「对 2027 战略主题的贡献度」排序，同分时按「投入产出比」与「可逆性」排序；进入清单的举措必须写清验收指标与资源来源。
 
-## 6. Decisions and Action Items
+## 六、决议与行动项
 
-| ID | Decision / Action | Owner | Support | Due | Acceptance criteria | Status |
+| 编号 | 决议事项 | 责任人 | 协办 | 完成时限 | 验收标准 | 状态 |
 |---|---|---|---|---|---|---|
-| R-01 | [Deliver the one-page 2027 strategy map] | [Name] | [Strategy / Operations] | [2027-01-10] | [Approved by the leadership team and cascaded to departments] | Not started |
-| R-02 | [Charter key initiatives and confirm budgets] | [Initiative owner] | [Finance] | [2027-01-20] | [Charters and budgets approved] | Not started |
-| R-03 | [Revise processes exposed by the retrospective] | [Name] | [Process owner] | [2027-02-28] | [Policy published and training completed] | Not started |
+| R-01 | 【输出 2027 战略解码一页纸】 | 【姓名】 | 【战略 / 运营】 | 【2027-01-10】 | 【管理层评审通过并宣贯到部门】 | 未开始 |
+| R-02 | 【完成关键举措立项与预算确认】 | 【举措责任人】 | 【财务】 | 【2027-01-20】 | 【立项书 + 预算表通过审批】 | 未开始 |
+| R-03 | 【修订复盘暴露的流程机制】 | 【姓名】 | 【流程负责人】 | 【2027-02-28】 | 【制度发布并完成培训】 | 未开始 |
 
-## 7. Risks and Pending Decisions
+## 七、风险与待决事项
 
-| ID | Item | Impact | Decision owner | Due |
+| 编号 | 事项 | 影响 | 需谁决策 | 截止时间 |
 |---|---|---|---|---|
-| Q-01 | [e.g. Resource gap for a key initiative] | [Affects Q2 milestone] | [Name / Title] | [2027-01-15] |
-| Q-02 | [e.g. Assumption on external policy / market shift] | [Affects probability of hitting targets] | [Name / Title] | [2027-01-15] |
+| Q-01 | 【例如：某关键举措资源缺口】 | 【影响 Q2 里程碑】 | 【姓名 / 职务】 | 【2027-01-15】 |
+| Q-02 | 【例如：外部政策 / 市场变化假设】 | 【影响目标达成概率】 | 【姓名 / 职务】 | 【2027-01-15】 |
 
-## 8. Next Meeting
+## 八、下次会议安排
 
-- **Topic**: [2027 Q1 Strategy Execution Kick-off]
-- **Date & venue**: [2027-01-[xx] / [Venue]]
-- **Materials**: [One-page strategy map, initiative charters, Q1 milestone plan]
-- **Owner**: [Name]
+- **会议主题**：【2027 年 Q1 战略执行启动会】
+- **时间 / 地点**：【2027-01-【xx】 / 【地点】】
+- **准备材料**：【战略解码一页纸、举措立项书、Q1 里程碑计划】
+- **责任人**：【姓名】
 
-## 9. Attachments and Filing
+## 九、附件与归档
 
-- Attachment 1: [2026 business data retrospective]
-- Attachment 2: [Key-assumption validation list]
-- Attachment 3: [2027 strategic themes and initiatives list]
-- Filed at: [Shared drive / knowledge-base link]
-- Confirmed by: [Chair signature / date]
+- 附件 1：【2026 年度经营数据复盘表】
+- 附件 2：【关键假设验证清单】
+- 附件 3：【2027 战略主题与举措清单】
+- 归档位置：【共享盘 / 知识库链接】
+- 纪要确认：【主持人签字 / 日期】

@@ -1,110 +1,110 @@
-# 2026 Individual Year-End Performance Review Report
+# 2026 年度个人述职报告
 
-> **How to fill**: `[...]` marks a placeholder. Delete every "How to fill" block before submitting.
-> Audience: individual contributors / key staff | Suggested length: 1,200–1,800 words | Theme: **Gallop Through 2026 · Deliver the Year's Work**
+> **填写提示**：`【】` 为待填占位符；引用块中的「填写提示」在正式提交前全部删除。
+> 适用对象：基层 / 骨干员工　|　建议篇幅：1200–1800 字　|　主题：**丙午奔腾 · 岁末交卷**
 
-## Presenter Information
+## 述职人信息
 
-| Item | Details |
+| 项目 | 内容 |
 |---|---|
-| Name / Employee ID | [Name / ID] |
-| Department / Role | [Department / Role] |
-| Level | [Level] |
-| Line manager | [Name] |
-| Review period | 2026 (2026-01-01 to 2026-12-31) |
-| Reviewers | [Name / Title] |
-| Submitted on | [Dec 26, 2026] |
+| 姓名 / 工号 | 【姓名 / 工号】 |
+| 部门 / 岗位 | 【部门 / 岗位】 |
+| 职级 | 【职级】 |
+| 直属上级 | 【姓名】 |
+| 述职周期 | 2026 年度（2026-01-01 至 2026-12-31） |
+| 评审人 | 【姓名 / 职务】 |
+| 提交日期 | 2026 年【12】月【26】日 |
 
-## 1. Year in Brief
+## 一、年度概览
 
-- **Keywords of the year**: [Three words, e.g. Reliable delivery / Efficiency / Collaboration]
-- **One-sentence summary**: [The single most important contribution and result of 2026, with key numbers]
-- **Goal attainment**: [xx%] ([N] of [N] goals met)
+- **年度关键词**：【三个词，例如：稳交付 / 提效率 / 强协作】
+- **一句话结论**：【用一句话说清 2026 年最重要的贡献与结果，带关键数字】
+- **年度目标达成率**：【xx%】（完成目标【N】项 / 共【N】项）
 
-> How to fill: answer "if the panel remembers only one thing, what should it be?" Lead with the result, then the means.
+> 填写提示：一句话结论回答「如果只让评委记住一件事，应该记住什么」，先写结果再写手段。
 
-## 2. Goal Attainment
+## 二、年度目标达成
 
-| # | Annual goal | Weight | Target | Actual | Attainment | Rating |
+| 序号 | 年度目标 | 权重 | 目标值 | 实际完成 | 达成率 | 评价 |
 |---|---|---|---|---|---|---|
-| 1 | [Goal description] | [30%] | [Target] | [Actual] | [xx%] | [Exceeded / Met / Missed] |
-| 2 | [Goal description] | [25%] | [Target] | [Actual] | [xx%] | […] |
-| 3 | [Goal description] | [25%] | [Target] | [Actual] | [xx%] | […] |
-| 4 | [Goal description] | [20%] | [Target] | [Actual] | [xx%] | […] |
+| 1 | 【目标描述】 | 【30%】 | 【目标值】 | 【实际值】 | 【xx%】 | 【超预期 / 达成 / 未达成】 |
+| 2 | 【目标描述】 | 【25%】 | 【目标值】 | 【实际值】 | 【xx%】 | 【…】 |
+| 3 | 【目标描述】 | 【25%】 | 【目标值】 | 【实际值】 | 【xx%】 | 【…】 |
+| 4 | 【目标描述】 | 【20%】 | 【目标值】 | 【实际值】 | 【xx%】 | 【…】 |
 
-> How to fill: target, actual and attainment must use the same definition. Explain missed goals and corrective actions in Section 5.
+> 填写提示：目标值、实际值、达成率必须同口径；未达成项要在「复盘与反思」中说明原因与补救动作。
 
-## 3. Key Achievements
+## 三、年度重点成果
 
-> How to fill: pick the 3 most valuable achievements and write each one as STAR (Situation—Task—Action—Result). Results must include numbers.
+> 填写提示：挑 3 项最有含金量的成果，每项按 STAR（背景—任务—行动—结果）写，结果必须有数据。
 
-### Achievement 1: [Conclusion-style title, e.g. Cut core API response time by 35%]
+### 成果一：【一句话结论式标题，例如：核心接口响应时间下降 40%】
 
-- **Situation**: [Business context and the problem at the time]
-- **Task**: [Your specific goal and constraints]
-- **Action**: [Key actions you took, highlighting your own contribution rather than the team's in general]
-- **Result**: [Quantified result + baseline + business impact]
+- **背景**：【当时的业务场景与问题】
+- **任务**：【我承担的具体目标与约束】
+- **行动**：【我做了什么关键动作，突出个人贡献而非团队泛述】
+- **结果**：【量化结果 + 对比基准 + 业务影响】
 
-### Achievement 2: [Conclusion-style title]
+### 成果二：【一句话结论式标题】
 
-- **Situation**: […]
-- **Task**: […]
-- **Action**: […]
-- **Result**: […]
+- **背景**：【…】
+- **任务**：【…】
+- **行动**：【…】
+- **结果**：【…】
 
-### Achievement 3: [Conclusion-style title]
+### 成果三：【一句话结论式标题】
 
-- **Situation**: […]
-- **Task**: […]
-- **Action**: […]
-- **Result**: […]
+- **背景**：【…】
+- **任务**：【…】
+- **行动**：【…】
+- **结果**：【…】
 
-## 4. Capability Growth and Collaboration
+## 四、能力成长与协作贡献
 
-| Area | Start of year | End of year | Evidence |
+| 维度 | 年初水平 | 年末水平 | 关键证据 |
 |---|---|---|---|
-| Professional skills | […] | […] | [Certificates / outputs / reuse count] |
-| Project collaboration | […] | […] | [Peer feedback / joint projects] |
-| Knowledge sharing | […] | […] | [Docs / talks / mentoring] |
+| 专业技能 | 【…】 | 【…】 | 【证书 / 产出 / 复用次数】 |
+| 项目协作 | 【…】 | 【…】 | 【协作方评价 / 协同项目】 |
+| 知识沉淀 | 【…】 | 【…】 | 【文档 / 分享 / 带教】 |
 
-- **Collaboration contribution**: [Cross-functional support, knowledge sharing, mentoring and other measurable contributions]
+- **协作贡献**：【跨部门支持、知识分享、带教新人等可量化贡献】
 
-## 5. Reflection
+## 五、复盘与反思
 
-### 5.1 What Went Well
+### 5.1 做得好的地方
 
-- [Strength 1: what you did + why it worked + how to reuse it]
-- [Strength 2: …]
+- 【做得好 1：做法 + 为什么有效 + 如何复用】
+- 【做得好 2：…】
 
-### 5.2 Gaps and Root Causes
+### 5.2 不足与根因
 
-| Gap | Manifestation | Root cause | Improvement action | Due |
+| 不足 | 具体表现 | 根因分析 | 改进动作 | 完成时限 |
 |---|---|---|---|---|
-| [Gap 1] | [Manifestation + data] | [Capability / method / collaboration / external] | [Verifiable action] | [2027-03-31] |
-| [Gap 2] | […] | […] | […] | […] |
+| 【不足 1】 | 【表现 + 数据】 | 【能力 / 方法 / 协作 / 外部】 | 【可验收的动作】 | 【2027-03-31】 |
+| 【不足 2】 | 【…】 | 【…】 | 【…】 | 【…】 |
 
-### 5.3 Lessons Captured
+### 5.3 经验沉淀
 
-- [Lesson 1: doc / template / tool, where it is stored, who can reuse it]
+- 【沉淀 1：文档 / 模板 / 工具，放在哪里，谁可以复用】
 
-## 6. 2027 Plan and Support Needed
+## 六、2027 年个人规划与所需支持
 
-| # | 2027 goal | Key actions | Milestones | Acceptance criteria |
+| 序号 | 2027 年目标 | 关键动作 | 里程碑 | 验收标准 |
 |---|---|---|---|---|
-| 1 | [Goal 1] | [Actions] | [Q1 / Q2 / Q3 / Q4] | [Metric + target] |
-| 2 | [Goal 2] | [Actions] | […] | […] |
-| 3 | [Goal 3] | [Actions] | […] | […] |
+| 1 | 【目标 1】 | 【动作】 | 【Q1 / Q2 / Q3 / Q4】 | 【指标 + 目标值】 |
+| 2 | 【目标 2】 | 【动作】 | 【…】 | 【…】 |
+| 3 | 【目标 3】 | 【动作】 | 【…】 | 【…】 |
 
-- **Capability development plan**: [Skills to build, learning path and how to verify]
-- **Support needed**: [Resources, opportunities or decisions you need from your manager / team; be specific]
+- **能力提升计划**：【要补的能力、学习路径与验证方式】
+- **所需支持**：【需要上级 / 团队提供的资源、机会或决策，写具体】
 
-## 7. Closing
+## 七、结语
 
-[One or two sentences on your commitment for 2027. Avoid empty slogans.]
+【用 1–2 句表达对 2027 的态度与承诺，不写空泛口号。】
 
-## Appendix: Data Definitions and Evidence
+## 附录：数据口径与佐证材料
 
-| Metric | Definition | Source | Evidence |
+| 指标 | 口径说明 | 数据来源 | 佐证材料 |
 |---|---|---|---|
-| [Metric 1] | [Scope / formula / time range] | [System / report] | [Link or attachment] |
-| [Metric 2] | […] | […] | […] |
+| 【指标 1】 | 【统计范围 / 计算公式 / 时间区间】 | 【系统 / 报表】 | 【链接或附件名】 |
+| 【指标 2】 | 【…】 | 【…】 | 【…】 |

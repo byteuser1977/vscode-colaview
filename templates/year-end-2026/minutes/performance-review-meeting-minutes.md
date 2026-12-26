@@ -1,98 +1,98 @@
-# Minutes — 2026 Annual Performance Review Meeting
+# 2026 年度述职评议会会议纪要
 
-> **How to fill**: `[...]` marks a placeholder. Replace every placeholder and delete this note block before issuing the minutes.
-> Annual theme: **Gallop Through 2026 · Deliver the Year's Work** | Minutes No.: `YE2026-[002]`
+> **填写提示**：`【】` 为待填占位符；正式发文前请替换全部占位符并删除本提示块。
+> 年度主题：**丙午奔腾 · 岁末交卷**　|　纪要编号：`YE2026-【002】`
 
-## 1. Meeting Information
+## 一、会议信息
 
-| Item | Details |
+| 项目 | 内容 |
 |---|---|
-| Meeting | 2026 Annual Performance Review Meeting |
-| Date & time | [Dec 26, 2026] · [14:00–17:30] |
-| Venue | [On-site: meeting room / Online: meeting ID xxx] |
-| Chair | [Name / Title] |
-| Recorder | [Name / Department] |
-| Review panel | [Name (Title), Name (Title), ...] |
-| Presenters | [Name / Department / Role (N people in total)] |
-| Observers | [Name / Department] |
-| Review format | [Presentation + panel Q&A + independent scoring] |
-| Confidentiality / Distribution | [Management only / HR records] |
+| 会议名称 | 2026 年度述职评议会 |
+| 会议时间 | 2026 年【12】月【26】日【14:00–17:30】 |
+| 会议地点 | 【线下：会议室 / 线上：会议号 xxx】 |
+| 主持人 | 【姓名 / 职务】 |
+| 记录人 | 【姓名 / 部门】 |
+| 评委 / 评审组 | 【姓名（职务）、姓名（职务）…】 |
+| 述职人员 | 【姓名 / 部门 / 岗位（共 N 人）】 |
+| 列席人员 | 【姓名 / 部门】 |
+| 评议方式 | 【述职汇报 + 评委提问 + 独立评分】 |
+| 密级 / 分发范围 | 【限管理层 / 人力资源备案】 |
 
-## 2. Review Rules
+## 二、评议规则
 
-| Dimension | Weight | Scoring focus |
+| 评议维度 | 权重 | 评分要点 |
 |---|---|---|
-| Goal attainment | [40%] | Completion of annual goals, data integrity, quality of results |
-| Key achievements | [25%] | Contribution to key battles / projects, reusable lessons |
-| Quality of reflection | [15%] | Accuracy of problem identification, depth of root-cause analysis, feasibility of actions |
-| 2027 plan | [15%] | Clarity of goals and path, verifiable milestones |
-| Presentation | [5%] | Structure, prioritization, quality of answers |
+| 目标达成 | 【40%】 | 年度目标完成度、数据真实性、结果含金量 |
+| 重点成果 | 【25%】 | 关键战役 / 项目贡献、可复用经验 |
+| 复盘深度 | 【15%】 | 问题识别是否准确、根因是否到位、改进是否可落地 |
+| 2027 规划 | 【15%】 | 目标与路径是否清晰、里程碑是否可验收 |
+| 现场表达 | 【5%】 | 结构清晰、重点突出、问答质量 |
 
-> Score scale: [1–5 points / 100-point scale]. Grades: [Excellent ≥ 90 / Good 80–89 / Meets 70–79 / Needs improvement < 70].
+> 评分区间：【1–5 分 / 百分制】；等级对应：【优秀 ≥ 90 / 良好 80–89 / 合格 70–79 / 待改进 < 70】。
 
-## 3. Agenda
+## 三、会议议程
 
-1. [Chair explains the review rules and discipline] ([14:00–14:10])
-2. [Presenters report in turn: 8 min presentation + 5 min Q&A each]
-3. [Panel deliberation and score consolidation] ([16:50–17:15])
-4. [Chair announces results and improvement requirements] ([17:15–17:30])
+1. 【主持人说明评议规则与纪律】（【14:00–14:10】）
+2. 【述职人依次汇报，每人 8 分钟汇报 + 5 分钟问答】
+3. 【评委合议与评分汇总】（【16:50–17:15】）
+4. 【主持人宣布评议结果与改进要求】（【17:15–17:30】）
 
-## 4. Review Summary by Presenter
+## 四、述职评议摘要
 
-### Presenter 1: [Name / Department / Role]
+### 述职人 1：【姓名 / 部门 / 岗位】
 
-- **Highlights**: [Goal attainment, 3 key achievements, main gaps, 2027 plan]
-- **Panel Q&A**:
-  - [Question 1] → [Key points of the answer]
-  - [Question 2] → [Key points of the answer]
-- **Panel feedback**: [Up to 2 strengths + up to 2 improvements]
-- **Score / Grade**: [xx points / Grade]
+- **汇报要点**：【年度目标达成、3 项重点成果、主要不足、2027 规划】
+- **评委提问与回应**：
+  - 【问题 1】→【回应要点】
+  - 【问题 2】→【回应要点】
+- **评议意见**：【肯定项 + 改进项，各不超过 2 条】
+- **评分 / 等级**：【xx 分 / 等级】
 
-### Presenter 2: [Name / Department / Role]
+### 述职人 2：【姓名 / 部门 / 岗位】
 
-- **Highlights**: [Same structure as above]
-- **Panel Q&A**: [Same structure as above]
-- **Panel feedback**: [Same structure as above]
-- **Score / Grade**: [xx points / Grade]
+- **汇报要点**：【同上结构】
+- **评委提问与回应**：【同上结构】
+- **评议意见**：【同上结构】
+- **评分 / 等级**：【xx 分 / 等级】
 
-## 5. Consolidated Results
+## 五、评议结果汇总
 
-| Name | Department / Role | Goal attainment | Key achievements | Reflection | 2027 plan | Presentation | Total | Grade |
+| 姓名 | 部门 / 岗位 | 目标达成 | 重点成果 | 复盘深度 | 2027 规划 | 现场表达 | 总分 | 等级 |
 |---|---|---|---|---|---|---|---|---|
-| [Name] | [Department / Role] | [score] | [score] | [score] | [score] | [score] | [score] | [Grade] |
-| [Name] | [Department / Role] | [score] | [score] | [score] | [score] | [score] | [score] | [Grade] |
+| 【姓名】 | 【部门 / 岗位】 | 【分】 | 【分】 | 【分】 | 【分】 | 【分】 | 【分】 | 【等级】 |
+| 【姓名】 | 【部门 / 岗位】 | 【分】 | 【分】 | 【分】 | 【分】 | 【分】 | 【分】 | 【等级】 |
 
-## 6. Common Improvement Requirements
+## 六、共性改进要求
 
-- **Common strengths**: [e.g. Stronger data mindset; most presentations lead with conclusions]
-- **Common gaps**: [e.g. Reflection stays at symptoms; 2027 plans lack milestones and acceptance criteria]
-- **Common actions**: [e.g. Submit a revised report and 2027 individual / team plan within 5 working days]
+- **共性优点**：【例如：数据意识明显增强，多数述职能做到结论先行】
+- **共性问题**：【例如：复盘停留在现象层，2027 规划缺少里程碑与验收标准】
+- **统一改进动作**：【例如：述职后 5 个工作日内提交修订版报告与 2027 个人 / 团队计划】
 
-## 7. Decisions and Action Items
+## 七、决议与行动项
 
-| ID | Decision / Action | Owner | Support | Due | Acceptance criteria | Status |
+| 编号 | 决议事项 | 责任人 | 协办 | 完成时限 | 验收标准 | 状态 |
 |---|---|---|---|---|---|---|
-| R-01 | [Submit revised review report and 2027 plan] | [Presenter] | [HR] | [2027-01-09] | [Address every panel comment and update milestones] | Not started |
-| R-02 | [Archive results and conduct one-on-one feedback] | [Name] | [HR] | [2027-01-15] | [All feedback sessions completed] | Not started |
-| R-03 | [Follow up on improvement items quarterly] | [Name] | [Department] | [2027-03-31] | [Progress reviewed item by item at the Q1 review] | Not started |
+| R-01 | 【提交修订版述职报告与 2027 计划】 | 【述职人】 | 【人力资源】 | 【2027-01-09】 | 【按评议意见逐条回应并更新里程碑】 | 未开始 |
+| R-02 | 【评议结果归档与反馈面谈】 | 【姓名】 | 【人力资源】 | 【2027-01-15】 | 【完成全部述职人一对一反馈】 | 未开始 |
+| R-03 | 【跟进待改进项的季度复盘】 | 【姓名】 | 【部门】 | 【2027-03-31】 | 【Q1 复盘会上逐项检查进展】 | 未开始 |
 
-## 8. Risks and Pending Decisions
+## 八、风险与待决事项
 
-| ID | Item | Impact | Decision owner | Due |
+| 编号 | 事项 | 影响 | 需谁决策 | 截止时间 |
 |---|---|---|---|---|
-| Q-01 | [e.g. 2027 targets and headcount of a role need joint adjustment] | [Affects target commitment] | [Name / Title] | [2027-01-10] |
+| Q-01 | 【例如：某岗位 2027 目标与编制需同步调整】 | 【影响目标承诺】 | 【姓名 / 职务】 | 【2027-01-10】 |
 
-## 9. Next Meeting
+## 九、下次会议安排
 
-- **Topic**: [2027 Q1 Target Review]
-- **Date & venue**: [2027-03-[xx] / [Venue]]
-- **Materials**: [Revised plans, Q1 progress data]
-- **Owner**: [Name]
+- **会议主题**：【2027 年 Q1 目标复盘会】
+- **时间 / 地点**：【2027-03-【xx】 / 【地点】】
+- **准备材料**：【修订版计划、Q1 进展数据】
+- **责任人**：【姓名】
 
-## 10. Attachments and Filing
+## 十、附件与归档
 
-- Attachment 1: [List of revised review reports]
-- Attachment 2: [Score summary sheet]
-- Attachment 3: [One-on-one feedback records]
-- Filed at: [Shared drive / knowledge-base link]
-- Confirmed by: [Chair signature / date]
+- 附件 1：【述职报告（修订版）清单】
+- 附件 2：【评分汇总表】
+- 附件 3：【一对一反馈记录】
+- 归档位置：【共享盘 / 知识库链接】
+- 纪要确认：【主持人签字 / 日期】

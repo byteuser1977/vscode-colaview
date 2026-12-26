@@ -1,113 +1,113 @@
-# 2026 Manager Year-End Performance Review Report
+# 2026 年度主管述职报告
 
-> **How to fill**: `[...]` marks a placeholder. Delete every "How to fill" block before submitting.
-> Audience: supervisors / middle managers | Suggested length: 1,800–2,600 words | Theme: **Gallop Through 2026 · Deliver the Year's Work**
+> **填写提示**：`【】` 为待填占位符；引用块中的「填写提示」在正式提交前全部删除。
+> 适用对象：主管 / 中层管理者　|　建议篇幅：1800–2600 字　|　主题：**丙午奔腾 · 岁末交卷**
 
-## Presenter Information
+## 述职人信息
 
-| Item | Details |
+| 项目 | 内容 |
 |---|---|
-| Name / Employee ID | [Name / ID] |
-| Department / Role | [Department / Team Lead] |
-| Span of control | [Direct reports N / Indirect N / Budget size] |
-| Line manager | [Name] |
-| Review period | 2026 (2026-01-01 to 2026-12-31) |
-| Reviewers | [Name / Title] |
-| Submitted on | [Dec 26, 2026] |
+| 姓名 / 工号 | 【姓名 / 工号】 |
+| 部门 / 岗位 | 【部门 / 团队负责人】 |
+| 管理幅度 | 【直接下属 N 人 / 间接 N 人 / 预算规模】 |
+| 直属上级 | 【姓名】 |
+| 述职周期 | 2026 年度（2026-01-01 至 2026-12-31） |
+| 评审人 | 【姓名 / 职务】 |
+| 提交日期 | 2026 年【12】月【26】日 |
 
-## 1. Year in Brief
+## 一、年度概览
 
-- **Keywords of the year**: [Three words, e.g. Hard battles / Productivity / Talent pipeline]
-- **One-sentence summary**: [The most important business result and management contribution of the team in 2026, with key numbers]
-- **Team goal attainment**: [xx%] ([N] of [N] goals met)
-- **Team size change**: [N at start → N at end; key-role fill rate xx%]
+- **年度关键词**：【三个词，例如：打硬仗 / 提人效 / 建梯队】
+- **一句话结论**：【用一句话说清团队 2026 年最重要的经营结果与管理贡献，带关键数字】
+- **团队目标达成率**：【xx%】（完成目标【N】项 / 共【N】项）
+- **团队规模变化**：【年初 N 人 → 年末 N 人；关键岗位到岗率 xx%】
 
-> How to fill: lead with the team's results, then explain how you brought them about. Do not simply expand the individual report.
+> 填写提示：主管述职先讲「团队结果」，再讲「我怎么带出来的」；不要把个人版报告简单加长。
 
-## 2. Team Goal Attainment
+## 二、团队年度目标达成
 
-| # | Team goal | Weight | Target | Actual | Attainment | Rating |
+| 序号 | 团队目标 | 权重 | 目标值 | 实际完成 | 达成率 | 评价 |
 |---|---|---|---|---|---|---|
-| 1 | [Business goal] | [35%] | [Target] | [Actual] | [xx%] | [Exceeded / Met / Missed] |
-| 2 | [Key project goal] | [30%] | [Target] | [Actual] | [xx%] | […] |
-| 3 | [Efficiency / quality goal] | [20%] | [Target] | [Actual] | [xx%] | […] |
-| 4 | [Team building goal] | [15%] | [Target] | [Actual] | [xx%] | […] |
+| 1 | 【经营 / 业务目标】 | 【35%】 | 【目标值】 | 【实际值】 | 【xx%】 | 【超预期 / 达成 / 未达成】 |
+| 2 | 【重点项目目标】 | 【30%】 | 【目标值】 | 【实际值】 | 【xx%】 | 【…】 |
+| 3 | 【效率 / 质量目标】 | 【20%】 | 【目标值】 | 【实际值】 | 【xx%】 | 【…】 |
+| 4 | 【团队建设目标】 | 【15%】 | 【目标值】 | 【实际值】 | 【xx%】 | 【…】 |
 
-> How to fill: state the definition, YoY / MoM comparison and budget variance for business data. Productivity = output / headcount input; define the denominator.
+> 填写提示：经营数据注明口径、同比 / 环比与预算对比；人效 = 产出 / 人力投入，写清分母。
 
-## 3. Key Battles of the Year
+## 三、年度重点战役
 
-> How to fill: pick the 3–4 most representative battles and cover the goal, approach, your management actions and results.
+> 填写提示：选 3–4 场最有代表性的战役，每场写清目标、打法、我的管理动作与结果。
 
-### Battle 1: [Conclusion-style title, e.g. Raised enterprise renewal rate to 92% in Q3]
+### 战役一：【一句话结论式标题，例如：Q3 大客户续约率提升至 92%】
 
-- **Goal**: [Target + key constraints]
-- **Approach**: [Strategy choices, resource orchestration, pacing]
-- **My management actions**: [Staffing, mechanism design, cross-functional coordination, risk handling]
-- **Result**: [Quantified result + baseline + reusable lesson]
+- **战役目标**：【目标 + 关键约束】
+- **关键打法**：【策略选择、资源编排、节奏控制】
+- **我的管理动作**：【排兵布阵、机制设计、跨部门协同、风险处置】
+- **结果**：【量化结果 + 对比基准 + 可复用经验】
 
-### Battle 2: [Conclusion-style title]
+### 战役二：【一句话结论式标题】
 
-- **Goal**: […]
-- **Approach**: […]
-- **My management actions**: […]
-- **Result**: […]
+- **战役目标**：【…】
+- **关键打法**：【…】
+- **我的管理动作**：【…】
+- **结果**：【…】
 
-### Battle 3: [Conclusion-style title]
+### 战役三：【一句话结论式标题】
 
-- **Goal**: […]
-- **Approach**: […]
-- **My management actions**: […]
-- **Result**: […]
+- **战役目标**：【…】
+- **关键打法**：【…】
+- **我的管理动作**：【…】
+- **结果**：【…】
 
-## 4. Team Building and Talent Development
+## 四、团队建设与人才培养
 
-| Area | Start of year | End of year | Key actions | Evidence |
+| 维度 | 年初状态 | 年末状态 | 关键动作 | 证据 |
 |---|---|---|---|---|
-| Talent pipeline | […] | […] | [Succession plan / key-role backfill] | [N promoted / N internal moves] |
-| Capability mix | […] | […] | [Training / stretch assignments / retrospectives] | [Certifications / outputs] |
-| Team climate | […] | […] | [1:1s / incentives / recognition] | [Engagement / attrition] |
-| Performance management | […] | […] | [Goal alignment / in-flight feedback / calibration] | [Performance distribution] |
+| 人才梯队 | 【…】 | 【…】 | 【继任者计划 / 关键岗位补位】 | 【晋升 N 人 / 内部转岗 N 人】 |
+| 能力结构 | 【…】 | 【…】 | 【培训 / 实战 / 复盘机制】 | 【认证 / 产出】 |
+| 团队氛围 | 【…】 | 【…】 | 【1:1 / 激励 / 认可机制】 | 【敬业度 / 流失率】 |
+| 绩效管理 | 【…】 | 【…】 | 【目标对齐 / 过程反馈 / 校准】 | 【绩效分布】 |
 
-- **Key talent review**: [N high-potentials and N needing improvement, with development / improvement plans]
+- **关键人才盘点**：【高潜 N 人、需改进 N 人及各自发展 / 改进计划】
 
-## 5. Cross-Functional Collaboration and Mechanisms
+## 五、跨部门协同与机制沉淀
 
-- **Collaboration results**: [Which departments you worked with, what you solved and what results followed]
-- **Mechanisms built**: [New or revised processes, standards and templates, and how they perform]
+- **协同成果**：【与哪些部门解决了什么问题，带来了什么结果】
+- **机制沉淀**：【新增 / 修订的流程、规范、模板及其运行效果】
 
-## 6. Reflection
+## 六、复盘与反思
 
-### 6.1 What Went Well as a Manager
+### 6.1 管理上做对了什么
 
-- [Strength 1: management action + why it worked + how to institutionalize it]
-- [Strength 2: …]
+- 【做对 1：管理动作 + 为什么有效 + 如何固化】
+- 【做对 2：…】
 
-### 6.2 Gaps and Root Causes
+### 6.2 不足与根因
 
-| Gap | Manifestation | Root cause | Improvement action | Due |
+| 不足 | 具体表现 | 根因分析 | 改进动作 | 完成时限 |
 |---|---|---|---|---|
-| [Team goal variance] | [Manifestation + data] | [Strategy / mechanism / resources / talent] | [Verifiable action] | [2027-03-31] |
-| [Management gap] | […] | […] | […] | […] |
+| 【团队目标偏差】 | 【表现 + 数据】 | 【策略 / 机制 / 资源 / 人才】 | 【可验收动作】 | 【2027-03-31】 |
+| 【管理短板】 | 【…】 | 【…】 | 【…】 | 【…】 |
 
-## 7. 2027 Team Plan and Resource Needs
+## 七、2027 年团队规划与资源需求
 
-| # | 2027 team goal | Key initiatives | Milestones | Acceptance criteria |
+| 序号 | 2027 年团队目标 | 关键举措 | 里程碑 | 验收标准 |
 |---|---|---|---|---|
-| 1 | [Goal 1] | [Initiatives] | [Q1 / Q2 / Q3 / Q4] | [Metric + target] |
-| 2 | [Goal 2] | [Initiatives] | […] | […] |
-| 3 | [Goal 3] | [Initiatives] | […] | […] |
+| 1 | 【目标 1】 | 【举措】 | 【Q1 / Q2 / Q3 / Q4】 | 【指标 + 目标值】 |
+| 2 | 【目标 2】 | 【举措】 | 【…】 | 【…】 |
+| 3 | 【目标 3】 | 【举措】 | 【…】 | 【…】 |
 
-- **Organization and talent plan**: [Headcount, key roles, pipeline development]
-- **Resource and authority needs**: [Budget, headcount, cross-functional coordination, decision authority; be specific]
+- **组织与人才规划**：【编制、关键岗位、梯队建设计划】
+- **资源与授权需求**：【预算、编制、跨部门协同、决策授权，写具体】
 
-## 8. Closing
+## 八、结语
 
-[One or two sentences on your commitment to the team and to 2027. Avoid empty slogans.]
+【用 1–2 句表达对团队与 2027 的承诺，不写空泛口号。】
 
-## Appendix: Data Definitions and Evidence
+## 附录：数据口径与佐证材料
 
-| Metric | Definition | Source | Evidence |
+| 指标 | 口径说明 | 数据来源 | 佐证材料 |
 |---|---|---|---|
-| [Business metric] | [Scope / formula / time range] | [System / report] | [Link or attachment] |
-| [Productivity metric] | [Numerator / denominator definition] | […] | […] |
+| 【经营指标】 | 【统计范围 / 计算公式 / 时间区间】 | 【系统 / 报表】 | 【链接或附件名】 |
+| 【人效指标】 | 【分子 / 分母定义】 | 【…】 | 【…】 |
