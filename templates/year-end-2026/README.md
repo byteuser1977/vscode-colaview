@@ -66,6 +66,8 @@ The theme CSS lives in `src/themes/built-in/year-end-2026.css`; the slide tokens
 
 ### 3. Use the Review Decks (`.slides.md`)
 
+> Deck content is written in Simplified Chinese; file names remain English.
+
 1. Copy the `.slides.md` file to your working directory.
 2. Press `Ctrl+Alt+S` to open the slide preview; right-click → **Present (Fullscreen)** (←/→ to navigate, `F` for fullscreen).
 3. Right-click to export: **Export to PDF** (1920×1080 slide PDF) or **Export to PPTX** (native PowerPoint).

@@ -1,162 +1,164 @@
 <!-- deck
-brand: [Company / Team]
-title: 2026 Manager Year-End Review
-meta: Dec 2026 · Year-End Review
+brand: 【公司 / 团队】
+title: 2026 年度主管述职报告
+meta: 2026.12 · 年终述职
 -->
 
 <!-- slide: cover
 kicker: 2026 YEAR-END REVIEW
 -->
 
-# 2026 Manager Year-End Review
+# 2026 年度主管述职报告
 
-## Win the Hard Battles · Let Mechanisms Set the Rhythm
+## 带团队打赢硬仗 · 把节奏交给机制
 
-[Name] | [Department / Team] | Dec 2026
+【姓名】｜【部门 / 团队】｜2026.12
 
 ---
 
 <!-- slide: agenda
-chapter: Contents
-kicker: From business results to team playbook
+chapter: 目录
+kicker: 从经营结果到团队打法
 -->
 
-## Today's Route
+## 本次述职路线
 
-1. **Business Results** Team goal attainment and key numbers
-2. **Key Battles** Three hard fights, how we fought and what we won
-3. **Team Building** Pipeline, mechanisms and reflection
-4. **2027 Playbook** Goals, initiatives and resource needs
+1. **经营结果** 团队目标达成与核心数据
+2. **重点战役** 三场硬仗的打法与结果
+3. **团队建设** 梯队、机制与反思
+4. **2027 打法** 目标、举措与资源需求
 
 ---
 
 <!-- slide: kpi
-chapter: Business Results
-kicker: Four numbers for the team
+chapter: 经营结果
+kicker: 团队年度四个数
 -->
 
-## 2026 Team in Numbers
+## 2026 团队关键数字
 
-- **112%** Overall team goal attainment
-- **92%** Enterprise customer renewal rate
-- **28%** Higher output per head YoY
-- **2** Internal promotions to key roles
+- **112%** 团队年度目标综合达成率
+- **92%** 大客户年度续约率
+- **28%** 团队人均产出同比提升
+- **2 人** 内部晋升至关键岗位
 
 ---
 
 <!-- slide: section
-chapter: Business Results
-kicker: Part One
+chapter: 经营结果
+kicker: 第一部分
 -->
 
-## Where Did We Take the Team?
+## 团队被带到了哪里
 
-Answer with business results, back it with data.
+用经营结果回答，用数据说话。
 
 ---
 
 <!-- slide: table
-chapter: Business Results
-kicker: Goal attainment on one page
+chapter: 经营结果
+kicker: 目标达成一页看清
 -->
 
-## 2026 Team Goal Attainment
+## 2026 团队目标达成
 
-| Goal | Target | Actual | Attainment |
+| 目标 | 目标值 | 实际 | 达成率 |
 |---|---|---|---|
-| Annual revenue | CNY 50M | CNY 54M | 108% |
-| Project delivery | 24 | 24 | 100% |
-| Customer renewal | 90% | 92% | 102% |
-| Output per head | CNY 1.2M | CNY 1.38M | 115% |
+| 年度营收 | 5000 万 | 5400 万 | 108% |
+| 项目交付 | 24 个 | 24 个 | 100% |
+| 客户续约 | 90% | 92% | 102% |
+| 团队人效 | 120 万 | 138 万 | 115% |
 
 ---
 
 <!-- slide: matrix
-chapter: Key Battles
-kicker: Three fights we had to win
+chapter: 重点战役
+kicker: 三场必须打赢的仗
 -->
 
-## 2026 Key Battles
+## 2026 重点战役
 
-- **Renewal defense** Engaged 90 days early; renewal rate up to 92%
-- **Delivery speed** Rebuilt review flow; cycle time cut by 28%
-- **Pipeline build** Launched succession plans; 2 promoted to key roles
+- **续约保卫战** 提前 90 天介入，续约率提升至 92%
+- **交付提速战** 重构评审流程，平均周期缩短 28%
+- **梯队建设战** 建立继任者计划，2 人晋升关键岗位
 
 ---
 
 <!-- slide: timeline
-chapter: Business Results
-kicker: Four quarters of execution
+chapter: 经营结果
+kicker: 四个季度的经营节奏
 -->
 
-## 2026 Milestones
+## 2026 年度里程碑
 
-- **2026-01** Q1 — Cascaded goals and backfilled key roles
-- **2026-04** Q2 — Renewal program kicked off; half-way there
-- **2026-07** Q3 — Delivery-speed mechanism live; productivity up
-- **2026-10** Q4 — Annual review and 2027 plan finalized
+- **2026 年 Q1** 完成目标拆解与关键岗位补位
+- **2026 年 Q2** 大客户续约专项启动，进度过半
+- **2026 年 Q3** 交付提速机制上线，人效提升
+- **2026 年 Q4** 年度复盘与 2027 规划定稿
 
 ---
 
 <!-- slide: two-col
-chapter: Team Building
-kicker: A mirror on team and management
+chapter: 团队建设
+kicker: 一面镜子照管理与团队
 -->
 
-## What We Did Right
+## 团队建设做对了什么
 
-- One plan per key role; pipeline never breaks
-- Weekly meetings focus on gaps; decisions same day
+- 关键岗位一岗一策，梯队不断档
+- 周会只看偏差，决策不过夜
+- 激励向硬仗倾斜，及时认可
 
-## What Could Be Better
+## 管理上还可以更好
 
-- Unclear delegation boundaries; I step in too often
-- Reviews focus on results; mechanisms get less attention
+- 授权边界不够清晰，自己冲得太前
+- 复盘多讲结果，机制沉淀偏少
+- 跨部门协同靠人情，缺固定机制
 
 ---
 
 <!-- slide: steps
-chapter: 2027 Playbook
-kicker: Where the effort goes next year
+chapter: 2027 打法
+kicker: 明年把力气花在四处
 -->
 
-## 2027: Four Moves for the Team
+## 2027 团队四步打法
 
-1. **Protect the core** Renew 90 days early; defend the base
-2. **Lift productivity** Automate workflows; output per head +15%
-3. **Build the bench** One successor for every key role
-4. **Institutionalize collaboration** Monthly alignment with product and delivery
+1. **稳存量** 续约前置 90 天，守住基本盘
+2. **提人效** 流程自动化，人均产出再提 15%
+3. **建梯队** 每个关键岗位配 1 名继任者
+4. **强协同** 与产品、交付建立月度对齐机制
 
 ---
 
 <!-- slide: statement
-chapter: Reflection
-kicker: One management belief
+chapter: 复盘反思
+kicker: 一句管理主张
 -->
 
-## The value of management is a team that wins even when you are not in the room.
+## 管理的价值，是让团队在没有你的时候也能打胜仗。
 
 ---
 
 <!-- slide: quote
-chapter: Closing
-kicker: For the team and for 2027
+chapter: 收束
+kicker: 写给团队与 2027
 -->
 
-> Leading a team is not running for everyone; it is helping each person know their own pace and finish line.
+> 带团队不是替大家跑，而是让每个人知道自己的配速与终点。
 
-—— [Name]
+—— 【姓名】
 
 ---
 
 <!-- slide: closing
 chapter: 2027
-kicker: From business results to new-year action
+kicker: 从经营结果到新年行动
 -->
 
-## 2027: Three Hard Battles for the Team
+## 2027：带团队打三场硬仗
 
-- Protect the core: [Renewal target and key actions]
-- Lift productivity: [Productivity target and mechanism]
-- Build the bench: [Succession coverage target]
-- Support needed: [Headcount, budget or authority]
+- 稳存量：【续约率目标与关键动作】
+- 提人效：【人效目标与机制】
+- 建梯队：【继任覆盖率目标】
+- 所需支持：【编制、预算或授权】

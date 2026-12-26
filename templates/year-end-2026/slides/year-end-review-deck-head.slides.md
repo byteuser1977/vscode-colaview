@@ -1,182 +1,182 @@
 <!-- deck
-brand: [Company / Business Line]
-title: 2026 Head of Function Year-End Review
-meta: Dec 2026 · Year-End Review
+brand: 【公司 / 业务线】
+title: 2026 年度负责人述职报告
+meta: 2026.12 · 年终述职
 -->
 
 <!-- slide: cover
 kicker: 2026 YEAR-END REVIEW
 -->
 
-# 2026 Head of Function Year-End Review
+# 2026 年度负责人述职报告
 
-## Take the Business to a New Position · Make 2027 Verifiable
+## 把业务带到新位置 · 把 2027 变成可验收的里程碑
 
-[Name] | [Business Line / Function Center] | Dec 2026
+【姓名】｜【业务线 / 职能中心】｜2026.12
 
 ---
 
 <!-- slide: agenda
-chapter: Contents
-kicker: From business dashboard to 2027 strategy
+chapter: 目录
+kicker: 从经营大盘到 2027 战略
 -->
 
-## Today's Route
+## 本次述职路线
 
-1. **Business Dashboard** Annual metrics and key results
-2. **Strategy Decoding** Key battles and organizational capability
-3. **Insights** What we got right and what we missed
-4. **2027 Strategy** Themes, initiatives and resource requests
+1. **经营大盘** 年度指标与关键结果
+2. **战略解码** 关键战役与组织能力
+3. **复盘洞察** 做对什么、还差什么
+4. **2027 战略** 主题、举措与资源诉求
 
 ---
 
 <!-- slide: kpi
-chapter: Business Dashboard
-kicker: Start with the business dashboard
+chapter: 经营大盘
+kicker: 先看经营大盘
 -->
 
-## 2026 in Numbers
+## 2026 经营关键数字
 
-- **CNY 1.26B** Revenue, up 18% year over year
-- **CNY 180M** Operating profit, up 22% year over year
-- **21%** Core product market share, up 3 pts
-- **96%** Key-role succession coverage
+- **12.6 亿** 年度营业收入，同比增长 18%
+- **1.8 亿** 经营利润，同比增长 22%
+- **21%** 核心产品市场份额，提升 3 个百分点
+- **96%** 关键岗位继任覆盖率
 
 ---
 
 <!-- slide: section
-chapter: Strategy Decoding
-kicker: Part One
+chapter: 战略解码
+kicker: 第一部分
 -->
 
-## Where Did We Take the Business?
+## 业务被带到了哪里
 
-The dashboard first, the playbook second.
+先看大盘，再看打法。
 
 ---
 
 <!-- slide: table
-chapter: Business Dashboard
-kicker: Annual metrics on one page
+chapter: 经营大盘
+kicker: 年度经营指标一页看清
 -->
 
-## 2026 Business Metrics
+## 2026 年度经营指标
 
-| Metric | Target | Actual | Attainment | YoY |
+| 指标 | 目标 | 实际 | 达成率 | 同比 |
 |---|---|---|---|---|
-| Revenue | CNY 1.20B | CNY 1.26B | 105% | +18% |
-| Operating profit | CNY 170M | CNY 180M | 106% | +22% |
-| Operating cash flow | CNY 200M | CNY 210M | 105% | +15% |
-| Core market share | 20% | 21% | 105% | +3 pts |
-| Productivity | +10% | +12% | 109% | +12% |
+| 营业收入 | 12.0 亿 | 12.6 亿 | 105% | +18% |
+| 经营利润 | 1.7 亿 | 1.8 亿 | 106% | +22% |
+| 经营性现金流 | 2.0 亿 | 2.1 亿 | 105% | +15% |
+| 核心产品市占率 | 20% | 21% | 105% | +3pct |
+| 组织效能（人效） | +10% | +12% | 109% | +12% |
 
 ---
 
 <!-- slide: matrix
-chapter: Strategy Decoding
-kicker: Four strategic battles
+chapter: 战略解码
+kicker: 四场战略级战役
 -->
 
-## 2026 Key Battles
+## 2026 关键战役
 
-- **Enterprise breakthrough** Focused on three industries; 12 new top accounts
-- **Mix upgrade** High-margin products rose to 38% of revenue
-- **Supply-chain efficiency** Delivery cycle cut by 25%; inventory turns up
-- **Org upgrade** Merged two business units; productivity up 12%
+- **大客户突破** 聚焦三大行业，新增头部客户 12 家
+- **产品结构升级** 高毛利产品占比提升至 38%
+- **供应链提效** 交付周期缩短 25%，库存周转提升
+- **组织升级** 完成两大事业部重组，人效提升 12%
 
 ---
 
 <!-- slide: timeline
-chapter: Strategy Decoding
-kicker: Four quarters of strategy
+chapter: 战略解码
+kicker: 四个季度的战略节奏
 -->
 
-## 2026 Milestones
+## 2026 年度里程碑
 
-- **2026-01** Q1 — Strategy cascaded; key battles chartered
-- **2026-04** Q2 — Enterprise push paid off; share rebounded
-- **2026-07** Q3 — Mix upgrade landed; gross margin improved
-- **2026-10** Q4 — Reorg completed; 2027 strategy finalized
+- **2026 年 Q1** 战略解码到部门，关键战役立项
+- **2026 年 Q2** 大客户突破专项见效，市占率回升
+- **2026 年 Q3** 产品结构升级落地，毛利率改善
+- **2026 年 Q4** 组织重组完成，2027 战略定稿
 
 ---
 
 <!-- slide: two-col
-chapter: Insights
-kicker: Organization and risk side by side
+chapter: 复盘洞察
+kicker: 组织与风险一起看
 -->
 
-## Organizational Capability
+## 组织能力
 
-- Pipeline: key-role succession coverage at 96%
-- Capability: certification system covers core roles
-- Productivity: output per head up 12% year over year
+- 干部梯队：关键岗位继任覆盖率 96%
+- 专业能力：认证体系覆盖核心岗位
+- 组织效能：人均产出同比提升 12%
 
-## Risk and Compliance
+## 风险与合规
 
-- Business risk: cash buffer covers 6 months
-- Controls: 3 policies revised; zero major violations
-- Safety and quality: zero major incidents all year
+- 经营风险：现金流安全垫保持 6 个月
+- 合规内控：完成 3 项制度修订，零重大违规
+- 安全质量：全年零重大事故
 
 ---
 
 <!-- slide: figure
-chapter: 2027 Strategy
-kicker: One map for 2027
+chapter: 2027 战略
+kicker: 一张图看清 2027 怎么打
 -->
 
-## 2027 Strategy Map
+## 2027 战略地图
 
 ```mermaid
 flowchart LR
-  A[Protect the core] --> D[2027 Annual Goals]
-  B[Reshape the mix] --> D
-  C[Seed the next curve] --> D
+  A[稳大盘] --> D[2027 年度目标]
+  B[调结构] --> D
+  C[蓄新势] --> D
 ```
 
 ---
 
 <!-- slide: steps
-chapter: 2027 Strategy
-kicker: Three main lines, one checklist
+chapter: 2027 战略
+kicker: 三条主线，一张清单
 -->
 
-## 2027: Three Strategic Initiatives
+## 2027 三大战略举措
 
-1. **Protect the core** Defend key accounts and the cash buffer
-2. **Reshape the mix** Lift high-margin products to 45% of revenue
-3. **Seed the next curve** Incubate a second growth curve; complete pilots
+1. **稳大盘** 守住核心客户与现金流安全垫
+2. **调结构** 高毛利产品占比提升至 45%
+3. **蓄新势** 孵化第二增长曲线，完成试点验证
 
 ---
 
 <!-- slide: statement
-chapter: Insights
-kicker: One strategic judgment
+chapter: 复盘洞察
+kicker: 一句战略判断
 -->
 
-## In 2027, growth will come from structure, not momentum.
+## 2027 年，增长来自结构，而不是惯性。
 
 ---
 
 <!-- slide: quote
-chapter: Closing
-kicker: For the team and for 2027
+chapter: 收束
+kicker: 写给团队与 2027
 -->
 
-> Only those who have finished one leg can talk about the pace of the next.
+> 跑完一程的人，才配谈下一程的配速。
 
-—— [Name]
+—— 【姓名】
 
 ---
 
 <!-- slide: closing
 chapter: 2027
-kicker: From strategy themes to verifiable milestones
+kicker: 从战略主题到可验收的里程碑
 -->
 
-## 2027: Turn Strategy into Milestones
+## 2027：把战略变成里程碑
 
-- Protect the core: [Revenue and cash-flow targets]
-- Reshape the mix: [High-margin share and new-account targets]
-- Seed the next curve: [Second-curve pilot milestones]
-- Organization: [Pipeline and key-role targets]
-- Support needed: [Budget, headcount and authority]
+- 稳大盘：【营收与现金流目标】
+- 调结构：【高毛利占比与新客户目标】
+- 蓄新势：【第二曲线试点里程碑】
+- 组织保障：【干部梯队与关键岗位目标】
+- 所需支持：【预算、编制与授权】

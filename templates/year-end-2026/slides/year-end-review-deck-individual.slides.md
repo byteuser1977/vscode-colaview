@@ -1,150 +1,150 @@
 <!-- deck
-brand: [Company / Team]
-title: 2026 Individual Year-End Review
-meta: Dec 2026 · Year-End Review
+brand: 【公司 / 团队】
+title: 2026 年度个人述职报告
+meta: 2026.12 · 年终述职
 -->
 
 <!-- slide: cover
 kicker: 2026 YEAR-END REVIEW
 -->
 
-# 2026 Individual Year-End Review
+# 2026 年度个人述职报告
 
-## Run Steady · Deliver the Year's Work
+## 驰而不息 · 岁末交卷
 
-[Name] | [Department / Role] | Dec 2026
+【姓名】｜【部门 / 岗位】｜2026.12
 
 ---
 
 <!-- slide: agenda
-chapter: Contents
-kicker: Four parts, one storyline
+chapter: 目录
+kicker: 四个部分，一条主线
 -->
 
-## Today's Route
+## 本次述职路线
 
-1. **The Scorecard** Goals, results and headline numbers
-2. **Key Battles** Three things worth telling
-3. **Reflection** What worked, what didn't
-4. **2027 Plan** Goals, actions and support needed
+1. **年度答卷** 目标达成与核心数据
+2. **重点战役** 三件最值得说的事
+3. **复盘反思** 做对了什么、还差什么
+4. **2027 规划** 目标、行动与所需支持
 
 ---
 
 <!-- slide: kpi
-chapter: The Scorecard
-kicker: Start with four numbers
+chapter: 年度答卷
+kicker: 先看四个数
 -->
 
-## 2026 in Numbers
+## 2026 关键数字
 
-- **108%** Overall goal attainment
-- **6 / 6** Core projects delivered on time
-- **96 pts** Internal customer satisfaction
-- **35%** Faster on key workflows
+- **108%** 年度目标综合达成率
+- **6 / 6** 核心项目按期交付
+- **96 分** 内部客户满意度
+- **35%** 关键流程提效
 
 ---
 
 <!-- slide: stat
-chapter: The Scorecard
-kicker: The one number to remember
+chapter: 年度答卷
+kicker: 一个最想被记住的数
 -->
 
-## Delivery Cycle
+## 交付周期
 
-- **35%** Shorter average delivery cycle on core workflows
+- **35%** 核心链路平均交付周期缩短
 
 ---
 
 <!-- slide: section
-chapter: The Scorecard
-kicker: Part One
+chapter: 年度答卷
+kicker: 第一部分
 -->
 
-## What Did I Deliver?
+## 我交出了什么答卷
 
-Results first, data second.
+结果先行，数据说话。
 
 ---
 
 <!-- slide: matrix
-chapter: Key Battles
-kicker: Three things worth telling
+chapter: 重点战役
+kicker: 三件最值得说的事
 -->
 
-## Key Achievements of 2026
+## 年度重点成果
 
-- **Faster delivery** Core-link refactor cut delivery cycle by 35%
-- **Higher quality** Production defects down 42%, zero major incidents
-- **Better collaboration** Unified data across three teams; automated reports
+- **交付提效** 核心链路重构，平均交付周期缩短 35%
+- **质量攻坚** 线上缺陷率下降 42%，全年零重大事故
+- **协作破壁** 打通三个部门数据口径，周报自动化
 
 ---
 
 <!-- slide: steps
-chapter: Reflection
-kicker: Turn luck into method
+chapter: 复盘反思
+kicker: 把偶然变成方法
 -->
 
-## A Reusable Four-Step Method
+## 可复用的四步工作法
 
-1. **Set the goal** Align on outcome metrics and acceptance criteria first
-2. **Break the path** Split big goals into weekly milestones
-3. **Track the process** Review gaps weekly and correct the same day
-4. **Capture and reuse** Publish templates and checklists after each project
+1. **定目标** 先对齐结果口径与验收标准
+2. **拆路径** 把大目标拆到周级里程碑
+3. **抓过程** 每周复盘偏差并当天纠偏
+4. **沉淀复用** 项目结束输出模板与清单
 
 ---
 
 <!-- slide: two-col
-chapter: Reflection
-kicker: A mirror with two sides
+chapter: 复盘反思
+kicker: 一面镜子照两端
 -->
 
-## What Worked
+## 做对了什么
 
-- Lead with the conclusion; fewer detours in reviews
-- Surface risks early; no issue waits overnight
-- Step in proactively; smooth cross-team collaboration
+- 结论先行，汇报少走弯路
+- 提前暴露风险，问题不过夜
+- 主动补位，跨部门协同顺畅
 
-## What Could Be Better
+## 还可以更好
 
-- Reflection stops at symptoms; root causes need more digging
-- Priority switching is slow when tasks run in parallel
-- Fewer reusable docs; reuse rate can improve
+- 复盘停留在现象，根因挖得不够
+- 多任务并行时优先级切换偏慢
+- 经验沉淀偏少，复用率待提升
 
 ---
 
 <!-- slide: timeline
-chapter: The Scorecard
-kicker: Four quarters in rhythm
+chapter: 年度答卷
+kicker: 四个季度的节奏
 -->
 
-## 2026 Milestones
+## 2026 年度里程碑
 
-- **2026-01** Q1 — Aligned annual goals and baselines
-- **2026-04** Q2 — Core project phase 1 launched on target
-- **2026-07** Q3 — Delivery-efficiency program landed
-- **2026-10** Q4 — Annual review and 2027 planning completed
+- **2026 年 Q1** 完成年度目标对齐与基线梳理
+- **2026 年 Q2** 核心项目一期上线，指标达标
+- **2026 年 Q3** 交付提效专项落地，周期缩短
+- **2026 年 Q4** 完成年度复盘与 2027 规划
 
 ---
 
 <!-- slide: quote
-chapter: Closing
-kicker: One line for 2027
+chapter: 收束
+kicker: 写给 2027 的一句话
 -->
 
-> Doing every small thing to a deliverable standard is the best year-end report an individual can give.
+> 把每一件小事做到可交付，就是个人最好的年终答卷。
 
-—— [Name]
+—— 【姓名】
 
 ---
 
 <!-- slide: closing
 chapter: 2027
-kicker: From year-end report to new-year action
+kicker: 从年终答卷到新年行动
 -->
 
-## 2027: Turn the Long Run into Rhythm
+## 2027：把长跑跑成节奏
 
-- Goal 1: [Core goal with metric and target]
-- Goal 2: [Capability or collaboration goal]
-- Goal 3: [Growth and knowledge-sharing goal]
-- Support needed: [Resources, opportunities or decisions]
+- 目标一：【核心目标，带指标与目标值】
+- 目标二：【能力或协作目标】
+- 目标三：【成长与沉淀目标】
+- 所需支持：【资源、机会或决策】
