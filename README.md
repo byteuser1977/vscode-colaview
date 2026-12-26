@@ -17,7 +17,7 @@ Rich Markdown preview & export for VS Code — powered by the [ColaMD](https://g
 
 ## Install & First Use
 
-1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.5.0.vsix`.
+1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.5.1.vsix`.
 2. **Open a document** — open any `.md` file in VS Code.
 3. **Open the preview** — press `Ctrl+Alt+V` (macOS `Cmd+Alt+V`) or run **“Markdown Preview”** from the Command Palette; `Ctrl+Alt+S` switches to the **slides preview**.
 4. **Pick a theme** — right-click inside the preview → **Theme**, grouped into Built-in · Light / Built-in · Dark / Custom; import any `.css` as a custom theme.
@@ -271,7 +271,7 @@ The project uses **esbuild** for bundling — the extension side (`out/extension
 
 ## Version & Release Notes
 
-- Current: **v0.5.0** — new `year-end-2026` built-in theme (丙午岁末) and the 2026 year-end template system (meeting minutes, performance-review reports and decks, with `design.md` and a compliance checklist)
+- Current: **v0.5.1** — adds general annual work summary template & example, bilingual adaptation guide (`README.md` / `README_CN.md`) and submission work page; 2026 year-end templates (meeting minutes, review reports, work summary and decks) ship Simplified Chinese content with the `year-end-2026` theme (丙午岁末)
 - Full changelog: [CHANGELOG.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/CHANGELOG.md)
 - Release highlights: [RELEASE_NOTES.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/RELEASE_NOTES.md)
 

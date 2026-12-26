@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.1] - 2026-12-26
+
+### Added
+- **General annual work summary templates** — `templates/year-end-2026/report/annual-work-summary-template.md` (seven-section template for all roles) and `annual-work-summary-example.md` (fully filled example with data-appendix conventions).
+- **Chinese adaptation guide** — `templates/year-end-2026/README_CN.md` alongside the English `README.md`; template body and slide deck content are Simplified Chinese while file names, `README.md` and `design.md` stay English.
+- **Submission work page** — `docs/work-page.md` and `docs/submission/` (cover image, seal logo and five project screenshots) for the Trae Code Marathon submission.
+
+### Changed
+- **2026 year-end templates** — meeting minutes, performance-review reports, work summaries and slide decks now carry Simplified Chinese body content with English file names; `design.md` records the language convention and work summary notes.
+- **Build & test scripts** — dedicated `tsconfig.test.json`, `build:test` / `clean` npm scripts and resource watching in `esbuild.js` for webview HTML, themes and slides CSS.
+
 ## [0.5.0] - 2026-12-26
 
 ### Added

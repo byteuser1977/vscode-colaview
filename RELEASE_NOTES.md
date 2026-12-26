@@ -1,5 +1,15 @@
 # Release Notes
 
+## v0.5.1 (2026-12-26)
+
+### 📝 2026 Year-End Templates — Chinese Content & Annual Work Summary
+
+- **Annual work summary templates** — a seven-section general template (`annual-work-summary-template.md`) and a fully filled example (`annual-work-summary-example.md`), covering basic info, annual overview, goal completion, key results, gaps and improvements, growth, 2027 plan and data appendix.
+- **Bilingual adaptation guide** — `README.md` (English) and the new `README_CN.md` (Chinese) describe usage, filling rules and the compliance checklist; template body and slide deck content are Simplified Chinese while file names stay English.
+- **2026 year-end templates** — meeting minutes, performance-review reports, work summaries and the 11 / 12 / 13-page decks all carry Simplified Chinese content; `design.md` stays English and records the language convention.
+- **Submission work page** — `docs/work-page.md` plus cover image, 「丙午岁末」 seal logo and five project screenshots under `docs/submission/`.
+- **Build & test** — dedicated `tsconfig.test.json`, `build:test` / `clean` scripts and resource watching in `esbuild.js`.
+
 ## v0.5.0 (2026-12-26)
 
 ### 🧧 2026 Year-End Theme & Performance-Review Template System
