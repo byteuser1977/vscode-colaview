@@ -141,6 +141,23 @@ body.theme-midnight {
   --slide-chrome-opacity: 0.82;
 }
 
+/* 2026 年终主题（丙午岁末）：黑体标题压阵、朱砂强调、宽边距留白，
+   与文档侧「黑体标题 + 宋体正文」保持同一套文书气质。 */
+body.theme-year-end-2026 {
+  --slide-title-font: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --slide-title-weight: 700;
+  --slide-title-tracking: -0.01em;
+  --slide-cover-title-size: 6.2em;
+  --slide-section-title-size: 4.6em;
+  --slide-closing-title-size: 4em;
+  --slide-kpi-number-size: 3.6em;
+  --slide-quote-size: 2.2em;
+  --slide-kicker-tracking: 0.24em;
+  --slide-kicker-transform: none;
+  --slide-chrome-opacity: 0.72;
+  --slide-chrome-transform: none;
+}
+
 /* ─── 页首安全区与指令行 ──────────────────────────────────────────────
  * 放映一页一屏，页顶安全区写在 .cm-content 容器上（见下面全出血那条后面的
  * 容器规则）：行级落点太多（`---` 后的空行、指令行、kicker 源行、标题行都可能

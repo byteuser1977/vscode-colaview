@@ -1,5 +1,17 @@
 # Release Notes
 
+## v0.5.0 (2026-12-26)
+
+### 🧧 2026 Year-End Theme & Performance-Review Template System
+
+A new built-in theme and a complete template system for the 2026 year-end review season (丙午马年 · 岁末交卷).
+
+- **`year-end-2026` built-in theme（丙午岁末）** — rice-paper `#f6f1e6` surface, ink `#1f1b18` serif body, sans-serif headings, cinnabar `#b02a1f` accents and gold highlights. The same tokens drive document preview, PDF/HTML/Word exports and the slide deck; all text contrast ratios meet WCAG AA/AAA.
+- **Meeting minutes** — annual summary meeting, performance review meeting and annual retrospective meeting, each following the same eight-section structure with decision/action tracking.
+- **Performance-review reports** — Markdown templates for individual contributors, managers and department heads.
+- **Performance-review decks** — `.slides.md` decks (11 / 12 / 13 pages) using the ColaMD 2.8.3 slide layout contracts; all three pass `colamd-themes validate` with zero issues.
+- **Design paradigm & guide** — `templates/year-end-2026/design.md` records palette, typography, layout mapping, content framework, Do/Don't and acceptance checks; `templates/year-end-2026/README.md` covers usage, filling rules and the compliance checklist.
+
 ## v0.4.8 (2026-12-09)
 
 ### 🔒 Security Hardening — All 15 Audit Findings Fixed

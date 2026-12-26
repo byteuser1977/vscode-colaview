@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.0] - 2026-12-26
+
+### Added
+- **`year-end-2026` built-in theme（丙午岁末）** — a 2026 year-end theme shared by document preview, exports and slides: rice-paper `#f6f1e6` surface, ink `#1f1b18` serif body, sans-serif headings, cinnabar `#b02a1f` accent and gold highlight. Ships with ColaMD 2.8 tokens, Pele diagram tokens and `--slide-*` tokens; passes `colamd-themes validate` (identity items `SL-01` / `SL-02` waived in the file header; all text contrast ratios pass WCAG AA/AAA).
+- **2026 year-end template system (`templates/year-end-2026/`)** — three meeting-minute templates (annual summary, performance review, annual retrospective), three Markdown performance-review reports and three slide decks (`.slides.md`, 11 / 12 / 13 pages) for individual contributors, managers and department heads.
+- **Design paradigm (`templates/year-end-2026/design.md`)** — palette, typography, 15-layout mapping, content framework, Do/Don't and acceptance checks D-01…D-08.
+- **Adaptation guide (`templates/year-end-2026/README.md`)** — usage steps, content-filling rules and the requirement-by-requirement compliance checklist.
+
+### Changed
+- Built-in theme list, `colaview.theme` enum and slide theme tokens now include `year-end-2026` (13 built-in themes).
+
 ## [0.4.8] - 2026-12-09
 
 ### Security
@@ -22,7 +33,6 @@ A full code audit surfaced 15 findings (1 high, 5 medium, 9 low); all of them ar
 ### Added
 
 - **Security regression suite** — 14 unit tests covering the link whitelist, document CSP/SRI and the image directory boundary; the headless browser harness grew from 13 to 23 checks (CSP present, dangerous links downgraded, SRI carried, hydration not blocked).
-
 ## [0.4.7] - 2026-12-06
 
 ### Added

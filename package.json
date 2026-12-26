@@ -1,7 +1,7 @@
 {
   "name": "vscode-colaview",
   "displayName": "ColaView MD",
-  "version": "0.4.8",
+  "version": "0.5.0",
   "publisher": "bytechain",
   "description": "ColaMD Preview — Rich Markdown Preview & PDF/HTML Export for VSCode",
   "icon": "icon.png",
@@ -140,7 +140,8 @@
             "nord",
             "gruvbox",
             "dracula",
-            "midnight"
+            "midnight",
+            "year-end-2026"
           ],
           "description": "Visual theme for preview and export"
         },

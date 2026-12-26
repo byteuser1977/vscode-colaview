@@ -17,7 +17,7 @@ Rich Markdown preview & export for VS Code — powered by the [ColaMD](https://g
 
 ## Install & First Use
 
-1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.4.8.vsix`.
+1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.5.0.vsix`.
 2. **Open a document** — open any `.md` file in VS Code.
 3. **Open the preview** — press `Ctrl+Alt+V` (macOS `Cmd+Alt+V`) or run **“Markdown Preview”** from the Command Palette; `Ctrl+Alt+S` switches to the **slides preview**.
 4. **Pick a theme** — right-click inside the preview → **Theme**, grouped into Built-in · Light / Built-in · Dark / Custom; import any `.css` as a custom theme.
@@ -54,7 +54,8 @@ Every thumbnail below is a **real export** of the same document rendered with th
 - **PPTX Export** — Native PowerPoint (16:9), one slide per page, zero-dependency OOXML
 - **Theme-Faithful Export** — PDF/HTML/Word exports inherit the current preview theme's fonts, accent colors, table styling and blockquote padding
 - **DSH-Aligned Rendering** — fonts, 820px content column, line-height/letter-spacing and heading metrics follow the ColaMD 2.8 contract and the DSH plugin's BASE_CSS; themes mirror JetBrains Mono / Fira Code webfonts and keep their own font identity (Elegant serif, Writer mono…)
-- **12 Built-in Themes** — Light, Dark, Elegant, Sepia, Notion, Bear, Writer, Solarized Dark, Nord, Gruvbox, Dracula, Midnight
+- **13 Built-in Themes** — Light, Dark, Elegant, Sepia, Notion, Bear, Writer, Solarized Dark, Nord, Gruvbox, Dracula, Midnight, Year-end 2026 (丙午岁末, 2026 year-end theme)
+- **2026 Year-End Template System** — bundled meeting-minute, performance-review report and slide-deck templates for individual contributors, managers and department heads, with a [design paradigm](https://github.com/byteuser1977/vscode-colaview/blob/develop/templates/year-end-2026/design.md) and an [adaptation guide with compliance checklist](https://github.com/byteuser1977/vscode-colaview/blob/develop/templates/year-end-2026/README.md)
 - **Custom Theme Directory** — Drop `.css` files into `.themes/` folder in your workspace root; they appear automatically in the theme menu
 - **Right-click Context Menu** — Present (fullscreen) pinned first; exports follow the current mode (documents: PDF/HTML/Word, slides: PDF/PPTX); grouped theme submenu (Built-in · Light / Dark / Custom, scrollable) and import theme
 - **Live Sync** — 150ms debounced update while editing, experimental scroll sync between editor and preview
@@ -84,7 +85,7 @@ Every thumbnail below is a **real export** of the same document rendered with th
 | `ColaView MD: Export Slides to PDF...` | Export slides as 1920×1080 PDF |
 | `ColaView MD: Export Slides to HTML...` | Export slides as standalone `.slides.html` |
 | `ColaView MD: Export to PPTX...` | Export slides as native PowerPoint |
-| `ColaView MD: Switch Preview Theme...` | Choose from 12 built-in + custom themes |
+| `ColaView MD: Switch Preview Theme...` | Choose from 13 built-in + custom themes |
 | `ColaView MD: Import Custom Theme...` | Load a `.css` file as custom theme |
 
 ### Right-click Context Menu (in Preview)
@@ -120,6 +121,7 @@ The Theme ▸ submenu is grouped into Built-in · Light / Built-in · Dark / Cus
 | **Gruvbox** | Retro 80s terminal | Nostalgia, high-contrast |
 | **Dracula** | Zeno Rocha palette | Vibrant dark theme |
 | **Midnight** | Deep navy, gold accents | Night writing, premium feel |
+| **Year-end 2026（丙午岁末）** | Rice-paper surface, ink serif body, sans headings, cinnabar accents | 2026 year-end minutes, performance-review reports and decks |
 
 ### Custom Themes
 
@@ -156,7 +158,7 @@ Import custom CSS: `Ctrl+Shift+P` → "ColaView MD: Import Custom Theme..." or v
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `colaview.theme` | `string` | `"elegant"` | Preview theme: `light`, `dark`, `elegant`, `sepia`, `notion`, `bear`, `writer`, `solarized-dark`, `nord`, `gruvbox`, `dracula`, `midnight`, or any custom theme name |
+| `colaview.theme` | `string` | `"elegant"` | Preview theme: `light`, `dark`, `elegant`, `sepia`, `notion`, `bear`, `writer`, `solarized-dark`, `nord`, `gruvbox`, `dracula`, `midnight`, `year-end-2026`, or any custom theme name |
 | `colaview.autoPreview` | `boolean` | `false` | Auto-open preview for `.md` files |
 | `colaview.scrollSync` | `boolean` | `false` | **Experimental** — Enable scroll sync between editor and preview |
 
@@ -232,7 +234,7 @@ src/
 ├── themes/
 │   ├── theme-manager.ts      # Theme loading, switching, .themes/ directory scanning, import
 │   ├── foundation.css        # Base CSS variables (colors, spacing)
-│   └── built-in/             # 12 built-in themes (light.css, dark.css, elegant.css, sepia.css, ...)
+│   └── built-in/             # 13 built-in themes (light.css, dark.css, elegant.css, sepia.css, year-end-2026.css, ...)
 └── types/
     └── colamd-renderer.d.ts  # Local type declarations for ColaMD 2.7.9 npm package
 ```
@@ -269,7 +271,7 @@ The project uses **esbuild** for bundling — the extension side (`out/extension
 
 ## Version & Release Notes
 
-- Current: **v0.4.8** — security hardening (15 audit findings fixed) and slide display aligned with the reference deck
+- Current: **v0.5.0** — new `year-end-2026` built-in theme (丙午岁末) and the 2026 year-end template system (meeting minutes, performance-review reports and decks, with `design.md` and a compliance checklist)
 - Full changelog: [CHANGELOG.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/CHANGELOG.md)
 - Release highlights: [RELEASE_NOTES.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/RELEASE_NOTES.md)
 
