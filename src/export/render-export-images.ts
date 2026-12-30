@@ -250,24 +250,42 @@ function scan(markdown: string): { content: string; items: RenderItem[] } {
 }
 
 /**
- * 公式/Mermaid 光栅化。`paletteTokens` 来自主题令牌（DocxStyle 的子集），
+ * 公式/Mermaid 光栅化。`paletteTokens` 来自解析后的主题样式，
  * Mermaid 图配色跟随当前预览主题；不传或令牌不全时按浅色默认画。
  */
 export async function renderMathAndMermaidToImages(
   markdown: string,
-  paletteTokens?: { text?: unknown; codeBlockBackground?: unknown; codeBlockText?: unknown; link?: unknown },
+  paletteTokens?: {
+    pageBackground?: unknown;
+    text?: unknown;
+    codeBlockBackground?: unknown;
+    codeBlockText?: unknown;
+    link?: unknown;
+  },
 ): Promise<RichImageResult> {
   const bodyText = normalizeHex(paletteTokens?.text, DEFAULT_DIAGRAM_PALETTE.foreground);
-  const codeBackground = normalizeHex(paletteTokens?.codeBlockBackground, DEFAULT_DIAGRAM_PALETTE.background);
-  const codeText = normalizeHex(paletteTokens?.codeBlockText, bodyText);
-  // 浅色主题配深色代码块（elegant / bear）时，codeBlockText 是浅色；Word 的白纸上
-  // 会糊成一片。这类主题改按页面正文色画，底色换成白纸。
-  const darkCodeBlock = isDarkHex(codeBackground);
-  const palette: DiagramPalette = {
-    background: darkCodeBlock ? 'FFFFFF' : codeBackground,
-    foreground: darkCodeBlock ? bodyText : codeText,
-    accent: normalizeHex(paletteTokens?.link, DEFAULT_DIAGRAM_PALETTE.accent),
-  };
+  const accent = normalizeHex(paletteTokens?.link, DEFAULT_DIAGRAM_PALETTE.accent);
+  let palette: DiagramPalette;
+  if (paletteTokens?.pageBackground !== undefined) {
+    // 新版 DOCX 导出保留主题页面底色（深色主题也是深色纸面），
+    // 图片底色跟随页面底色、文字跟随正文色，嵌回 Word 后与页面融为一体。
+    palette = {
+      background: normalizeHex(paletteTokens.pageBackground, 'FFFFFF'),
+      foreground: bodyText,
+      accent,
+    };
+  } else {
+    const codeBackground = normalizeHex(paletteTokens?.codeBlockBackground, DEFAULT_DIAGRAM_PALETTE.background);
+    const codeText = normalizeHex(paletteTokens?.codeBlockText, bodyText);
+    // 浅色主题配深色代码块（elegant / bear）时，codeBlockText 是浅色；Word 的白纸上
+    // 会糊成一片。这类主题改按页面正文色画，底色换成白纸。
+    const darkCodeBlock = isDarkHex(codeBackground);
+    palette = {
+      background: darkCodeBlock ? 'FFFFFF' : codeBackground,
+      foreground: darkCodeBlock ? bodyText : codeText,
+      accent,
+    };
+  }
   const { content, items } = scan(markdown);
   if (items.length === 0) {
     return { content, images: {}, imageSizes: {} };
@@ -300,9 +318,9 @@ export async function renderMathAndMermaidToImages(
 <html lang="zh"><head><meta charset="utf-8">
 ${katexCss ? `<style>${katexCss}</style>` : ''}
 <style>
-  body { margin: 16px; background: #ffffff; }
-  .card { display: inline-block; margin: 8px; vertical-align: middle; }
-  .card pre { margin: 0; font-family: monospace; }
+  body { margin: 16px; background: #${palette.background}; color: #${palette.foreground}; }
+  .card { display: inline-block; margin: 8px; vertical-align: middle; color: #${palette.foreground}; }
+  .card pre { margin: 0; font-family: monospace; color: #${palette.foreground}; }
 </style>
 </head><body>
 ${cards}

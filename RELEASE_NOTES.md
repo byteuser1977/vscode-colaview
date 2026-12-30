@@ -1,5 +1,14 @@
 # Release Notes
 
+## v0.6.0 (2026-12-31)
+
+### 📄 Word Export Matches PDF & Unified A4 Layout
+
+- **Word export now matches the PDF export** — `.docx` files follow the active theme for page layout (A4, 15 mm top/bottom and 20 mm left/right margins), paragraph spacing, line height, fonts, font sizes, colors, page background, borders, shading, tables, lists and heading levels. Dark themes keep their dark page background with light text.
+- **Theme-aware formulas and diagrams** — math and Mermaid images in Word use the theme's page background and text colors, blending seamlessly into both light and dark pages.
+- **PDF page layout unified** — PDF export uses the same A4 margins as Word export (15 mm top/bottom, 20 mm left/right) with full-bleed theme backgrounds.
+- **Built-in theme menu** — the Year-end 2026 theme is removed from the built-in theme menu and theme setting; its resources and templates stay bundled.
+
 ## v0.5.1 (2026-12-26)
 
 ### 📝 2026 Year-End Templates — Chinese Content & Annual Work Summary

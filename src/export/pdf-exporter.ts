@@ -141,13 +141,31 @@ export async function exportSlidesPDF(document: vscode.TextDocument, fullHTML: s
  * fullHTML 由 WebView 的 buildExportHTML() 生成，已是完整独立文档。
  */
 export async function exportPDF(document: vscode.TextDocument, fullHTML: string): Promise<void> {
-    // 在 </head> 前注入打印专用 CSS
+    // 在 </head> 前注入打印专用 CSS。
+    // 页面布局与 Word 导出保持一致：A4，上下页边距 15mm、左右页边距 20mm，
+    // 版心宽 170mm（= DOCX 的 contentWidthTwips 9638）；页边距由 .colamd-document
+    // 内边距提供（@page margin: 0），避免与引擎自带 padding 叠加造成二次缩进。
     const printCSS = `<style>
-html, body { height: auto !important; overflow: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-body { max-width: none !important; margin: 0 !important; padding: 20px !important; }
+html, body {
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+html { background: var(--page-bg, var(--bg-color, #ffffff)) !important; }
+body { max-width: none !important; background: var(--page-bg, var(--bg-color, #ffffff)) !important; }
+.colamd-document {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 15mm 20mm !important;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
 .mermaid-error, .mermaid-loading { display: none !important; }
 .mermaid-block { page-break-inside: avoid; }
-@page { margin: 15mm; size: A4; }
+@page { margin: 0; size: A4; }
 </style>`;
     const htmlWithPrint = fullHTML.replace('</head>', printCSS + '\n</head>');
 
@@ -194,7 +212,9 @@ body { max-width: none !important; margin: 0 !important; padding: 20px !importan
                     const pdfBuffer = await page.pdf({
                         format: 'A4',
                         printBackground: true,
-                        margin: { top: '15mm', right: '15mm', bottom: '15mm', left: '15mm' },
+                        // 页边距由打印 CSS 的 .colamd-document 内边距提供（15mm 20mm），
+                        // 与 Word 导出的页边距一致。
+                        margin: { top: '0', right: '0', bottom: '0', left: '0' },
                     });
 
                     await vscode.workspace.fs.writeFile(uri, pdfBuffer);

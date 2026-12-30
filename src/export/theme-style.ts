@@ -30,50 +30,6 @@ const CLASS_TO_TAG: Array<[RegExp, string]> = [
     [/\.cm-md-image\b/g, 'img'],
 ];
 
-interface ThemeTokens {
-    vars: Record<string, string>;
-    fontFamily: string;
-    lineHeight: number | null;
-}
-
-/** 解析主题 CSS 里的 `:root {}` 变量与 `.cm-content` 上的字体/行高。 */
-function parseThemeTokens(themeCss: string): ThemeTokens {
-    const vars: Record<string, string> = {};
-    const rootMatch = /:root\s*\{([^}]*)\}/s.exec(themeCss);
-    if (rootMatch) {
-        const declRe = /(--[a-zA-Z0-9-]+)\s*:\s*([^;]+)/g;
-        let m: RegExpExecArray | null;
-        while ((m = declRe.exec(rootMatch[1]))) {
-            vars[m[1]] = m[2].trim();
-        }
-    }
-
-    // 遍历所有 `.cm-content { … }` 块：字体/行高可能不在第一个块里，
-    // 优先取含 font-family 的那个（如 writer 主题的整站等宽字体）。
-    let fontFamily = '';
-    let lineHeight: number | null = null;
-    const blockRe = /([^{}]*\.cm-content\b[^{}]*)\{([^}]*)\}/gs;
-    let firstBlock: string | null = null;
-    let m: RegExpExecArray | null;
-    while ((m = blockRe.exec(themeCss))) {
-        const body = m[2];
-        if (firstBlock === null) firstBlock = body;
-        const fontMatch = /font-family\s*:\s*([^;]+)/i.exec(body);
-        if (fontMatch) {
-            fontFamily = fontMatch[1].trim();
-            const lineMatch = /line-height\s*:\s*([0-9.]+)/i.exec(body);
-            if (lineMatch) lineHeight = parseFloat(lineMatch[1]);
-            break;
-        }
-    }
-    if (fontFamily === '' && firstBlock !== null) {
-        const lineMatch = /line-height\s*:\s*([0-9.]+)/i.exec(firstBlock);
-        if (lineMatch) lineHeight = parseFloat(lineMatch[1]);
-    }
-
-    return { vars, fontFamily, lineHeight };
-}
-
 /**
  * 把主题 CSS 中针对编辑器 DOM 的规则翻译成导出文档（`.colamd-document` 语义结构）能命中的规则。
  * 返回纯 CSS 文本（不含 <style> 包裹），供注入导出 HTML。
@@ -121,76 +77,143 @@ export function translateEngineThemeCssForExport(colamdCss: string): string {
     return translateThemeCssForExport(out);
 }
 
-/**
- * 深色主题导出 Word 时回落的浅色板，字段与 docx-exporter 的 DEFAULT_STYLE 一致。
- * Word 是白纸，深色主题的浅色正文直接搬过去会看不见（镜像 colamd-extend
- * docx-style.ts 的 LIGHT 常量：浅色跟随主题、深色整体回落浅色）。
- */
-const LIGHT_TOKENS: Record<string, string> = {
-    text: '24292F',
-    secondaryText: '656D76',
-    link: '0969DA',
-    inlineCodeBackground: 'EFF1F3',
-    codeBlockBackground: 'F6F8FA',
-    codeBlockText: '24292F',
-    highlightBackground: 'FFF3BF',
-    blockquoteBorder: 'D0D7DE',
-    border: 'D0D7DE',
-    tableHeaderBackground: 'F6F8FA',
-};
-
-/** 取 #rgb / #rrggbb / #rrggbbaa 的主色，取不到返回 null。入参可带 `#`。 */
-function themeHex(value: string | undefined): string | null {
-    if (!value) return null;
-    const raw = value.trim().replace(/^#/, '');
-    if (/^[0-9a-f]{6}$/i.test(raw)) return raw.toUpperCase();
-    if (/^[0-9a-f]{3}$/i.test(raw)) return raw.split('').map((digit) => digit + digit).join('').toUpperCase();
-    if (/^[0-9a-f]{8}$/i.test(raw)) return raw.slice(0, 6).toUpperCase();
-    return null;
+interface CssTopLevelBlock {
+    prelude: string;
+    body: string;
 }
 
-/** 感知亮度，用来判断主题底色是深是浅。入参不带 `#`。 */
-function hexLuminance(hex: string): number {
-    const channel = (index: number): number => (Number.parseInt(hex.slice(index, index + 2), 16) || 0) / 255;
-    return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
-}
-
-/**
- * 从主题 CSS 构造 Word 导出用的样式令牌（docx 的 DocxStyle）。只覆盖能可靠取到的字段，
- * 其余由 markdownToDocx 的 normalizeStyle 回退到默认浅色样式。颜色返回原始值（hex），
- * 由 docx-exporter 的 hexColor 归一化。
- *
- * 深色主题（--bg-color 亮度 < 0.5）整体回落浅色板，与 Mermaid 导出挑浅色配色是同一条规则。
- */
-export function buildDocxStyleFromThemeCss(themeCss: string): Record<string, string | number | null> {
-    const { vars, fontFamily, lineHeight } = parseThemeTokens(themeCss);
-
-    const bg = themeHex(vars['--bg-color']);
-    const isDarkTheme = bg !== null && hexLuminance(bg) < 0.5;
-    const style: Record<string, string | number | null> = isDarkTheme ? { ...LIGHT_TOKENS } : {};
-    if (!isDarkTheme) {
-        const put = (key: string, varName: string) => {
-            if (vars[varName]) style[key] = vars[varName];
-        };
-
-        put('text', '--text-color');
-        put('secondaryText', '--text-secondary');
-        put('link', '--link-color');
-        put('inlineCodeBackground', '--code-bg');
-        put('codeBlockBackground', '--code-block-bg');
-        put('codeBlockText', '--code-block-text');
-        put('highlightBackground', '--highlight-bg');
-        put('blockquoteBorder', '--blockquote-border');
-        put('blockquoteBackground', '--blockquote-bg');
-        put('border', '--border-color');
-        put('tableHeaderBackground', '--table-header-bg');
+/** 扫描顶层 CSS 规则块（跳过注释，正确跨过字符串与嵌套 at-rule 的大括号）。 */
+function scanTopLevelBlocks(css: string): CssTopLevelBlock[] {
+    const blocks: CssTopLevelBlock[] = [];
+    let i = 0;
+    const skipString = (): void => {
+        const quote = css[i];
+        i += 1;
+        while (i < css.length) {
+            if (css[i] === '\\') {
+                i += 2;
+                continue;
+            }
+            if (css[i] === quote) {
+                i += 1;
+                return;
+            }
+            i += 1;
+        }
+    };
+    while (i < css.length) {
+        while (i < css.length && /\s/.test(css[i])) i += 1;
+        if (css[i] === '/' && css[i + 1] === '*') {
+            const end = css.indexOf('*/', i + 2);
+            i = end < 0 ? css.length : end + 2;
+            continue;
+        }
+        const start = i;
+        while (i < css.length && css[i] !== '{' && css[i] !== '}' && css[i] !== '"' && css[i] !== "'") i += 1;
+        if (i >= css.length) break;
+        if (css[i] === '"' || css[i] === "'") {
+            skipString();
+            continue;
+        }
+        if (css[i] === '}') {
+            i += 1;
+            continue;
+        }
+        const prelude = css.slice(start, i).trim();
+        const bodyStart = i;
+        let depth = 0;
+        do {
+            if (css[i] === '{') depth += 1;
+            else if (css[i] === '}') depth -= 1;
+            else if (css[i] === '"' || css[i] === "'") {
+                skipString();
+                continue;
+            }
+            i += 1;
+        } while (i < css.length && depth > 0);
+        blocks.push({ prelude, body: css.slice(bodyStart + 1, i - 1) });
     }
+    return blocks;
+}
 
-    // 主题若显式定义了等宽字体栈（如自定义 .themes 主题），一并带上
-    if (vars['--font-mono']) style.monoFontStack = vars['--font-mono'];
+/** 按顶层逗号拆分选择器列表。 */
+function splitSelectorList(prelude: string): string[] {
+    const selectors: string[] = [];
+    let current = '';
+    let depth = 0;
+    let quote: string | null = null;
+    for (let i = 0; i < prelude.length; i += 1) {
+        const ch = prelude[i];
+        if (quote !== null) {
+            current += ch;
+            if (ch === '\\') {
+                current += prelude[i + 1] ?? '';
+                i += 1;
+            } else if (ch === quote) {
+                quote = null;
+            }
+            continue;
+        }
+        if (ch === '"' || ch === "'") {
+            quote = ch;
+            current += ch;
+        } else if (ch === '(' || ch === '[') {
+            depth += 1;
+            current += ch;
+        } else if (ch === ')' || ch === ']') {
+            depth -= 1;
+            current += ch;
+        } else if (ch === ',' && depth === 0) {
+            selectors.push(current);
+            current = '';
+        } else {
+            current += ch;
+        }
+    }
+    selectors.push(current);
+    return selectors;
+}
 
-    if (fontFamily) style.bodyFontStack = fontFamily;
-    if (lineHeight !== null && Number.isFinite(lineHeight)) style.lineHeight = lineHeight;
-
-    return style;
+/**
+ * 组装 DOCX 样式解析所用的 CSS，与导出 HTML / PDF 实际生效的层叠顺序保持一致：
+ * 1. colamd.css 中 `.colamd-document` 基础规则与 `body.theme-x` 变量块（转成 :root）；
+ * 2. 主题 CSS 本身（:root 变量 + `.colamd-document` 语义规则 + 编辑器规则）；
+ * 3. colamd.css 中当前主题作用域下的正文差异化规则（翻译为语义选择器）；
+ * 4. 翻译后的主题编辑器规则（translateThemeCssForExport）。
+ */
+export function buildDocxThemeCss(themeCss: string, colamdCss: string, themeClass: string): string {
+    const parts: string[] = [];
+    const engineThemeRules: string[] = [];
+    const themePrefix = `body.${themeClass}`;
+    if (colamdCss) {
+        for (const block of scanTopLevelBlocks(colamdCss)) {
+            const prelude = block.prelude.trim();
+            if (prelude === '' || prelude.startsWith('@')) continue;
+            const kept: string[] = [];
+            for (const raw of splitSelectorList(prelude)) {
+                const selector = raw.trim();
+                if (selector === '') continue;
+                if (selector === themePrefix) {
+                    parts.push(`:root { ${block.body} }`);
+                    continue;
+                }
+                if (selector.startsWith(`${themePrefix} `) && /\.cm-content\b/.test(selector)) {
+                    const stripped = selector.slice(themePrefix.length + 1);
+                    engineThemeRules.push(translateThemeCssForExport(`${stripped} { ${block.body} }`));
+                    continue;
+                }
+                if (selector.includes('.colamd-document')) kept.push(selector);
+            }
+            if (kept.length > 0) parts.push(`${kept.join(', ')} { ${block.body} }`);
+        }
+    }
+    if (themeCss) {
+        parts.push(themeCss);
+        if (engineThemeRules.length > 0) parts.push(engineThemeRules.join('\n'));
+        const translated = translateThemeCssForExport(themeCss);
+        if (translated) parts.push(translated);
+    } else if (engineThemeRules.length > 0) {
+        parts.push(engineThemeRules.join('\n'));
+    }
+    return parts.join('\n');
 }

@@ -26,6 +26,21 @@ suite('Theme Manager', () => {
         }
     });
 
+    test('year-end-2026 is removed from built-in selection while its resources are retained', () => {
+        const fs = require('fs');
+        const path = require('path');
+        const root = path.resolve(__dirname, '../../..');
+        const manager = fs.readFileSync(path.join(root, 'src/themes/theme-manager.ts'), 'utf-8');
+        const builtinBlock = /const BUILTIN_THEMES = \[([\s\S]*?)\] as const;/.exec(manager)?.[1] ?? '';
+        assert.ok(!builtinBlock.includes('year-end-2026'), 'year-end-2026 should not be a built-in theme');
+        const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf-8'));
+        const themeEnum = pkg.contributes.configuration.properties['colaview.theme'].enum as string[];
+        assert.ok(!themeEnum.includes('year-end-2026'), 'year-end-2026 should not appear in theme setting enum');
+        // 资源文件保留，便于后续恢复。
+        assert.ok(fs.existsSync(path.join(root, 'src/themes/built-in/year-end-2026.css')));
+        assert.ok(fs.readFileSync(path.join(root, 'src/slides/slides.css'), 'utf-8').includes('body.theme-year-end-2026'));
+    });
+
     test('removed themes and shared foundation file are gone from the theme directory', () => {
         const fs = require('fs');
         const path = require('path');

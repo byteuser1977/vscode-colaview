@@ -17,7 +17,7 @@ VS Code 富文本 Markdown 预览与导出扩展 — 基于 [ColaMD](https://git
 
 ## 安装与首次使用
 
-1. **安装扩展** — 在 VS Code 扩展市场搜索 **ColaView MD**（ID `bytechain.vscode-colaview`），或[从市场页安装](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview)；也可下载 `.vsix` 后执行 `code --install-extension vscode-colaview-0.5.1.vsix`。
+1. **安装扩展** — 在 VS Code 扩展市场搜索 **ColaView MD**（ID `bytechain.vscode-colaview`），或[从市场页安装](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview)；也可下载 `.vsix` 后执行 `code --install-extension vscode-colaview-0.6.0.vsix`。
 2. **打开文档** — 在 VS Code 中打开任意 `.md` 文件。
 3. **打开预览** — 按 `Ctrl+Alt+V`（macOS `Cmd+Alt+V`），或命令面板运行 **「MD-预览」**；按 `Ctrl+Alt+S` 切换到 **幻灯片预览**。
 4. **换主题** — 预览面板内右键 → **主题**，按「内置 · 亮色 / 内置 · 暗色 / 自定义」分组选择；也可导入 `.css` 自定义主题。
@@ -54,7 +54,7 @@ VS Code 富文本 Markdown 预览与导出扩展 — 基于 [ColaMD](https://git
 - **PPTX 导出** — 原生 PowerPoint（16:9），逐页幻灯片，零依赖 OOXML
 - **导出保留主题样式** — PDF/HTML/Word 导出继承当前预览主题的字体、强调色、表格样式和引用块内边距
 - **对齐 DSH 插件渲染** — 字体、820px 内容列宽、行高/字距、标题度量遵循 ColaMD 2.8 契约与 DSH 插件的 BASE_CSS；主题镜像 JetBrains Mono / Fira Code webfont，并保留各自字体个性（Elegant 衬线、Writer 等宽…）
-- **13 套内置主题** — Light、Dark、Elegant、Sepia、Notion、Bear、Writer、Solarized Dark、Nord、Gruvbox、Dracula、Midnight、Year-end 2026（丙午岁末，2026 年终主题）
+- **12 套内置主题** — Light、Dark、Elegant、Sepia、Notion、Bear、Writer、Solarized Dark、Nord、Gruvbox、Dracula、Midnight
 - **2026 年终模板体系** — 随扩展提供年终会议纪要、述职报告与述职 PPT 模板（个人 / 主管 / 负责人三个岗位层级），配套 [design.md 设计范式](https://github.com/byteuser1977/vscode-colaview/blob/develop/templates/year-end-2026/design.md) 与 [适配说明及校验清单](https://github.com/byteuser1977/vscode-colaview/blob/develop/templates/year-end-2026/README.md)
 - **自定义主题目录** — 在工作区根目录 `.themes/` 文件夹中放入 `.css` 文件即可自动识别
 - **右键上下文菜单** — 「全屏显示」置顶；导出项按模式区分（文档：PDF/HTML/Word，幻灯片：PDF/PPTX）；主题子菜单按「内置亮色 / 内置暗色 / 自定义」分组、限高可滚动，另有导入主题
@@ -121,7 +121,6 @@ Theme ▸ 子菜单按「内置 · 亮色 / 内置 · 暗色 / 自定义」分�
 | **Gruvbox** | 复古 80 年代终端风 | 怀旧、高对比 |
 | **Dracula** | Zeno Rocha 调色板 | 活力深色主题 |
 | **Midnight** | 深蓝 + 金色点缀 | 夜间写作、高级感 |
-| **Year-end 2026（丙午岁末）** | 宣纸米白底、墨色宋体正文、黑体标题、朱砂点缀 | 2026 年终会议纪要、述职报告与述职 PPT |
 
 ### 自定义主题
 
@@ -158,7 +157,7 @@ my-project/
 
 | 配置 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
-| `colaview.theme` | `string` | `"elegant"` | 预览主题：`light`、`dark`、`elegant`、`sepia`、`notion`、`bear`、`writer`、`solarized-dark`、`nord`、`gruvbox`、`dracula`、`midnight`、`year-end-2026` 或任意自定义主题名 |
+| `colaview.theme` | `string` | `"elegant"` | 预览主题：`light`、`dark`、`elegant`、`sepia`、`notion`、`bear`、`writer`、`solarized-dark`、`nord`、`gruvbox`、`dracula`、`midnight` 或任意自定义主题名 |
 | `colaview.autoPreview` | `boolean` | `false` | 打开 `.md` 文件时自动显示预览 |
 | `colaview.scrollSync` | `boolean` | `false` | **实验性功能** — 启用编辑器与预览面板的滚动同步 |
 
@@ -234,7 +233,7 @@ src/
 ├── themes/
 │   ├── theme-manager.ts      # 主题加载、切换、.themes/ 目录扫描、导入
 │   ├── foundation.css        # 基础 CSS 变量层（颜色、间距）
-│   └── built-in/             # 13 套内置主题（light.css, dark.css, elegant.css, sepia.css, year-end-2026.css, ...）
+│   └── built-in/             # 12 套内置主题（light.css, dark.css, elegant.css, sepia.css, ...）
 └── types/
     └── colamd-renderer.d.ts  # ColaMD 2.7.9 npm 包本地类型声明
 ```
@@ -271,7 +270,7 @@ npm run package
 
 ## 版本与更新记录
 
-- 当前版本：**v0.5.1** — 新增通用年终工作总结模板与示例、中英文适配说明（`README.md` / `README_CN.md`）与投稿作品页素材；2026 年终模板体系（会议纪要 / 述职报告 / 工作总结 / 述职 PPT）正文为简体中文，沿用内置主题「丙午岁末」（`year-end-2026`）
+- 当前版本：**v0.6.0** — Word 导出在页面布局、字体排版、配色、边框、表格、列表与标题层级上与 PDF 导出保持一致；PDF 导出统一为 A4 上下 15 mm、左右 20 mm 页边距；「Year-end 2026」从内置主题菜单移除，相关资源文件仍保留
 - 完整变更：[CHANGELOG.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/CHANGELOG.md)
 - 版本亮点：[RELEASE_NOTES.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/RELEASE_NOTES.md)
 

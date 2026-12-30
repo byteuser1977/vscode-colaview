@@ -5,8 +5,7 @@ import * as fs from 'fs';
 
 const BUILTIN_THEMES = [
     'light', 'dark', 'elegant', 'sepia', 'notion', 'bear',
-    'writer', 'solarized-dark', 'nord', 'gruvbox', 'dracula', 'midnight',
-    'year-end-2026'
+    'writer', 'solarized-dark', 'nord', 'gruvbox', 'dracula', 'midnight'
 ] as const;
 type ThemeName = typeof BUILTIN_THEMES[number];
 
@@ -25,7 +24,6 @@ const THEME_CLASS_MAP: Record<string, string> = {
     gruvbox: 'theme-gruvbox',
     dracula: 'theme-dracula',
     midnight: 'theme-midnight',
-    'year-end-2026': 'theme-year-end-2026',
 };
 
 /**

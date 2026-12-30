@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.6.0] - 2026-12-31
+
+### Added
+- **Theme-faithful Word export** — exported `.docx` files now match the PDF export across page layout (A4, 15 mm top/bottom and 20 mm left/right margins, 170 mm content width), paragraph spacing, line height, font families, font sizes, text colors, page background, borders, shading, tables, lists and heading levels. Dark themes keep their page background and light text in Word.
+- **Theme-aware math and diagram images** — formulas and Mermaid diagrams rendered into Word now use the theme's page background and text colors, so they blend into light and dark pages alike.
+
+### Changed
+- **Unified PDF page layout** — PDF export now uses the same A4 page geometry as Word export (15 mm top/bottom and 20 mm left/right margins) with full-bleed theme page backgrounds.
+- **Built-in theme selection** — the Year-end 2026 theme is no longer listed in the built-in theme menu or theme setting; its theme files and templates remain bundled for future use.
+
 ## [0.5.1] - 2026-12-26
 
 ### Added
