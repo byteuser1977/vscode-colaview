@@ -8,6 +8,7 @@
  * 供 `docx-document.ts` 生成与 PDF 尽可能一致的 DOCX。
  */
 
+import { execFileSync } from "child_process";
 import { parse, generate } from "css-tree";
 
 // ═══════════════════════════════════════════════════════════
@@ -51,6 +52,8 @@ export interface DocxParagraphStyle {
   align: DocxAlign;
   /** 行高倍率（写入 w:line，lineRule=auto 时为 240 的倍数）。 */
   lineHeight: number;
+  /** 精确的 CSS 行高缇值（由未舍入的 px 字号换算），避免半磅字号舍入后再乘行高比产生误差。 */
+  lineHeightTwips?: number;
   spaceBeforeTwips: number;
   spaceAfterTwips: number;
   firstLineIndentTwips: number;
@@ -113,6 +116,8 @@ export interface DocxTheme {
   listMarkerColor?: string;
   codeBlock: DocxParagraphStyle;
   quote: DocxParagraphStyle;
+  /** 引用块内部 `<p>` 的段落样式（沿用引用块字族/边框，使用 blockquote p 段距与行高）。 */
+  quoteParagraph: DocxParagraphStyle;
   table: DocxTableTheme;
   divider: { color: string; size: number; beforeTwips: number; afterTwips: number };
   inline: DocxInlineTheme;
@@ -453,9 +458,94 @@ function resolveColor(input: string | undefined, pageBg: string): string | undef
   return rgbToHexString(r, g, b);
 }
 
-function parseFontStack(value: string | undefined, fallback: DocxFont): DocxFont {
+interface FontIndex {
+  /** 小写族名 → 注册表里的字体显示名（不含 (TrueType) 后缀）。 */
+  exact: Map<string, string>;
+  /** 去掉字重后缀的小写基础族名 → 注册表里的字体显示名（仅在无常规字重时兜底）。 */
+  base: Map<string, string>;
+}
+
+/** 常见中文字体中文名 ↔ Windows 注册表英文名映射。 */
+const CJK_FONT_ALIASES: Record<string, string> = {
+  "宋体": "SimSun",
+  "新宋体": "NSimSun",
+  "黑体": "SimHei",
+  "楷体": "KaiTi",
+  "楷体_gb2312": "KaiTi",
+  "仿宋": "FangSong",
+  "仿宋_gb2312": "FangSong",
+  "微软雅黑": "Microsoft YaHei",
+  "等线": "DengXian",
+};
+
+const WEIGHT_WORDS_RE =
+  /\s+(?:regular|book|roman|normal|medium|bold|heavy|black|light|thin|semibold|demibold|extrabold|extralight|semilight|italic|bold italic|medium italic|light italic|semibold italic)$/i;
+
+function stripWeightWords(name: string): string {
+  let out = name.trim();
+  for (let i = 0; i < 4; i += 1) {
+    const next = out.replace(WEIGHT_WORDS_RE, "").trim();
+    if (next === out) break;
+    out = next;
+  }
+  return out;
+}
+
+let cachedFontIndex: FontIndex | null | undefined;
+
+/**
+ * 读取 Windows 已安装字体索引（HKLM + HKCU Fonts 注册表，进程内缓存）。
+ * 非 Windows 平台返回 null：macOS/Linux 自带主题栈里的 PingFang / SF Mono 等，
+ * 保持原有栈解析逻辑不做本机过滤。
+ */
+function getInstalledFontIndex(): FontIndex | null {
+  if (cachedFontIndex !== undefined) return cachedFontIndex;
+  if (process.platform !== "win32") {
+    cachedFontIndex = null;
+    return null;
+  }
+  const index: FontIndex = { exact: new Map(), base: new Map() };
+  const addName = (rawName: string, canonical: string): void => {
+    const key = rawName.trim().toLowerCase();
+    if (key !== "" && !index.exact.has(key)) index.exact.set(key, canonical);
+    const baseKey = stripWeightWords(rawName).toLowerCase();
+    if (baseKey !== "" && !index.base.has(baseKey)) index.base.set(baseKey, canonical);
+  };
+
+  for (const hive of [
+    "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts",
+    "HKCU\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts",
+  ]) {
+    try {
+      const out = execFileSync("reg", ["query", hive], {
+        encoding: "utf8",
+        timeout: 8000,
+        windowsHide: true,
+        stdio: ["ignore", "pipe", "ignore"],
+      });
+      for (const line of out.split(/\r?\n/)) {
+        const match = /^\s+(.+?)\s+REG_SZ\s+\S.*$/i.exec(line);
+        if (!match || !match[1]) continue;
+        // 值名形如 "Noto Sans SC (TrueType)" 或 "SimSun & NSimSun (TrueType)"
+        const clean = match[1]
+          .replace(/\s*\((?:TrueType|OpenType|PostScript|All res|VGA res|Bitmap|Vector)[^)]*\)\s*$/i, "")
+          .trim();
+        for (const part of clean.split(/\s+&\s+/)) {
+          addName(part, part.trim());
+        }
+      }
+    } catch {
+      /* 忽略单个注册表路径读取失败 */
+    }
+  }
+  cachedFontIndex = index.exact.size > 0 ? index : null;
+  return cachedFontIndex;
+}
+
+function parseFontStack(value: string | undefined, fallback: DocxFont, fonts?: FontIndex | null): DocxFont {
   if (value === undefined) return fallback;
   const concrete: string[] = [];
+  const generics: string[] = [];
   for (const raw of splitTopLevel(value, ",")) {
     const trimmed = raw.trim();
     if (trimmed === "") continue;
@@ -467,13 +557,68 @@ function parseFontStack(value: string | undefined, fallback: DocxFont): DocxFont
     // 可写入 DOCX 的具体字体；普通 generic 关键字只在未加引号时才跳过——
     // 带引号的 "Fangsong" / "FangSong" 是 Windows 仿宋字体名，不是 generic。
     if (lower.startsWith("-") || lower.startsWith("ui-") || lower === "blinkmacsystemfont") continue;
-    if (!quoted && GENERIC_FAMILIES.has(lower)) continue;
+    if (!quoted && GENERIC_FAMILIES.has(lower)) {
+      generics.push(lower);
+      continue;
+    }
     concrete.push(family);
   }
-  const isCjk = (family: string): boolean => CJK_FONT_RE.test(family);
-  // Word 把拉丁字符交给 w:ascii、中日韩字符交给 w:eastAsia：两槽分别取字族
-  // 栈里第一个拉丁字体与第一个 CJK 字体，避免 CJK 排首位时英文也被写进中文
-  // 字体，也避免 NOTO SERIF SC 之类回退体被误选中文字体槽。
+  const isCjk = (family: string): boolean =>
+    CJK_FONT_RE.test(family) || Object.prototype.hasOwnProperty.call(CJK_FONT_ALIASES, family.toLowerCase());
+
+  if (fonts) {
+    const lookup = (family: string): string | undefined => {
+      const lower = family.toLowerCase();
+      const alias = CJK_FONT_ALIASES[lower];
+      if (alias) {
+        const hit = fonts.exact.get(alias.toLowerCase());
+        if (hit) return hit;
+      }
+      return (
+        fonts.exact.get(lower) ??
+        fonts.base.get(lower) ??
+        fonts.base.get(stripWeightWords(lower).toLowerCase())
+      );
+    };
+    const lookupAny = (candidates: string[]): string | undefined => {
+      for (const name of candidates) {
+        const found = lookup(name);
+        if (found) return found;
+      }
+      return undefined;
+    };
+
+    // 与浏览器 CSS 栈一致：按栈顺序取「本机真实安装、能被 Word 解析到」的第一个字体，
+    // 而不是把未安装的字体名（如 LXGW WenKai / PingFang SC / SF Mono）交给 Word 自行替换。
+    // 若栈首是带拉丁字形的 CJK 字体（如 Noto Serif SC），浏览器拉丁字符同样使用它，这里保持一致。
+    const firstInstalled = (list: string[]): string | undefined => {
+      for (const family of list) {
+        const found = lookup(family);
+        if (found) return found;
+      }
+      return undefined;
+    };
+
+    const isMono = generics.some((g) => g === "monospace" || g === "ui-monospace");
+    const isSerif = !isMono && generics.some((g) => g === "serif" || g === "ui-serif");
+    const genericAsciiFallback =
+      lookupAny(isMono ? ["Consolas", "Courier New"] : isSerif ? ["Times New Roman", "Georgia"] : ["Arial", "Calibri"]) ??
+      fallback.ascii;
+
+    const ascii = firstInstalled(concrete) ?? genericAsciiFallback;
+    // eastAsia 槽绝不能回落到纯拉丁字体（如 JetBrains Mono，不含汉字字形）；
+    // 栈内没有已安装的 CJK 字体时，按 CSS generic 关键字映射到 Windows 浏览器同等的回退字体
+    // （monospace → NSimSun、serif → Noto Serif SC / SimSun、sans-serif → Noto Sans SC / 微软雅黑）。
+    const genericCjkFallback = isMono
+      ? lookupAny(["NSimSun", "SimSun"])
+      : isSerif
+        ? lookupAny(["Noto Serif SC", "SimSun"])
+        : lookupAny(["Noto Sans SC", "Microsoft YaHei"]);
+    const eastAsia = firstInstalled(concrete.filter(isCjk)) ?? genericCjkFallback ?? fallback.eastAsia;
+    return { ascii, eastAsia };
+  }
+
+  // 非 Windows（无法枚举系统字体）时的栈顺序兜底
   const ascii = concrete.find((family) => !isCjk(family)) ?? concrete[0] ?? fallback.ascii;
   const eastAsia = concrete.find(isCjk) ?? concrete[0] ?? fallback.eastAsia;
   return { ascii, eastAsia };
@@ -665,6 +810,7 @@ function paragraphStyleFrom(
     run,
     align,
     lineHeight: clampNumber(lineHeight, 0.5, 4),
+    lineHeightTwips: Math.max(20, toTwips(lineHeight * fontPx)),
     spaceBeforeTwips: toTwips(before),
     spaceAfterTwips: toTwips(after),
     firstLineIndentTwips: toTwips(indent),
@@ -766,6 +912,7 @@ const KEY_ANCESTORS: Record<string, ReadonlySet<string>> = {
   td: new Set(["table", "tbody", "tr"]),
   hr: EMPTY_ANCESTORS,
   blockquote: EMPTY_ANCESTORS,
+  quoteP: new Set(["blockquote"]),
   list: new Set(["li", "ul", "ol"]),
   li: new Set(["ul", "ol"]),
   strong: INLINE_ANCESTORS,
@@ -866,6 +1013,8 @@ function classifySelector(selector: string): SelectorClass | null {
       key = "preCode";
     } else if (tag === "ul" || tag === "ol") {
       key = "list";
+    } else if (tag === "p" && parsed.slice(0, -1).some((c) => c.tag === "blockquote")) {
+      key = "quoteP";
     } else if (tag === "b") {
       key = "strong";
     } else if (tag === "i") {
@@ -1039,9 +1188,10 @@ export function resolveDocxTheme(themeCss: string): DocxTheme {
   const pageBg = resolveColor(docBag["background-color"] ?? bodyBag["background-color"] ?? "#ffffff", "ffffff") ?? "FFFFFF";
   const bodyFontPx = fontSizePx(bodyBag["font-size"], rootPx) ?? 16;
   const baseFontPx = fontSizePx(docBag["font-size"], bodyFontPx) ?? bodyFontPx;
+  const fontIndex = getInstalledFontIndex();
   const defaultFont: DocxFont = { ascii: "Calibri", eastAsia: "SimSun" };
-  const bodyFont = parseFontStack(bodyBag["font-family"], defaultFont);
-  const baseFont = parseFontStack(docBag["font-family"], bodyFont);
+  const bodyFont = parseFontStack(bodyBag["font-family"], defaultFont, fontIndex);
+  const baseFont = parseFontStack(docBag["font-family"], bodyFont, fontIndex);
   const baseColor = resolveColor(docBag["color"] ?? bodyBag["color"], pageBg) ?? "000000";
   const baseLineHeight =
     lineHeightRatio(docBag["line-height"], baseFontPx) ?? lineHeightRatio(bodyBag["line-height"], baseFontPx) ?? 1.5;
@@ -1057,7 +1207,7 @@ export function resolveDocxTheme(themeCss: string): DocxTheme {
   for (const level of [1, 2, 3, 4, 5, 6] as const) {
     const source = bag(`h${level}`);
     const fontPx = fontSizePx(source["font-size"], baseFontPx) ?? baseFontPx * headingFactors[level];
-    const font = parseFontStack(source["font-family"], baseFont);
+    const font = parseFontStack(source["font-family"], baseFont, fontIndex);
     const color = resolveColor(source["color"], pageBg) ?? baseColor;
     const weight = parseWeight(source["font-weight"], 700);
     const italic = isItalic(source["font-style"]);
@@ -1072,7 +1222,7 @@ export function resolveDocxTheme(themeCss: string): DocxTheme {
   // ── 正文段落 ──
   const pBag = bag("p");
   const pFontPx = fontSizePx(pBag["font-size"], baseFontPx) ?? baseFontPx;
-  const pFont = parseFontStack(pBag["font-family"], baseFont);
+  const pFont = parseFontStack(pBag["font-family"], baseFont, fontIndex);
   const pColor = resolveColor(pBag["color"], pageBg) ?? baseColor;
   const pLineHeight = lineHeightRatio(pBag["line-height"], pFontPx) ?? baseLineHeight;
   const pLetterSpacingPx =
@@ -1095,7 +1245,7 @@ export function resolveDocxTheme(themeCss: string): DocxTheme {
   const liColor = resolveColor(liBag["color"], pageBg) ?? pColor;
   const liLineHeight = lineHeightRatio(liBag["line-height"], liFontPx) ?? pLineHeight;
   const liRun = makeRun({
-    font: parseFontStack(liBag["font-family"], pFont),
+    font: parseFontStack(liBag["font-family"], pFont, fontIndex),
     sizePx: liFontPx,
     color: liColor,
     weight: parseWeight(liBag["font-weight"], 400),
@@ -1113,9 +1263,9 @@ export function resolveDocxTheme(themeCss: string): DocxTheme {
   const preBag = bag("pre");
   const preCodeBag = bag("preCode");
   const codeBag = bag("code");
-  const codeFont = parseFontStack(preBag["font-family"] ?? codeBag["font-family"], baseFont);
+  const codeFont = parseFontStack(preBag["font-family"] ?? codeBag["font-family"], baseFont, fontIndex);
   const preFontPx = fontSizePx(preBag["font-size"], baseFontPx) ?? baseFontPx;
-  const preCodeFont = parseFontStack(preCodeBag["font-family"], codeFont);
+  const preCodeFont = parseFontStack(preCodeBag["font-family"], codeFont, fontIndex);
   const preCodeFontPx = fontSizePx(preCodeBag["font-size"], preFontPx) ?? preFontPx;
   const preColor = resolveColor(preBag["color"], pageBg) ?? baseColor;
   const preCodeColor = resolveColor(preCodeBag["color"], pageBg) ?? preColor;
@@ -1131,6 +1281,10 @@ export function resolveDocxTheme(themeCss: string): DocxTheme {
     italic: isItalic(preBag["font-style"]),
   });
   const codeBlock = paragraphStyleFrom(preBag, preRun, preFontPx, { align: "left", lineHeight: preLineHeight }, pageBg);
+  // 浏览器中 <pre> 的 strut 行高会撑大行框：行框高度 = max(pre 行高, pre code 行高)，与 PDF 实际代码行距一致。
+  const preStrutPx = (lineHeightRatio(preBag["line-height"], preFontPx) ?? baseLineHeight) * preFontPx;
+  const codeLinePx = preLineHeight * preCodeFontPx;
+  codeBlock.lineHeightTwips = Math.max(20, toTwips(Math.max(preStrutPx, codeLinePx)));
 
   // ── 引用块 ──
   const quoteBag = bag("blockquote");
@@ -1141,7 +1295,7 @@ export function resolveDocxTheme(themeCss: string): DocxTheme {
     ? parseLengthPx(quoteBag["letter-spacing"], { fontSizePx: quoteFontPx, rootPx })
     : pLetterSpacingPx;
   const quoteRun = makeRun({
-    font: parseFontStack(quoteBag["font-family"], baseFont),
+    font: parseFontStack(quoteBag["font-family"], baseFont, fontIndex),
     sizePx: quoteFontPx,
     color: quoteColor,
     weight: parseWeight(quoteBag["font-weight"], 400),
@@ -1149,6 +1303,19 @@ export function resolveDocxTheme(themeCss: string): DocxTheme {
     letterSpacingPx: quoteLetterSpacing,
   });
   const quote = paragraphStyleFrom(quoteBag, quoteRun, quoteFontPx, { align: baseAlign, lineHeight: quoteLineHeight }, pageBg);
+  // 引用块内的 <p> 在 CSS 中有独立 margin（如 blockquote p { margin: .4em 0 }），不能照搬外层 1em 段距。
+  const quotePBag = bag("quoteP");
+  const quotePCtx: LengthContext = { fontSizePx: quoteFontPx, rootPx };
+  const qpBefore = parseLengthPx(quotePBag["margin-top"], quotePCtx);
+  const qpAfter = parseLengthPx(quotePBag["margin-bottom"], quotePCtx);
+  const qpLineHeight = lineHeightRatio(quotePBag["line-height"], quoteFontPx) ?? quoteLineHeight;
+  const quoteParagraph: DocxParagraphStyle = {
+    ...quote,
+    lineHeight: qpLineHeight,
+    lineHeightTwips: Math.max(20, toTwips(qpLineHeight * quoteFontPx)),
+    spaceBeforeTwips: toTwips(qpBefore ?? quoteFontPx * 0.4),
+    spaceAfterTwips: toTwips(qpAfter ?? quoteFontPx * 0.4),
+  };
 
   // ── 表格 ──
   const tableBag = bag("table");
@@ -1156,12 +1323,12 @@ export function resolveDocxTheme(themeCss: string): DocxTheme {
   const tableColor = resolveColor(tableBag["color"], pageBg) ?? baseColor;
   const tableLineHeight = lineHeightRatio(tableBag["line-height"], tableFontPx) ?? baseLineHeight;
   const tableAlign = parseAlign(tableBag["text-align"], baseAlign);
-  const tableFont = parseFontStack(tableBag["font-family"], baseFont);
+  const tableFont = parseFontStack(tableBag["font-family"], baseFont, fontIndex);
   const tableBorderColor = resolveColor(tokens["--border-color"] ?? tokens["--seed-border"], pageBg) ?? "D8D6D2";
 
   const thBag = bag("th");
   const thFontPx = fontSizePx(thBag["font-size"], tableFontPx) ?? tableFontPx;
-  const thFont = parseFontStack(thBag["font-family"], tableFont);
+  const thFont = parseFontStack(thBag["font-family"], tableFont, fontIndex);
   const thColor = resolveColor(thBag["color"], pageBg) ?? tableColor;
   const thLineHeight = lineHeightRatio(thBag["line-height"], thFontPx) ?? tableLineHeight;
   const thRun = makeRun({
@@ -1176,7 +1343,7 @@ export function resolveDocxTheme(themeCss: string): DocxTheme {
 
   const tdBag = bag("td");
   const tdFontPx = fontSizePx(tdBag["font-size"], tableFontPx) ?? tableFontPx;
-  const tdFont = parseFontStack(tdBag["font-family"], tableFont);
+  const tdFont = parseFontStack(tdBag["font-family"], tableFont, fontIndex);
   const tdColor = resolveColor(tdBag["color"], pageBg) ?? tableColor;
   const tdLineHeight = lineHeightRatio(tdBag["line-height"], tdFontPx) ?? tableLineHeight;
   const tdRun = makeRun({
@@ -1234,7 +1401,7 @@ export function resolveDocxTheme(themeCss: string): DocxTheme {
       color: resolveColor(aBag["color"], pageBg) ?? resolveColor(tokens["--link-color"], pageBg),
     },
     code: {
-      font: parseFontStack(codeBag["font-family"], baseFont),
+      font: parseFontStack(codeBag["font-family"], baseFont, fontIndex),
       sizeScale: clampNumber(inlineCodeFontPx / baseFontPx, 0.5, 1.5),
       color: resolveColor(codeBag["color"], pageBg),
       fill: resolveColor(codeBag["background-color"], pageBg),
@@ -1259,6 +1426,7 @@ export function resolveDocxTheme(themeCss: string): DocxTheme {
     listMarkerColor,
     codeBlock,
     quote,
+    quoteParagraph,
     table: {
       borderTop: borderOf(tableBag, "top", tableColor),
       borderBottom: borderOf(tableBag, "bottom", tableColor),

@@ -28,6 +28,7 @@ import {
   ShadingType,
   Table,
   TableCell,
+  TableLayoutType,
   TableRow,
   TextRun,
   UnderlineType,
@@ -187,11 +188,14 @@ function verticalAlignFor(align: DocxParagraphStyle['verticalAlign']): (typeof V
 }
 
 function spacingFor(style: DocxParagraphStyle): ISpacingProperties {
+  // CSS 行高 = 行高比 × 字号；Word 的 AUTO 是“单倍行距倍数”（会叠加字体自身行高余量，约放大 1.2~1.8 倍），
+  // 必须换算成绝对缇值。run.size 为半磅，1 半磅 = 10 twips，故 lineHeight × run.size × 10 即为目标行高。
+  // 用 atLeast：纯文本行距精确等于 CSS line-height，同时行内图片/公式不被固定行高裁剪。
   return {
     before: style.spaceBeforeTwips,
     after: style.spaceAfterTwips,
-    line: Math.max(20, Math.round(style.lineHeight * 240)),
-    lineRule: LineRuleType.AUTO,
+    line: style.lineHeightTwips ?? Math.max(20, Math.round(style.lineHeight * style.run.size * 10)),
+    lineRule: LineRuleType.AT_LEAST,
   };
 }
 
@@ -332,23 +336,89 @@ function loadImage(node: MarkdownNode, context: DocxContext): { image: LoadedIma
   return { image, target: node.url ? context.imageSizes?.[node.url] : undefined };
 }
 
+interface ImageBox {
+  width: number;
+  height: number;
+}
+
+const TWIPS_PER_PX = 15; // 1440 twips/in ÷ 96 px/in
+const PAGE_HEIGHT_TWIPS = 16838;
+
+/** 页面版心可容纳的图片最大像素尺寸（与 PDF 的 15mm×20mm 页边距一致）。 */
+function pageImageBox(theme: DocxTheme): ImageBox {
+  const printableHeightPx = (PAGE_HEIGHT_TWIPS - theme.page.topTwips - theme.page.bottomTwips) / TWIPS_PER_PX;
+  return {
+    width: Math.max(32, Math.floor(theme.contentWidthTwips / TWIPS_PER_PX) - 4),
+    height: Math.max(80, Math.floor(printableHeightPx * 0.75)),
+  };
+}
+
 function imageSize(
   image: LoadedImage,
-  target?: { width: number; height: number },
-  targetMax: { width: number; height: number } = { width: 600, height: 420 },
+  target?: ImageBox,
+  targetMax?: ImageBox,
 ): { width: number; height: number } {
-  if (target) {
-    const scale = Math.min(1, targetMax.width / target.width, targetMax.height / target.height);
-    return {
-      width: Math.max(1, Math.round(target.width * scale)),
-      height: Math.max(1, Math.round(target.height * scale)),
-    };
-  }
-  const scale = Math.min(1, 560 / image.width, 420 / image.height);
+  const base = target ?? { width: image.width, height: image.height };
+  const max = targetMax ?? { width: 560, height: 420 };
+  const scale = Math.min(
+    1,
+    max.width / Math.max(1, base.width),
+    max.height / Math.max(1, base.height),
+  );
   return {
-    width: Math.max(1, Math.round(image.width * scale)),
-    height: Math.max(1, Math.round(image.height * scale)),
+    width: Math.max(1, Math.round(base.width * scale)),
+    height: Math.max(1, Math.round(base.height * scale)),
   };
+}
+
+function htmlAttr(tag: string, name: string): string | undefined {
+  const re = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i');
+  const m = re.exec(tag);
+  return m ? (m[1] ?? m[2] ?? m[3] ?? '') : undefined;
+}
+
+function cssLengthPx(raw: string | undefined): number | undefined {
+  if (!raw) return undefined;
+  const m = /^\s*(\d+(?:\.\d+)?)\s*(?:px)?\s*$/i.exec(raw);
+  if (!m) return undefined;
+  const value = Number(m[1]);
+  return value > 0 ? value : undefined;
+}
+
+interface HtmlImageInfo {
+  url: string;
+  alt: string;
+  width?: number;
+  height?: number;
+}
+
+function parseHtmlImages(html: string): HtmlImageInfo[] {
+  const images: HtmlImageInfo[] = [];
+  for (const tagMatch of html.matchAll(/<img\b[^>]*>/gi)) {
+    const tag = tagMatch[0];
+    const url = htmlAttr(tag, 'src');
+    if (!url) continue;
+    const style = htmlAttr(tag, 'style') ?? '';
+    const styleWidth = /(?:^|;)\s*width\s*:\s*([^;]+)/i.exec(style)?.[1];
+    const styleHeight = /(?:^|;)\s*height\s*:\s*([^;]+)/i.exec(style)?.[1];
+    images.push({
+      url,
+      alt: htmlAttr(tag, 'alt') ?? '',
+      width: cssLengthPx(htmlAttr(tag, 'width')) ?? cssLengthPx(styleWidth),
+      height: cssLengthPx(htmlAttr(tag, 'height')) ?? cssLengthPx(styleHeight),
+    });
+  }
+  return images;
+}
+
+function htmlTargetSize(image: LoadedImage, info: { width?: number; height?: number }): ImageBox | undefined {
+  if (!info.width && !info.height) return undefined;
+  if (info.width && info.height) return { width: info.width, height: info.height };
+  if (info.width) {
+    return { width: info.width, height: info.width * (image.height / Math.max(1, image.width)) };
+  }
+  const height = info.height!;
+  return { width: height * (image.width / Math.max(1, image.height)), height };
 }
 
 function imagePath(url: string, sourcePath: string | null): string | null {
@@ -376,52 +446,76 @@ function withinSourceDir(sourcePath: string, target: string): boolean {
 const REMOTE_TIMEOUT_MS = 15000;
 const REMOTE_MAX_BYTES = 20 * 1024 * 1024;
 
-/** 远程图片：下载后保留原始字节，失败返回 null。 */
-async function downloadImage(url: string): Promise<string | null> {
+/** 远程图片单次下载：返回 data URL，并标记失败是否值得重试（4xx 不重试）。 */
+async function downloadImageOnce(url: string): Promise<{ data: string | null; retryable: boolean }> {
   try {
     const response = await fetch(url, {
       signal: AbortSignal.timeout(REMOTE_TIMEOUT_MS),
       headers: { 'User-Agent': 'ColaView', Accept: 'image/*' },
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      return { data: null, retryable: response.status === 429 || response.status >= 500 };
+    }
     const declared = Number(response.headers.get('content-length') ?? 0);
-    if (declared > REMOTE_MAX_BYTES) return null;
+    if (declared > REMOTE_MAX_BYTES) return { data: null, retryable: false };
     const buffer = Buffer.from(await response.arrayBuffer());
-    if (buffer.length === 0 || buffer.length > REMOTE_MAX_BYTES) return null;
-    if (!sniffImage(buffer)) return null;
+    if (buffer.length === 0 || buffer.length > REMOTE_MAX_BYTES || !sniffImage(buffer)) {
+      return { data: null, retryable: true };
+    }
     const contentType = (response.headers.get('content-type') ?? 'image/png').split(';')[0].trim();
-    return `data:${contentType};base64,${buffer.toString('base64')}`;
+    return { data: `data:${contentType};base64,${buffer.toString('base64')}`, retryable: false };
   } catch {
-    return null;
+    return { data: null, retryable: true };
   }
+}
+
+/** 远程图片：网络抖动/超时/5xx 有限重试，避免徽章偶发退化为 `[alt]` 文本。 */
+async function downloadImage(url: string): Promise<string | null> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const result = await downloadImageOnce(url);
+    if (result.data) return result.data;
+    if (!result.retryable || attempt === 2) return null;
+    await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)));
+  }
+  return null;
 }
 
 function collectRemoteImageUrls(nodes: MarkdownNode[] | undefined, urls: Set<string>): void {
   for (const node of nodes ?? []) {
     if (node.type === 'image' && node.url && /^https?:/i.test(node.url)) urls.add(node.url);
     if (node.type === 'html' && node.value) {
-      const img = /<img\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(node.value);
-      const src = img?.[1] ?? img?.[2] ?? img?.[3];
-      if (src && /^https?:/i.test(src)) urls.add(src);
+      for (const img of parseHtmlImages(node.value)) {
+        if (/^https?:/i.test(img.url)) urls.add(img.url);
+      }
     }
     collectRemoteImageUrls(node.children, urls);
   }
 }
 
 async function remoteImagesFor(tree: MarkdownNode): Promise<Record<string, string>> {
-  const urls = new Set<string>();
-  collectRemoteImageUrls(tree.children, urls);
-  if (urls.size === 0) return {};
-  const entries = await Promise.all([...urls].map(async (url) => [url, await downloadImage(url)] as const));
-  return Object.fromEntries(entries.filter((entry): entry is readonly [string, string] => entry[1] !== null));
+  const urlSet = new Set<string>();
+  collectRemoteImageUrls(tree.children, urlSet);
+  const urls = [...urlSet];
+  if (urls.length === 0) return {};
+  const result: Record<string, string> = {};
+  let cursor = 0;
+  // 限制并发，避免 13+ 张远程图片同时建连触发限流或连接重置。
+  const workers = Array.from({ length: Math.min(4, urls.length) }, async () => {
+    while (cursor < urls.length) {
+      const url = urls[cursor++];
+      const data = await downloadImage(url);
+      if (data) result[url] = data;
+    }
+  });
+  await Promise.all(workers);
+  return result;
 }
 
 // ═══════════════════════════════════════════════════════════
 // 行内渲染
 // ═══════════════════════════════════════════════════════════
 
-/** `==高亮==` 的底纹 run 拆分。 */
-function textRuns(text: string, theme: DocxTheme, style: DocxRunStyle): ParagraphChild[] {
+function markedTextRuns(text: string, theme: DocxTheme, style: DocxRunStyle): ParagraphChild[] {
   const mark = theme.inline.mark;
   if (!text.includes('==') || (!mark.fill && !mark.color)) {
     return [new TextRun({ text, ...runOptions(style) })];
@@ -445,10 +539,47 @@ function textRuns(text: string, theme: DocxTheme, style: DocxRunStyle): Paragrap
   return runs;
 }
 
+/** 软换行拆成 `<w:br/>`（与 CM6 逐行预览一致），避免原始 `\r\n` 写进 `<w:t>` 被 Word 吞掉。 */
+function textRuns(text: string, theme: DocxTheme, style: DocxRunStyle): ParagraphChild[] {
+  const lines = text.split(/\r\n|\r|\n/);
+  if (lines.length === 1) return markedTextRuns(text, theme, style);
+  const runs: ParagraphChild[] = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    if (i > 0) runs.push(new TextRun({ break: 1, ...runOptions(style) }));
+    if (lines[i]) runs.push(...markedTextRuns(lines[i], theme, style));
+  }
+  return runs;
+}
+
+function imageFallbackRun(alt: string, context: DocxContext, style: DocxRunStyle): TextRun {
+  return new TextRun({
+    text: alt ? `[${alt}]` : '[image]',
+    ...runOptions({ ...style, italic: true, color: context.theme.quote.run.color }),
+  });
+}
+
+function imageRun(
+  node: { url: string; alt?: string; size?: { width?: number; height?: number } },
+  context: DocxContext,
+  style: DocxRunStyle,
+  box: ImageBox,
+): ParagraphChild {
+  const loaded = loadImage({ type: 'image', url: node.url }, context);
+  if (!loaded) return imageFallbackRun(node.alt ?? '', context, style);
+  const explicitTarget = node.size ? htmlTargetSize(loaded.image, node.size) : undefined;
+  return new ImageRun({
+    type: loaded.image.type,
+    data: loaded.image.data,
+    transformation: imageSize(loaded.image, explicitTarget ?? loaded.target, box),
+    altText: node.alt ? { name: node.alt } : undefined,
+  });
+}
+
 function inlineRuns(
   nodes: MarkdownNode[] | undefined,
   context: DocxContext,
   style: DocxRunStyle,
+  imageBox: ImageBox = pageImageBox(context.theme),
 ): ParagraphChild[] {
   if (!nodes) return [];
   const theme = context.theme;
@@ -474,21 +605,21 @@ function inlineRuns(
         ...style,
         bold: strong.bold || style.bold,
         color: strong.color ?? style.color,
-      }));
+      }, imageBox));
     } else if (node.type === 'emphasis') {
       const em = theme.inline.em;
       runs.push(...inlineRuns(node.children, context, {
         ...style,
         italic: em.italic || style.italic,
         color: em.color ?? style.color,
-      }));
+      }, imageBox));
     } else if (node.type === 'delete') {
       const del = theme.inline.del;
       runs.push(...inlineRuns(node.children, context, {
         ...style,
         strike: del.strike || style.strike,
         color: del.color ?? style.color,
-      }));
+      }, imageBox));
     } else if (node.type === 'link' && node.url) {
       const link = theme.inline.link;
       runs.push(new ExternalHyperlink({
@@ -497,7 +628,7 @@ function inlineRuns(
           ...style,
           color: link.color ?? style.color,
           underline: link.underline,
-        }),
+        }, imageBox),
       }));
     } else if (node.type === 'footnoteReference') {
       const id = node.identifier ? context.footnoteIds.get(node.identifier) : undefined;
@@ -509,39 +640,17 @@ function inlineRuns(
       if (/^<br\b/i.test(value)) {
         runs.push(new TextRun({ break: 1, ...runOptions(style) }));
       } else {
-        const img = /^<img\b[^>]*?\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(value);
-        if (img) {
-          const url = img[1] ?? img[2] ?? img[3] ?? '';
-          const altMatch = /\balt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(value);
-          const alt = altMatch?.[1] ?? altMatch?.[2] ?? altMatch?.[3] ?? '';
-          const loaded = loadImage({ type: 'image', url, alt }, context);
-          if (loaded) {
-            runs.push(new ImageRun({
-              type: loaded.image.type,
-              data: loaded.image.data,
-              transformation: imageSize(loaded.image, loaded.target),
-              altText: alt ? { name: alt } : undefined,
-            }));
+        const htmlImages = parseHtmlImages(value);
+        if (htmlImages.length > 0) {
+          for (const info of htmlImages) {
+            runs.push(imageRun({ url: info.url, alt: info.alt, size: info }, context, style, imageBox));
           }
         }
       }
     } else if (node.type === 'image') {
-      const loaded = loadImage(node, context);
-      if (loaded) {
-        runs.push(new ImageRun({
-          type: loaded.image.type,
-          data: loaded.image.data,
-          transformation: imageSize(loaded.image, loaded.target),
-          altText: node.alt ? { name: node.alt } : undefined,
-        }));
-      } else {
-        runs.push(new TextRun({
-          text: node.alt ? `[${node.alt}]` : '[image]',
-          ...runOptions({ ...style, italic: true, color: theme.quote.run.color }),
-        }));
-      }
+      runs.push(imageRun({ url: node.url ?? '', alt: node.alt }, context, style, imageBox));
     } else {
-      runs.push(...inlineRuns(node.children, context, style));
+      runs.push(...inlineRuns(node.children, context, style, imageBox));
     }
   }
   return runs;
@@ -551,23 +660,21 @@ function inlineRuns(
 // 块级渲染
 // ═══════════════════════════════════════════════════════════
 
-function imageParagraph(node: MarkdownNode, context: DocxContext): Paragraph {
+function imageParagraph(node: MarkdownNode, context: DocxContext, explicitTarget?: ImageBox): Paragraph {
   const theme = context.theme;
   const loaded = loadImage(node, context);
   if (!loaded) {
     return new Paragraph({
       ...paragraphOptions(theme.paragraph),
-      children: [new TextRun({
-        text: node.alt ? `[${node.alt}]` : '[image]',
-        ...runOptions({ ...theme.paragraph.run, italic: true, color: theme.quote.run.color }),
-      })],
+      children: [imageFallbackRun(node.alt ?? '', context, theme.paragraph.run)],
     });
   }
   const url = node.url ?? '';
+  const box = pageImageBox(theme);
   const size = imageSize(
     loaded.image,
-    loaded.target,
-    /colamd-html-/.test(url) ? { width: 600, height: 800 } : undefined,
+    explicitTarget ?? loaded.target,
+    /colamd-html-/.test(url) ? { width: box.width, height: Math.min(800, Math.floor(box.height * 1.2)) } : box,
   );
   return new Paragraph({
     ...paragraphOptions(theme.paragraph, { alignment: AlignmentType.CENTER }),
@@ -596,9 +703,11 @@ function tableForNode(node: MarkdownNode, context: DocxContext): Table {
   const rows = node.children ?? [];
   const columnCount = Math.max(1, ...rows.map((row) => row.children?.length ?? 0));
   const columnWidth = Math.floor(theme.contentWidthTwips / columnCount);
+  const pageBox = pageImageBox(theme);
   return new Table({
     width: { size: theme.contentWidthTwips, type: WidthType.DXA },
     columnWidths: Array.from({ length: columnCount }, () => columnWidth),
+    layout: TableLayoutType.FIXED,
     borders,
     rows: rows.map((row, rowIndex) => {
       const isHeader = rowIndex === 0;
@@ -614,6 +723,12 @@ function tableForNode(node: MarkdownNode, context: DocxContext): Table {
           const cellBorders = isHeader && t.headerBorderBottom
             ? { bottom: borderOptions(t.headerBorderBottom) }
             : undefined;
+          const innerTwips = columnWidth - padding.left - padding.right
+            - cellStyle.leftIndentTwips - cellStyle.rightIndentTwips - Math.max(0, cellStyle.firstLineIndentTwips);
+          const cellImageBox: ImageBox = {
+            width: Math.max(24, Math.floor(innerTwips / TWIPS_PER_PX) - 4),
+            height: pageBox.height,
+          };
           return new TableCell({
             width: { size: columnWidth, type: WidthType.DXA },
             shading: fill ? { type: ShadingType.CLEAR, fill, color: 'auto' } : undefined,
@@ -622,7 +737,7 @@ function tableForNode(node: MarkdownNode, context: DocxContext): Table {
             borders: cellBorders,
             children: [new Paragraph({
               ...paragraphOptions(cellStyle),
-              children: inlineRuns(cell.children, context, cellStyle.run),
+              children: inlineRuns(cell.children, context, cellStyle.run, cellImageBox),
             })],
           });
         }),
@@ -635,7 +750,7 @@ function codeParagraph(node: MarkdownNode, context: DocxContext, outer?: DocxPar
   const theme = context.theme;
   const style = outer ? combineCodeQuoteStyle(theme.codeBlock, outer) : theme.codeBlock;
   // 每一行自己一个 run，行间用 `<w:br/>`；空行也要留一个 break，不然空行会被吃掉。
-  const lines = (node.value ?? '').replace(/\n+$/, '').split('\n');
+  const lines = (node.value ?? '').replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
   const children: ParagraphChild[] = lines.map((line, index) => (
     line === ''
       ? new TextRun({ text: '', break: 1, ...runOptions(theme.codeBlock.run) })
@@ -681,15 +796,23 @@ function thematicBreakParagraph(context: DocxContext, outer?: DocxParagraphStyle
   });
 }
 
-function blockquoteNodes(node: MarkdownNode, context: DocxContext): Array<Paragraph | Table> {
+function blockquoteNodes(node: MarkdownNode, context: DocxContext, topFlush = false): Array<Paragraph | Table> {
   const theme = context.theme;
   const quote = theme.quote;
+  const children = node.children ?? [];
   const output: Array<Paragraph | Table> = [];
 
-  for (const child of node.children ?? []) {
+  for (let index = 0; index < children.length; index += 1) {
+    const child = children[index]!;
     if (child.type === 'paragraph') {
+      // 首尾子段沿用引用块外边界间距（对齐 CSS 外边距合并后的视觉效果），内部段落用 blockquote p 段距。
+      const paraStyle: DocxParagraphStyle = {
+        ...theme.quoteParagraph,
+        spaceBeforeTwips: index === 0 ? (topFlush ? 0 : quote.spaceBeforeTwips) : theme.quoteParagraph.spaceBeforeTwips,
+        spaceAfterTwips: index === children.length - 1 ? quote.spaceAfterTwips : theme.quoteParagraph.spaceAfterTwips,
+      };
       output.push(new Paragraph({
-        ...paragraphOptions(quote),
+        ...paragraphOptions(paraStyle),
         children: inlineRuns(child.children, context, quote.run),
       }));
     } else if (child.type === 'heading') {
@@ -805,25 +928,27 @@ function blockNodes(
   const output: Array<Paragraph | Table> = [];
   const listHanging = Math.min(360, Math.max(120, Math.round(theme.listIndentTwips / 2)));
   for (const node of nodes) {
+    const topFlush = listDepth === 0 && output.length === 0;
     if (node.type === 'heading') {
       const level = headingLevel(node.depth);
-      const style = theme.headings[level];
+      const style = topFlush ? { ...theme.headings[level], spaceBeforeTwips: 0 } : theme.headings[level];
       output.push(new Paragraph({
         ...paragraphOptions(style, { heading: headingForDepth(level), keepNext: true, keepLines: true }),
         children: inlineRuns(node.children, context, style.run),
       }));
     } else if (node.type === 'paragraph') {
       const image = node.children?.length === 1 && node.children[0]?.type === 'image' ? node.children[0] : null;
+      const pStyle = topFlush ? { ...theme.paragraph, spaceBeforeTwips: 0 } : theme.paragraph;
       output.push(image
         ? imageParagraph(image, context)
         : new Paragraph({
-            ...paragraphOptions(theme.paragraph),
+            ...paragraphOptions(pStyle),
             children: inlineRuns(node.children, context, theme.paragraph.run),
           }));
     } else if (node.type === 'image') {
       output.push(imageParagraph(node, context));
     } else if (node.type === 'blockquote') {
-      output.push(...blockquoteNodes(node, context));
+      output.push(...blockquoteNodes(node, context, topFlush));
     } else if (node.type === 'code') {
       output.push(codeParagraph(node, context));
     } else if (node.type === 'list') {
@@ -858,11 +983,19 @@ function blockNodes(
     } else if (node.type === 'thematicBreak') {
       output.push(thematicBreakParagraph(context));
     } else if (node.type === 'html') {
-      const style: DocxRunStyle = { ...theme.codeBlock.run, color: theme.quote.run.color };
-      output.push(new Paragraph({
-        ...paragraphOptions(theme.paragraph),
-        children: [new TextRun({ text: node.value ?? '', ...runOptions(style) })],
-      }));
+      const value = node.value ?? '';
+      if (parseHtmlImages(value).length > 0) {
+        output.push(new Paragraph({
+          ...paragraphOptions(theme.paragraph, { alignment: AlignmentType.CENTER }),
+          children: inlineRuns([node], context, theme.paragraph.run),
+        }));
+      } else {
+        const style: DocxRunStyle = { ...theme.codeBlock.run, color: theme.quote.run.color };
+        output.push(new Paragraph({
+          ...paragraphOptions(theme.paragraph),
+          children: [new TextRun({ text: value, ...runOptions(style) })],
+        }));
+      }
     } else if (node.type === 'footnoteDefinition') {
       continue;
     } else {
