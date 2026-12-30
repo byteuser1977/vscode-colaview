@@ -6,12 +6,25 @@ const path = require('path');
 const isWatch = process.argv.includes('--watch');
 const isProd = process.argv.includes('--production');
 
+// css-tree 的 ESM 入口通过 createRequire(import.meta.url) 加载数据文件，
+// 打进 CJS 包后 import.meta 会变成空对象，createRequire(undefined) 在扩展
+// 模块加载阶段直接抛错，导致扩展完全无法激活。这里强制解析到它的 CJS 入口。
+const cssTreeCjsPlugin = {
+    name: 'css-tree-cjs',
+    setup(build) {
+        build.onResolve({ filter: /^css-tree$/ }, () => ({
+            path: require.resolve('css-tree'),
+        }));
+    },
+};
+
 // ── 扩展宿主 (Node.js, CJS) ──
 const extensionOpts = {
     entryPoints: ['src/extension.ts'],
     bundle: true,
     outfile: 'out/extension.js',
     external: ['vscode', 'puppeteer-core'],
+    plugins: [cssTreeCjsPlugin],
     format: 'cjs',
     platform: 'node',
     target: 'node18',

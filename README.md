@@ -19,7 +19,7 @@ Rich Markdown preview & export for VS Code — powered by the [ColaMD](https://g
 
 1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.6.0.vsix`.
 2. **Open a document** — open any `.md` file in VS Code.
-3. **Open the preview** — press `Ctrl+Alt+V` (macOS `Cmd+Alt+V`) or run **“Markdown Preview”** from the Command Palette; `Ctrl+Alt+S` switches to the **slides preview**.
+3. **Open the preview** — press `Ctrl+Alt+V` (macOS `Cmd+Alt+V`) or run **“Markdown: Preview”** from the Command Palette; `Ctrl+Alt+S` switches to the **slides preview**.
 4. **Pick a theme** — right-click inside the preview → **Theme**, grouped into Built-in · Light / Built-in · Dark / Custom; import any `.css` as a custom theme.
 5. **Export / present** — choose an export format from the context menu, or **Present (Fullscreen)** to hand the deck to your system browser (←/→ paging, `F` for fullscreen).
 
@@ -64,7 +64,7 @@ Every thumbnail below is a **real export** of the same document rendered with th
 ## Three-Step Start
 
 1. Open a `.md` file
-2. Press `Ctrl+Alt+V` for the preview (or `Ctrl+Shift+P` → **“Markdown Preview”**)
+2. Press `Ctrl+Alt+V` for the preview (or `Ctrl+Shift+P` → **“Markdown: Preview”**)
 3. Press `Ctrl+Alt+S` for the slides deck; right-click inside the preview to switch themes, export or present
 
 > Language switching: labels follow VS Code's display language (`Configure Display Language`); there is no separate extension setting.
@@ -75,8 +75,8 @@ Every thumbnail below is a **real export** of the same document rendered with th
 
 | Command | Description |
 |---------|-------------|
-| `Show Preview` (`Ctrl+Alt+V`) | Open or focus the preview panel |
-| `Show Slides Preview` (`Ctrl+Alt+S`) | Open the slide preview |
+| `Markdown: Preview` (`Ctrl+Alt+V`) | Open or focus the preview panel |
+| `Markdown: Slides Preview` (`Ctrl+Alt+S`) | Open the slide preview |
 | `ColaView MD: Present: Document Fullscreen` | Present the document fullscreen |
 | `ColaView MD: Present: Slides Fullscreen` | Present the slides fullscreen |
 | `ColaView MD: Export to PDF...` | Export current file as A4 PDF |

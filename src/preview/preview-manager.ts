@@ -154,32 +154,61 @@ export class PreviewManager {
         }
     }
 
-    showPreview(): void {
+    /**
+     * 解析当前要预览的 Markdown 文档：优先活动编辑器，其次当前预览关联的文档。
+     * 预览面板获得焦点时 activeTextEditor 为 undefined，只认活动编辑器会导致
+     * 从命令面板再次触发菜单时无响应。
+     */
+    private async resolveMarkdownDocument(): Promise<vscode.TextDocument | null> {
         const editor = vscode.window.activeTextEditor;
-        if (!editor || editor.document.languageId !== 'markdown') {
+        if (editor && editor.document.languageId === 'markdown') {
+            return editor.document;
+        }
+        if (this.currentUri) {
+            const open = vscode.workspace.textDocuments.find(
+                d => d.uri.toString() === this.currentUri!.toString()
+            );
+            if (open && open.languageId === 'markdown') {
+                return open;
+            }
+            try {
+                const doc = await vscode.workspace.openTextDocument(this.currentUri);
+                if (doc.languageId === 'markdown') {
+                    return doc;
+                }
+            } catch {
+                /* 文档已不可用，落回无目标提示 */
+            }
+        }
+        return null;
+    }
+
+    async showPreview(): Promise<void> {
+        const document = await this.resolveMarkdownDocument();
+        if (!document) {
             vscode.window.showWarningMessage('No Markdown file is open');
             return;
         }
 
-        this.currentUri = editor.document.uri;
+        this.currentUri = document.uri;
         this.mode = 'document';
 
         if (this.panel) {
-            this.panel.title = `Preview: ${path.basename(editor.document.fileName)}`;
+            this.panel.title = `Preview: ${path.basename(document.fileName)}`;
             this.panel.reveal(vscode.ViewColumn.Two);
             this.pushMode();
-            void this.updatePreview(editor.document);
+            void this.updatePreview(document);
         } else {
             this.panel = vscode.window.createWebviewPanel(
                 'colaview',
-                `Preview: ${path.basename(editor.document.fileName)}`,
+                `Preview: ${path.basename(document.fileName)}`,
                 vscode.ViewColumn.Two,
                 {
                     enableScripts: true,
                     localResourceRoots: [
                         vscode.Uri.joinPath(this.context.extensionUri, 'out', 'preview', 'webview'),
                         vscode.Uri.joinPath(this.context.extensionUri, 'src', 'preview', 'webview'),
-                        vscode.Uri.file(path.dirname(editor.document.fileName)),
+                        vscode.Uri.file(path.dirname(document.fileName)),
                     ],
                     retainContextWhenHidden: true,
                 }
@@ -299,7 +328,7 @@ export class PreviewManager {
                 }
             }, null, this.panelDisposables);
 
-            this.pendingDocument = editor.document;
+            this.pendingDocument = document;
 
             // 文档变更防抖监听与面板同生命周期：关闭面板即释放，避免随开关注册数线性增长。
             vscode.workspace.onDidChangeTextDocument(e => {
@@ -383,20 +412,20 @@ export class PreviewManager {
     }
 
     /** 切到幻灯片模式（同一面板内切换，保留当前文档与主题）。 */
-    showSlides(): void {
-        const editor = vscode.window.activeTextEditor;
-        if (!editor || editor.document.languageId !== 'markdown') {
+    async showSlides(): Promise<void> {
+        const document = await this.resolveMarkdownDocument();
+        if (!document) {
             vscode.window.showWarningMessage('No Markdown file is open');
             return;
         }
         if (!this.panel) {
-            this.showPreview();
+            await this.showPreview();
         }
         if (!this.panel) return;
 
         this.mode = 'slides';
-        this.currentUri = editor.document.uri;
-        this.panel.title = `Slides: ${path.basename(editor.document.fileName)}`;
+        this.currentUri = document.uri;
+        this.panel.title = `Slides: ${path.basename(document.fileName)}`;
         this.panel.reveal(vscode.ViewColumn.Two);
         this.pushMode();
         void this.pushSlides(true);
