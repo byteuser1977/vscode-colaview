@@ -17,7 +17,7 @@ Rich Markdown preview & export for VS Code — powered by the [ColaMD](https://g
 
 ## Install & First Use
 
-1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.6.0.vsix`.
+1. **Install** — search **ColaView MD** (ID `bytechain.vscode-colaview`) in the VS Code Marketplace, or [install from the Marketplace page](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview); a `.vsix` can be installed with `code --install-extension vscode-colaview-0.6.1.vsix`.
 2. **Open a document** — open any `.md` file in VS Code.
 3. **Open the preview** — press `Ctrl+Alt+V` (macOS `Cmd+Alt+V`) or run **“Markdown: Preview”** from the Command Palette; `Ctrl+Alt+S` switches to the **slides preview**.
 4. **Pick a theme** — right-click inside the preview → **Theme**, grouped into Built-in · Light / Built-in · Dark / Custom; import any `.css` as a custom theme.
@@ -50,7 +50,7 @@ Every thumbnail below is a **real export** of the same document rendered with th
 - **Mermaid Diagrams** — 17+ chart types: flowcharts, sequence, class, state, ER, Gantt, mind maps, etc.
 - **PDF Export** — Puppeteer headless Chrome renders A4 PDF with full theme styling (slides: one 1920×1080 page each)
 - **HTML Export** — Standalone `.html` with embedded CSS and fonts, zero-dependency sharing (slides: `.slides.html` with paging and fullscreen)
-- **Word Export** — High-fidelity `.docx` with headings, lists, tables, images, code blocks, footnotes, and rasterized KaTeX/Mermaid
+- **Word Export** — High-fidelity `.docx` with headings, lists, tables, images, code blocks, footnotes, and rasterized KaTeX/Mermaid; unified Latin/CJK font-slot mapping with local font checks across Windows/macOS/Linux, consistent inline/code-block fonts, and dedicated symbol, color-emoji and Chinese-punctuation font handling
 - **PPTX Export** — Native PowerPoint (16:9), one slide per page, zero-dependency OOXML
 - **Theme-Faithful Export** — PDF/HTML/Word exports inherit the current preview theme's fonts, accent colors, table styling and blockquote padding
 - **DSH-Aligned Rendering** — fonts, 820px content column, line-height/letter-spacing and heading metrics follow the ColaMD 2.8 contract and the DSH plugin's BASE_CSS; themes mirror JetBrains Mono / Fira Code webfonts and keep their own font identity (Elegant serif, Writer mono…)
@@ -228,6 +228,9 @@ src/
 │   ├── pdf-exporter.ts       # Puppeteer PDF generation (A4, print background)
 │   ├── html-exporter.ts      # Standalone HTML export (embedded CSS)
 │   ├── docx-exporter.ts      # Word (.docx) export via docx + remark-parse/remark-gfm
+│   ├── docx-theme.ts         # Theme CSS cascade → Word paragraph/run/table styles (uses docx-fonts)
+│   ├── docx-fonts.ts         # Unified font mapping, cross-platform local font index & fallback, symbol/emoji splitting
+│   ├── docx-document.ts      # WordprocessingML generation (style slots, numbering, special-character runs)
 │   ├── render-export-images.ts # KaTeX/Mermaid → PNG (headless Chrome) for Word export
 │   └── theme-style.ts        # Theme CSS → semantic HTML style converter for exports
 ├── themes/
@@ -270,7 +273,7 @@ The project uses **esbuild** for bundling — the extension side (`out/extension
 
 ## Version & Release Notes
 
-- Current: **v0.6.0** — Word export now matches PDF styling across page layout, typography, colors, borders, tables, lists and headings; PDF export adopts the same A4 margins (15 mm top/bottom, 20 mm left/right); Year-end 2026 is removed from the built-in theme menu while its resources remain bundled
+- Current: **v0.6.1** — Unified Word export font pipeline (aligned with ColaMD-extend's four-slot model): clear CSS inheritance and locally-installed font priority, consistent inline/code-block fonts, cross-platform Windows/macOS/Linux defaults and CJK fallbacks, and improved font handling for checkboxes, list bullets, emoji and Chinese punctuation
 - Full changelog: [CHANGELOG.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/CHANGELOG.md)
 - Release highlights: [RELEASE_NOTES.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/RELEASE_NOTES.md)
 

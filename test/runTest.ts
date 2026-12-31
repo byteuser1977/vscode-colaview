@@ -15,6 +15,7 @@ export function run(): Promise<void> {
         mocha.addFile(path.resolve(testsRoot, 'suite', 'theme-manager.test.js'));
         mocha.addFile(path.resolve(testsRoot, 'suite', 'html-exporter.test.js'));
         mocha.addFile(path.resolve(testsRoot, 'suite', 'docx-exporter.test.js'));
+        mocha.addFile(path.resolve(testsRoot, 'suite', 'docx-fonts.test.js'));
 
         try {
             mocha.run(failures => {

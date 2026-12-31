@@ -17,7 +17,7 @@ VS Code 富文本 Markdown 预览与导出扩展 — 基于 [ColaMD](https://git
 
 ## 安装与首次使用
 
-1. **安装扩展** — 在 VS Code 扩展市场搜索 **ColaView MD**（ID `bytechain.vscode-colaview`），或[从市场页安装](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview)；也可下载 `.vsix` 后执行 `code --install-extension vscode-colaview-0.6.0.vsix`。
+1. **安装扩展** — 在 VS Code 扩展市场搜索 **ColaView MD**（ID `bytechain.vscode-colaview`），或[从市场页安装](https://marketplace.visualstudio.com/items?itemName=bytechain.vscode-colaview)；也可下载 `.vsix` 后执行 `code --install-extension vscode-colaview-0.6.1.vsix`。
 2. **打开文档** — 在 VS Code 中打开任意 `.md` 文件。
 3. **打开预览** — 按 `Ctrl+Alt+V`（macOS `Cmd+Alt+V`），或命令面板运行 **「markdown：预览」**；按 `Ctrl+Alt+S` 切换到 **幻灯片预览**（菜单项 **「markdown: 幻灯片预览」**）。
 4. **换主题** — 预览面板内右键 → **主题**，按「内置 · 亮色 / 内置 · 暗色 / 自定义」分组选择；也可导入 `.css` 自定义主题。
@@ -50,7 +50,7 @@ VS Code 富文本 Markdown 预览与导出扩展 — 基于 [ColaMD](https://git
 - **Mermaid 图表** — 17+ 种图表：流程图、时序图、类图、状态图、ER 图、甘特图、思维导图等
 - **PDF 导出** — Puppeteer 无头 Chrome 生成 A4 PDF，完整保留主题样式（幻灯片为每页 1920×1080）
 - **HTML 导出** — 独立 `.html` 文件，内嵌 CSS 和字体，零依赖分享（幻灯片另存为 `.slides.html`，自带翻页与全屏）
-- **Word 导出** — 高保真 `.docx`，支持标题、列表、表格、图片、代码块、脚注，及 KaTeX/Mermaid 转图
+- **Word 导出** — 高保真 `.docx`，支持标题、列表、表格、图片、代码块、脚注，及 KaTeX/Mermaid 转图；统一西文/中文双槽位映射与本机已安装字体过滤（Windows/macOS/Linux），代码字体行内与块级一致，中文标点、emoji 与任务勾选框使用对应符号/彩色字体渲染
 - **PPTX 导出** — 原生 PowerPoint（16:9），逐页幻灯片，零依赖 OOXML
 - **导出保留主题样式** — PDF/HTML/Word 导出继承当前预览主题的字体、强调色、表格样式和引用块内边距
 - **对齐 DSH 插件渲染** — 字体、820px 内容列宽、行高/字距、标题度量遵循 ColaMD 2.8 契约与 DSH 插件的 BASE_CSS；主题镜像 JetBrains Mono / Fira Code webfont，并保留各自字体个性（Elegant 衬线、Writer 等宽…）
@@ -228,6 +228,9 @@ src/
 │   ├── pdf-exporter.ts       # Puppeteer PDF 生成（A4、保留背景）
 │   ├── html-exporter.ts      # 独立 HTML 导出（内嵌 CSS）
 │   ├── docx-exporter.ts      # Word (.docx) 导出（docx + remark-parse/remark-gfm）
+│   ├── docx-theme.ts         # 主题 CSS 层叠 → Word 段落/run/表格样式（调用 docx-fonts）
+│   ├── docx-fonts.ts         # 统一字体映射、跨平台已安装字体索引与回退、符号/emoji 分段
+│   ├── docx-document.ts      # WordprocessingML 生成（样式槽位、编号、特殊字符 run）
 │   ├── render-export-images.ts # KaTeX/Mermaid → PNG（无头 Chrome）用于 Word 导出
 │   └── theme-style.ts        # 主题 CSS → 语义化 HTML 样式转换器（供导出使用）
 ├── themes/
@@ -270,7 +273,7 @@ npm run package
 
 ## 版本与更新记录
 
-- 当前版本：**v0.6.0** — Word 导出在页面布局、字体排版、配色、边框、表格、列表与标题层级上与 PDF 导出保持一致；PDF 导出统一为 A4 上下 15 mm、左右 20 mm 页边距；「Year-end 2026」从内置主题菜单移除，相关资源文件仍保留
+- 当前版本：**v0.6.1** — 统一 Word 导出字体处理（对齐 ColaMD-extend 四槽位模型）：明确 CSS 继承与本机已安装字体优先的回退顺序，统一行内代码与代码块字体，补齐 Windows/macOS/Linux 跨平台默认字体与 CJK 回退，并优化任务勾选框、列表符号、emoji 与中文标点字体适配
 - 完整变更：[CHANGELOG.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/CHANGELOG.md)
 - 版本亮点：[RELEASE_NOTES.md](https://github.com/byteuser1977/vscode-colaview/blob/develop/RELEASE_NOTES.md)
 

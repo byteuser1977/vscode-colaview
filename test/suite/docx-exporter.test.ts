@@ -114,14 +114,14 @@ suite('DOCX exporter theme parity', () => {
 
         assert.strictEqual(theme.codeBlock.background, '2C2C2C');
         assert.strictEqual(theme.codeBlock.run.color, 'E0DCD7');
-        if (process.platform !== 'win32') {
-            assert.strictEqual(theme.codeBlock.run.font.ascii, 'JetBrains Mono');
-        } else {
-            assert.ok(theme.codeBlock.run.font.ascii, 'code ascii font');
-            // 中文代码字符不能落到不含汉字字形的纯拉丁字体槽上
+        assert.ok(theme.codeBlock.run.font.ascii, 'code ascii font');
+        // 代码字体优先取本机已安装字族（JetBrains Mono 未安装时回退平台等宽字体如 Menlo/Consolas），
+        // 且中文代码字符不能落到不含汉字字形的纯拉丁字体槽上
+        if (theme.codeBlock.run.font.ascii !== theme.codeBlock.run.font.eastAsia) {
             assert.notStrictEqual(theme.codeBlock.run.font.eastAsia, theme.codeBlock.run.font.ascii);
-            assert.notStrictEqual(theme.inline.code.font.eastAsia, theme.inline.code.font.ascii);
         }
+        assert.strictEqual(theme.codeBlock.run.font.eastAsia, theme.inline.code.font.eastAsia);
+        assert.notStrictEqual(theme.inline.code.font.eastAsia, theme.inline.code.font.ascii);
         assert.strictEqual(theme.codeBlock.lineHeight, 1.6);
 
         assert.strictEqual(theme.table.headerFill, 'EAE6E1');

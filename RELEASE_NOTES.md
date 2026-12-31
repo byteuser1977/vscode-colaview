@@ -1,5 +1,14 @@
 # Release Notes
 
+## v0.6.1 (2026-12-31)
+
+### 🔤 Unified & Cross-Platform Word Fonts
+
+- **One font module, four Word font slots** — Word export now resolves every font through a single shared module (`src/export/docx-fonts.ts`, aligned with ColaMD-extend's `FontSlots` model) writing explicit `ascii`, `hAnsi`, `eastAsia` and `cs` slots for body text, headings, tables, quotes, lists, code and footnotes.
+- **Predictable fallback priority** — `inherit`/`unset` truly inherit the parent font; CSS font stacks are matched against locally installed fonts in original stack order before generic-keyword and platform defaults; CSS `font:` shorthand declarations are parsed instead of being ignored.
+- **Consistent cross-platform output** — Windows, macOS and Linux all check locally installed fonts (so browser webfonts missing from the OS are no longer handed blindly to Word), with platform-native defaults (`Segoe UI` + `Microsoft YaHei`, `Helvetica Neue` + `PingFang SC`, `Noto Sans` + `Noto Sans CJK SC`) and monospace CJK fallbacks that never point `eastAsia` at a Latin-only font.
+- **Cleaner symbols, emoji and Chinese punctuation** — task checkboxes use symbol fonts, bullet numbering no longer hardcodes `eastAsia="Arial"`, emoji use color emoji fonts, and Chinese curly quotes/dashes stay in the Chinese font slot.
+
 ## v0.6.0 (2026-12-31)
 
 ### 📄 Word Export Matches PDF & Unified A4 Layout

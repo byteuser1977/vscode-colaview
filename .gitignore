@@ -6,6 +6,8 @@ out/
 out-test/
 dist/
 .themes/
+.vscode/
+
 
 # VS Code Extension Packaging
 .vscode-test/

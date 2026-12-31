@@ -52,6 +52,13 @@ import {
   type DocxRunStyle,
   type DocxTheme,
 } from './docx-theme';
+import {
+  bulletDocxFontSlots,
+  platformEmojiFont,
+  symbolDocxFontSlots,
+  toDocxFontSlots,
+  segmentTextByScript,
+} from './docx-fonts';
 
 interface MarkdownNode {
   type: string;
@@ -134,7 +141,26 @@ function normalizeImageSizes(raw: unknown): Record<string, { width: number; heig
 // ═══════════════════════════════════════════════════════════
 
 function docxFont(font: DocxFont): { ascii: string; hAnsi: string; eastAsia: string; cs: string } {
-  return { ascii: font.ascii, hAnsi: font.ascii, eastAsia: font.eastAsia, cs: font.ascii };
+  return toDocxFontSlots(font);
+}
+
+/**
+ * 按字符类别拆分同一字样式文本：
+ * - 普通中英文沿用 style.font 的 ascii/eastAsia 槽位，中文段额外带 hint="eastAsia"，
+ *   让紧贴中文的弯引号/破折号也使用中文字体而非西文窄引号；
+ * - emoji 段统一使用平台彩色 emoji 字体四槽位，避免在衬线/等宽字体下变成缺字方框。
+ * 纯英文文本经 segmentTextByScript 快路径返回单段，不额外增加 run 数量。
+ */
+function styledTextRuns(text: string, style: DocxRunStyle, extra: { noProof?: boolean } = {}): TextRun[] {
+  const segments = segmentTextByScript(text);
+  if (segments.length === 0) return [new TextRun({ text, ...runOptions(style), ...extra })];
+  const emojiName = platformEmojiFont();
+  return segments.map((segment) => {
+    const font = segment.kind === 'emoji'
+      ? { ascii: emojiName, hAnsi: emojiName, eastAsia: emojiName, cs: emojiName }
+      : toDocxFontSlots(style.font, segment.kind === 'cjk' ? 'eastAsia' : undefined);
+    return new TextRun({ text: segment.text, ...runOptions(style), font, ...extra });
+  });
 }
 
 function runOptions(run: DocxRunStyle): IRunStylePropertiesOptions {
@@ -518,7 +544,7 @@ async function remoteImagesFor(tree: MarkdownNode): Promise<Record<string, strin
 function markedTextRuns(text: string, theme: DocxTheme, style: DocxRunStyle): ParagraphChild[] {
   const mark = theme.inline.mark;
   if (!text.includes('==') || (!mark.fill && !mark.color)) {
-    return [new TextRun({ text, ...runOptions(style) })];
+    return styledTextRuns(text, style);
   }
   const markedStyle: DocxRunStyle = {
     ...style,
@@ -530,12 +556,12 @@ function markedTextRuns(text: string, theme: DocxTheme, style: DocxRunStyle): Pa
   let cursor = 0;
   for (const match of text.matchAll(pattern)) {
     const index = match.index ?? 0;
-    if (index > cursor) runs.push(new TextRun({ text: text.slice(cursor, index), ...runOptions(style) }));
-    runs.push(new TextRun({ text: match[1] ?? '', ...runOptions(markedStyle) }));
+    if (index > cursor) runs.push(...styledTextRuns(text.slice(cursor, index), style));
+    runs.push(...styledTextRuns(match[1] ?? '', markedStyle));
     cursor = index + match[0].length;
   }
-  if (cursor === 0) return [new TextRun({ text, ...runOptions(style) })];
-  if (cursor < text.length) runs.push(new TextRun({ text: text.slice(cursor), ...runOptions(style) }));
+  if (cursor === 0) return styledTextRuns(text, style);
+  if (cursor < text.length) runs.push(...styledTextRuns(text.slice(cursor), style));
   return runs;
 }
 
@@ -598,7 +624,7 @@ function inlineRuns(
         color: code.color ?? style.color,
         shading: code.fill ?? style.shading,
       };
-      runs.push(new TextRun({ text: node.value ?? '', ...runOptions(codeStyle), noProof: true }));
+      runs.push(...styledTextRuns(node.value ?? '', codeStyle, { noProof: true }));
     } else if (node.type === 'strong') {
       const strong = theme.inline.strong;
       runs.push(...inlineRuns(node.children, context, {
@@ -751,16 +777,12 @@ function codeParagraph(node: MarkdownNode, context: DocxContext, outer?: DocxPar
   const style = outer ? combineCodeQuoteStyle(theme.codeBlock, outer) : theme.codeBlock;
   // 每一行自己一个 run，行间用 `<w:br/>`；空行也要留一个 break，不然空行会被吃掉。
   const lines = (node.value ?? '').replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
-  const children: ParagraphChild[] = lines.map((line, index) => (
-    line === ''
-      ? new TextRun({ text: '', break: 1, ...runOptions(theme.codeBlock.run) })
-      : new TextRun({
-          text: line,
-          break: index > 0 ? 1 : undefined,
-          ...runOptions(theme.codeBlock.run),
-          noProof: true, // 变量名不再带拼写红波浪线
-        })
-  ));
+  const children: ParagraphChild[] = [];
+  for (const [index, line] of lines.entries()) {
+    // 换行独立成 break run，避免一行拆成多个字体段时把 break 复制到段中
+    if (index > 0) children.push(new TextRun({ break: 1, ...runOptions(theme.codeBlock.run) }));
+    children.push(...styledTextRuns(line, theme.codeBlock.run, { noProof: true }));
+  }
   return new Paragraph({
     ...paragraphOptions(style, { alignment: AlignmentType.LEFT }),
     children,
@@ -836,7 +858,7 @@ function blockquoteNodes(node: MarkdownNode, context: DocxContext, topFlush = fa
             indent: { left: style.leftIndentTwips, hanging: 240 },
           }),
           children: [
-            new TextRun({ text: prefix, ...runOptions(quote.run) }),
+            new TextRun({ text: prefix, ...runOptions(quote.run), font: bulletDocxFontSlots(quote.run.font.eastAsia) }),
             ...inlineRuns(first?.children, context, quote.run),
           ],
         }));
@@ -869,13 +891,15 @@ function prepareLists(nodes: MarkdownNode[] | undefined, state: { next: number; 
 function bulletLevels(theme: DocxTheme) {
   const marks = ['•', '○', '■'];
   const markerColor = theme.listMarkerColor;
+  // 列表符号使用平台几何图形字族四槽位（eastAsia 跟随主题列表 CJK 字体），替代原先写死的 Arial 字符串槽
+  const markerFont = bulletDocxFontSlots(theme.listItem.run.font.eastAsia);
   return Array.from({ length: 9 }, (_, level) => ({
     level,
     format: LevelFormat.BULLET,
     text: marks[level % marks.length],
     alignment: AlignmentType.LEFT,
     style: {
-      run: { font: 'Arial', ...(markerColor ? { color: markerColor } : {}) },
+      run: { font: markerFont, ...(markerColor ? { color: markerColor } : {}) },
       paragraph: { indent: { left: 720 + level * 360, hanging: 360 } },
     },
   }));
@@ -883,6 +907,7 @@ function bulletLevels(theme: DocxTheme) {
 
 function decimalLevels(theme: DocxTheme, start: number) {
   const markerColor = theme.listMarkerColor;
+  const markerFont = bulletDocxFontSlots(theme.listItem.run.font.eastAsia);
   return Array.from({ length: 9 }, (_, level) => ({
     level,
     format: LevelFormat.DECIMAL,
@@ -890,7 +915,7 @@ function decimalLevels(theme: DocxTheme, start: number) {
     alignment: AlignmentType.LEFT,
     ...(level === 0 ? { start } : {}),
     style: {
-      run: { font: 'Arial', ...(markerColor ? { color: markerColor } : {}) },
+      run: { font: markerFont, ...(markerColor ? { color: markerColor } : {}) },
       paragraph: { indent: { left: 720 + level * 360, hanging: 360 } },
     },
   }));
@@ -961,7 +986,8 @@ function blockNodes(
           output.push(new Paragraph({
             ...paragraphOptions(style, { indent: { left } }),
             children: [
-              new TextRun({ text: item.checked ? '☑ ' : '☐ ', ...runOptions(style.run) }),
+              // ☐/☑ 在部分正文衬线字体中缺字形，显式使用平台符号字体槽位保证可显示
+              new TextRun({ text: item.checked ? '☑ ' : '☐ ', ...runOptions(style.run), font: symbolDocxFontSlots() }),
               ...inlineRuns(first?.children, context, style.run),
             ],
           }));

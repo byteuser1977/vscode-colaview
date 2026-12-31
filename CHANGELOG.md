@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.6.1] - 2026-12-31
+
+### Changed
+- **Unified Word font pipeline (aligned with ColaMD-extend)** — all `.docx` font resolution now lives in `src/export/docx-fonts.ts` with a shared four-slot model (`w:ascii` / `w:hAnsi` / `w:eastAsia` / `w:cs`) and explicit priority: CSS inheritance (`inherit` / `unset` keep the parent font instead of resetting to Calibri) → first locally installed family in CSS stack order → generic-category platform font → platform default.
+- **Code font consistency** — inline code and code blocks now share the same mono font resolution (CSS `code` rule precedence respected over inherited `pre` font, with `pre code` explicit overrides still honored), falling back to platform monospace fonts rather than the body proportional font.
+
+### Fixed
+- **Cross-platform font fallback** — macOS and Linux now filter theme font stacks by locally installed fonts (macOS system family list + font directories, Linux `fc-list` + font directories) just like Windows registry lookup, so uninstalled webfonts such as LXGW WenKai or JetBrains Mono are no longer written raw into `.docx` for Word to substitute arbitrarily. Latin-only code fonts never occupy `eastAsia`, and bare `fangsong` maps to `FangSong` while CSS `font:` shorthand is parsed for `font-family` / `font-size` / `font-style` / `font-weight` / `line-height`.
+- **Special characters and symbols** — task list checkboxes (`☑` / `☐`) use platform symbol fonts; list bullets no longer hardcode `w:eastAsia="Arial"`; emoji clusters render in platform color emoji fonts; Chinese curly quotes and dashes carry `w:hint="eastAsia"` so they use the Chinese font slot.
+
 ## [0.6.0] - 2026-12-31
 
 ### Added
