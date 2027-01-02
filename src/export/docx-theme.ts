@@ -11,6 +11,7 @@
 import { parse, generate } from "css-tree";
 import {
   getInstalledFontIndex,
+  localFontFaceAlias,
   parseDocxFontStack,
   platformDefaultFont,
   platformMonoFont,
@@ -107,6 +108,8 @@ export interface DocxInlineTheme {
 export interface DocxTheme {
   /** 页面底色（非纯白时才写 w:background）。 */
   pageBackground?: string;
+  /** 解析主题时使用的目标平台（供符号/emoji 字体与 fontTable 使用）。 */
+  platform?: string;
   /** 正文字体。 */
   font: DocxFont;
   /** 正文字号，半磅。 */
@@ -945,6 +948,8 @@ function applyProperty(bag: Record<string, string>, prop: string, value: string)
 
 export function resolveDocxTheme(themeCss: string, fontOptions?: FontResolveOptions): DocxTheme {
   const tokens: Record<string, string> = {};
+  // Word 不读 @font-face：把纯 local() 的别名收集起来，解析 font-family 时展开成真实 OS 字体名。
+  const localAliases = new Map<string, string[]>();
   const hitsByKey = new Map<string, RuleHit[]>();
   let order = 0;
 
@@ -986,7 +991,21 @@ export function resolveDocxTheme(themeCss: string, fontOptions?: FontResolveOpti
         }
         if (node.type === "Atrule") {
           const name = String(node.name).toLowerCase();
-          if (name === "media") {
+          if (name === "font-face") {
+            let fontFamily: string | undefined;
+            let src: string | undefined;
+            for (const child of childArray(node.block?.children)) {
+              if (child.type !== "Declaration") continue;
+              const prop = String(child.property).toLowerCase();
+              if (prop === "font-family") fontFamily = generate(child.value).trim();
+              else if (prop === "src") src = generate(child.value).trim();
+            }
+            const alias = localFontFaceAlias(fontFamily, src);
+            if (alias !== undefined) {
+              const [key, locals] = alias;
+              localAliases.set(key, [...(localAliases.get(key) ?? []), ...locals]);
+            }
+          } else if (name === "media") {
             const params = node.prelude ? generate(node.prelude) : "";
             if (/\bprint\b/i.test(params)) visit(childArray(node.block?.children));
           } else if (name === "supports" || name === "layer" || name === "container") {
@@ -1042,7 +1061,7 @@ export function resolveDocxTheme(themeCss: string, fontOptions?: FontResolveOpti
     ? (fontOptions.fonts ?? null)
     : getInstalledFontIndex(platform);
   const resolveFont = (value: string | undefined, fallback: DocxFont): DocxFont =>
-    parseDocxFontStack(value, fallback, { platform, fonts: fontIndex });
+    parseDocxFontStack(value, fallback, { platform, fonts: fontIndex, aliases: localAliases });
   const defaultFont = platformDefaultFont(platform);
   const bodyFont = resolveFont(bodyBag["font-family"], defaultFont);
   const baseFont = resolveFont(docBag["font-family"], bodyFont);
@@ -1270,6 +1289,7 @@ export function resolveDocxTheme(themeCss: string, fontOptions?: FontResolveOpti
 
   return {
     pageBackground: pageBg === "FFFFFF" ? undefined : pageBg,
+    platform,
     font: baseFont,
     fontSize: Math.max(12, Math.round(baseFontPx * 1.5)),
     // A4 页边距：上下 15mm（850 twips），左右 20mm（1134 twips）；
@@ -1312,10 +1332,15 @@ export function resolveDocxTheme(themeCss: string, fontOptions?: FontResolveOpti
   };
 }
 
-let cachedDefault: DocxTheme | undefined;
+const cachedDefaults = new Map<string, DocxTheme>();
 
-/** 未提供主题 CSS 时的默认样式。 */
-export function defaultDocxTheme(): DocxTheme {
-  if (cachedDefault === undefined) cachedDefault = resolveDocxTheme("");
-  return cachedDefault;
+/** 未提供主题 CSS 时的默认样式（按目标平台缓存，避免跨平台模拟时互相污染）。 */
+export function defaultDocxTheme(platform?: string): DocxTheme {
+  const key = platform ?? process.platform;
+  let cached = cachedDefaults.get(key);
+  if (cached === undefined) {
+    cached = resolveDocxTheme("", { platform: key });
+    cachedDefaults.set(key, cached);
+  }
+  return cached;
 }

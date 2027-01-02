@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url';
 // 这三个必须在 package.json 里**直接声明**（而非仅作 colamd 的传递依赖）：
 // 曾经靠 npm 依赖提升侥幸能 load，一旦上游依赖树变动，Word 导出就会在运行时
 // 「模块找不到」。参照 colamd-extend 的注释。
+import JSZip from 'jszip';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
@@ -54,6 +55,7 @@ import {
 } from './docx-theme';
 import {
   bulletDocxFontSlots,
+  crossPlatformFontAltName,
   platformEmojiFont,
   symbolDocxFontSlots,
   toDocxFontSlots,
@@ -86,10 +88,13 @@ export interface DocxExportInput {
   imageSizes?: unknown;
   /** 解析后的主题样式；缺省时使用内置默认样式。 */
   theme?: DocxTheme;
+  /** 目标操作系统平台（默认取主题或当前进程平台；用于符号/emoji 字体与跨平台字体表）。 */
+  platform?: string;
 }
 
 interface DocxContext {
   theme: DocxTheme;
+  platform: string;
   footnoteIds: Map<string, number>;
   sourcePath: string | null;
   images?: Record<string, string>;
@@ -151,10 +156,15 @@ function docxFont(font: DocxFont): { ascii: string; hAnsi: string; eastAsia: str
  * - emoji 段统一使用平台彩色 emoji 字体四槽位，避免在衬线/等宽字体下变成缺字方框。
  * 纯英文文本经 segmentTextByScript 快路径返回单段，不额外增加 run 数量。
  */
-function styledTextRuns(text: string, style: DocxRunStyle, extra: { noProof?: boolean } = {}): TextRun[] {
+function styledTextRuns(
+  text: string,
+  style: DocxRunStyle,
+  extra: { noProof?: boolean } = {},
+  platform?: string,
+): TextRun[] {
   const segments = segmentTextByScript(text);
   if (segments.length === 0) return [new TextRun({ text, ...runOptions(style), ...extra })];
-  const emojiName = platformEmojiFont();
+  const emojiName = platformEmojiFont(platform);
   return segments.map((segment) => {
     const font = segment.kind === 'emoji'
       ? { ascii: emojiName, hAnsi: emojiName, eastAsia: emojiName, cs: emojiName }
@@ -544,7 +554,7 @@ async function remoteImagesFor(tree: MarkdownNode): Promise<Record<string, strin
 function markedTextRuns(text: string, theme: DocxTheme, style: DocxRunStyle): ParagraphChild[] {
   const mark = theme.inline.mark;
   if (!text.includes('==') || (!mark.fill && !mark.color)) {
-    return styledTextRuns(text, style);
+    return styledTextRuns(text, style, {}, theme.platform);
   }
   const markedStyle: DocxRunStyle = {
     ...style,
@@ -556,12 +566,12 @@ function markedTextRuns(text: string, theme: DocxTheme, style: DocxRunStyle): Pa
   let cursor = 0;
   for (const match of text.matchAll(pattern)) {
     const index = match.index ?? 0;
-    if (index > cursor) runs.push(...styledTextRuns(text.slice(cursor, index), style));
-    runs.push(...styledTextRuns(match[1] ?? '', markedStyle));
+    if (index > cursor) runs.push(...styledTextRuns(text.slice(cursor, index), style, {}, theme.platform));
+    runs.push(...styledTextRuns(match[1] ?? '', markedStyle, {}, theme.platform));
     cursor = index + match[0].length;
   }
-  if (cursor === 0) return styledTextRuns(text, style);
-  if (cursor < text.length) runs.push(...styledTextRuns(text.slice(cursor), style));
+  if (cursor === 0) return styledTextRuns(text, style, {}, theme.platform);
+  if (cursor < text.length) runs.push(...styledTextRuns(text.slice(cursor), style, {}, theme.platform));
   return runs;
 }
 
@@ -624,7 +634,7 @@ function inlineRuns(
         color: code.color ?? style.color,
         shading: code.fill ?? style.shading,
       };
-      runs.push(...styledTextRuns(node.value ?? '', codeStyle, { noProof: true }));
+      runs.push(...styledTextRuns(node.value ?? '', codeStyle, { noProof: true }, context.platform));
     } else if (node.type === 'strong') {
       const strong = theme.inline.strong;
       runs.push(...inlineRuns(node.children, context, {
@@ -781,7 +791,7 @@ function codeParagraph(node: MarkdownNode, context: DocxContext, outer?: DocxPar
   for (const [index, line] of lines.entries()) {
     // 换行独立成 break run，避免一行拆成多个字体段时把 break 复制到段中
     if (index > 0) children.push(new TextRun({ break: 1, ...runOptions(theme.codeBlock.run) }));
-    children.push(...styledTextRuns(line, theme.codeBlock.run, { noProof: true }));
+    children.push(...styledTextRuns(line, theme.codeBlock.run, { noProof: true }, context.platform));
   }
   return new Paragraph({
     ...paragraphOptions(style, { alignment: AlignmentType.LEFT }),
@@ -858,7 +868,7 @@ function blockquoteNodes(node: MarkdownNode, context: DocxContext, topFlush = fa
             indent: { left: style.leftIndentTwips, hanging: 240 },
           }),
           children: [
-            new TextRun({ text: prefix, ...runOptions(quote.run), font: bulletDocxFontSlots(quote.run.font.eastAsia) }),
+            new TextRun({ text: prefix, ...runOptions(quote.run), font: bulletDocxFontSlots(quote.run.font.eastAsia, context.platform) }),
             ...inlineRuns(first?.children, context, quote.run),
           ],
         }));
@@ -888,11 +898,11 @@ function prepareLists(nodes: MarkdownNode[] | undefined, state: { next: number; 
   }
 }
 
-function bulletLevels(theme: DocxTheme) {
+function bulletLevels(theme: DocxTheme, platform: string) {
   const marks = ['•', '○', '■'];
   const markerColor = theme.listMarkerColor;
   // 列表符号使用平台几何图形字族四槽位（eastAsia 跟随主题列表 CJK 字体），替代原先写死的 Arial 字符串槽
-  const markerFont = bulletDocxFontSlots(theme.listItem.run.font.eastAsia);
+  const markerFont = bulletDocxFontSlots(theme.listItem.run.font.eastAsia, platform);
   return Array.from({ length: 9 }, (_, level) => ({
     level,
     format: LevelFormat.BULLET,
@@ -905,9 +915,9 @@ function bulletLevels(theme: DocxTheme) {
   }));
 }
 
-function decimalLevels(theme: DocxTheme, start: number) {
+function decimalLevels(theme: DocxTheme, start: number, platform: string) {
   const markerColor = theme.listMarkerColor;
-  const markerFont = bulletDocxFontSlots(theme.listItem.run.font.eastAsia);
+  const markerFont = bulletDocxFontSlots(theme.listItem.run.font.eastAsia, platform);
   return Array.from({ length: 9 }, (_, level) => ({
     level,
     format: LevelFormat.DECIMAL,
@@ -921,13 +931,13 @@ function decimalLevels(theme: DocxTheme, start: number) {
   }));
 }
 
-function numberingConfig(theme: DocxTheme, starts: Set<number>) {
+function numberingConfig(theme: DocxTheme, starts: Set<number>, platform: string) {
   return {
     config: [
-      { reference: 'bullet', levels: bulletLevels(theme) },
+      { reference: 'bullet', levels: bulletLevels(theme, platform) },
       ...[...starts].sort((left, right) => left - right).map((start) => ({
         reference: `ordered-${start}`,
-        levels: decimalLevels(theme, start),
+        levels: decimalLevels(theme, start, platform),
       })),
     ],
   };
@@ -987,7 +997,7 @@ function blockNodes(
             ...paragraphOptions(style, { indent: { left } }),
             children: [
               // ☐/☑ 在部分正文衬线字体中缺字形，显式使用平台符号字体槽位保证可显示
-              new TextRun({ text: item.checked ? '☑ ' : '☐ ', ...runOptions(style.run), font: symbolDocxFontSlots() }),
+              new TextRun({ text: item.checked ? '☑ ' : '☐ ', ...runOptions(style.run), font: symbolDocxFontSlots(context.platform) }),
               ...inlineRuns(first?.children, context, style.run),
             ],
           }));
@@ -1094,8 +1104,53 @@ function documentStyles(theme: DocxTheme) {
   };
 }
 
+/**
+ * 生成 word/fontTable.xml：列出主题实际用到的字体并写入跨平台备用名（w:altName）。
+ * 当打开文档的系统未安装原字体时，Word 优先用 altName 替代，减少跨平台字体错位。
+ */
+function fontTableXml(theme: DocxTheme, platform: string): string {
+  const names = new Set<string>();
+  const collect = (font: DocxFont | undefined): void => {
+    if (!font) return;
+    for (const name of [font.ascii, font.eastAsia, font.cs]) {
+      if (name && name.trim() !== '') names.add(name);
+    }
+  };
+  collect(theme.font);
+  collect(theme.paragraph.run.font);
+  collect(theme.listItem.run.font);
+  collect(theme.codeBlock.run.font);
+  collect(theme.quote.run.font);
+  collect(theme.quoteParagraph.run.font);
+  collect(theme.table.header.run.font);
+  collect(theme.table.cell.run.font);
+  collect(theme.inline.code.font);
+  for (const level of [1, 2, 3, 4, 5, 6] as const) collect(theme.headings[level].run.font);
+  names.add(symbolDocxFontSlots(platform).ascii);
+  names.add(platformEmojiFont(platform));
+
+  const escapeAttr = (value: string): string =>
+    value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const fonts = [...names]
+    .sort()
+    .map((name) => {
+      const alt = crossPlatformFontAltName(name);
+      return `<w:font w:name="${escapeAttr(name)}">${alt === undefined ? '' : `<w:altName w:val="${escapeAttr(alt)}"/>`}</w:font>`;
+    })
+    .join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:fonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${fonts}</w:fonts>`;
+}
+
+/** 将跨平台字体表写入 docx 包（docx 库默认生成空的 fontTable.xml）。 */
+async function attachFontTable(buffer: Buffer, theme: DocxTheme, platform: string): Promise<Buffer> {
+  const zip = await JSZip.loadAsync(buffer);
+  zip.file('word/fontTable.xml', fontTableXml(theme, platform));
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
+
 export async function markdownToDocx(input: DocxExportInput): Promise<Buffer> {
-  const theme = input.theme ?? defaultDocxTheme();
+  const theme = input.theme ?? defaultDocxTheme(input.platform);
+  const platform = input.platform ?? theme.platform ?? process.platform;
   const source = input.content;
   const frontmatter = frontmatterEnd(source);
   const body = frontmatter > 0 ? source.slice(frontmatter) : source;
@@ -1112,6 +1167,7 @@ export async function markdownToDocx(input: DocxExportInput): Promise<Buffer> {
 
   const context: DocxContext = {
     theme,
+    platform,
     footnoteIds,
     sourcePath: input.sourcePath,
     images: { ...remoteImages, ...input.images },
@@ -1134,7 +1190,7 @@ export async function markdownToDocx(input: DocxExportInput): Promise<Buffer> {
     title: input.sourcePath ? basename(input.sourcePath, extname(input.sourcePath)) : 'Untitled',
     background: theme.pageBackground ? { color: theme.pageBackground } : undefined,
     styles: documentStyles(theme),
-    numbering: numberingConfig(theme, listState.starts),
+    numbering: numberingConfig(theme, listState.starts, platform),
     ...(footnotes ? { footnotes } : {}),
     sections: [{
       properties: {
@@ -1159,5 +1215,5 @@ export async function markdownToDocx(input: DocxExportInput): Promise<Buffer> {
       children: blockNodes(tree.children, context),
     }],
   });
-  return Packer.toBuffer(document);
+  return attachFontTable(await Packer.toBuffer(document), theme, platform);
 }

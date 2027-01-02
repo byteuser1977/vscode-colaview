@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.6.2] - 2027-01-02
+
+### Fixed
+- **Cross-platform Word font compatibility** — Word export no longer writes non-native `TC`-suffixed font names such as `PingFang TC`, `Heiti TC`, `Noto Sans TC`, `Noto Serif TC` or `LXGW WenKai TC` into `.docx` files. These families now fall back to each platform's native CJK font (Windows `Microsoft YaHei`, macOS `PingFang SC`, Linux `Noto Sans CJK SC`), so documents open without missing-font substitutions or garbled text on Windows and macOS.
+- **Native font substitution per platform** — fonts that belong to another operating system are mapped to the closest native equivalent on the current platform (for example `PingFang SC` → `Microsoft YaHei` and `Songti SC` → `SimSun` on Windows; `Segoe UI` → `Helvetica Neue` and `Consolas` → `Menlo` on macOS), while font size, weight and style stay unchanged.
+- **Theme font aliases** — `@font-face` rules defined only with `local()` are expanded to the real system font names they reference, so virtual theme aliases never leak into exported documents.
+
+### Added
+- **Cross-platform font fallback table** — exported Word documents now list every used font in `fontTable.xml` with an alternate name for other operating systems, keeping typography consistent when a document created on Windows is opened on macOS and vice versa.
+
 ## [0.6.1] - 2026-12-31
 
 ### Changed

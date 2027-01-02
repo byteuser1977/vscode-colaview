@@ -36,6 +36,8 @@ export interface FontIndex {
   compact?: Map<string, string>;
 }
 
+export type FontAliasMap = ReadonlyMap<string, readonly string[]>;
+
 export interface FontResolveOptions {
   /** 目标操作系统（win32 / darwin / linux），默认取 process.platform。测试可注入模拟平台。 */
   platform?: string;
@@ -44,6 +46,8 @@ export interface FontResolveOptions {
    * 退化为按 CSS 原栈顺序 + 平台默认字体的规则解析。
    */
   fonts?: FontIndex | null;
+  /** 主题 CSS 中纯 local() 的 @font-face 别名映射（Word 不读 @font-face，需要展开成真实字体）。 */
+  aliases?: FontAliasMap;
 }
 
 export type FontCategory = "sans" | "serif" | "mono";
@@ -128,6 +132,153 @@ const MACOS_SYSTEM_FAMILIES = [
   "Symbol", "Apple Symbols", "Zapf Dingbats", "Webdings", "Wingdings",
 ];
 
+/**
+ * 各平台原生字体替代表（key 为小写字体族名）：把其他 OS 专有字体或非本机
+ * 系统字族映射到当前平台语义、样式最接近的原生字体。未命中的第三方主题字体
+ * （如 Inter / JetBrains Mono）保持原名，由本机字体索引或 Word fontTable 的 altName 兜底。
+ */
+const PLATFORM_FONT_SUBSTITUTES: Readonly<Record<NormalizedPlatform, Readonly<Record<string, string>>>> = {
+  win32: {
+    "helvetica neue": "Arial",
+    helvetica: "Arial",
+    "sf pro text": "Segoe UI",
+    "sf pro display": "Segoe UI",
+    "sf pro": "Segoe UI",
+    "sf mono": "Consolas",
+    "san francisco": "Segoe UI",
+    menlo: "Consolas",
+    monaco: "Consolas",
+    "pingfang sc": "Microsoft YaHei",
+    "pingfang hk": "Microsoft YaHei",
+    "songti sc": "SimSun",
+    "heiti sc": "Microsoft YaHei",
+    heiti: "Microsoft YaHei",
+    "hiragino sans gb": "Microsoft YaHei",
+    stheiti: "Microsoft YaHei",
+    stxihei: "Microsoft YaHei",
+    stsong: "SimSun",
+    stfangsong: "FangSong",
+    stkaiti: "KaiTi",
+    "kaiti sc": "KaiTi",
+    "apple symbols": "Segoe UI Symbol",
+    "apple sd gothic neo": "Malgun Gothic",
+    "hiragino sans": "Yu Gothic",
+    "hiragino mincho pron": "Yu Mincho",
+    "liberation sans": "Arial",
+    "liberation serif": "Times New Roman",
+    "liberation mono": "Courier New",
+    "dejavu sans": "Segoe UI",
+    "dejavu serif": "Times New Roman",
+    "dejavu sans mono": "Consolas",
+    ubuntu: "Segoe UI",
+  },
+  darwin: {
+    "segoe ui": "Helvetica Neue",
+    "segoe ui symbol": "Apple Symbols",
+    calibri: "Helvetica Neue",
+    cambria: "Times New Roman",
+    consolas: "Menlo",
+    "sf pro text": "Helvetica Neue",
+    "sf pro display": "Helvetica Neue",
+    "sf pro": "Helvetica Neue",
+    "sf mono": "Menlo",
+    "san francisco": "Helvetica Neue",
+    "microsoft yahei": "PingFang SC",
+    simsun: "Songti SC",
+    nsimsun: "Songti SC",
+    simhei: "PingFang SC",
+    heiti: "PingFang SC",
+    dengxian: "PingFang SC",
+    fangsong: "STFangsong",
+    stfangsong: "STFangsong",
+    kaiti: "Kaiti SC",
+    stkaiti: "Kaiti SC",
+    stsong: "Songti SC",
+    stheiti: "PingFang SC",
+    stxihei: "PingFang SC",
+    "microsoft jhenghei": "PingFang SC",
+    pmingliu: "Songti SC",
+    mingliu: "Songti SC",
+    "yu gothic": "Hiragino Sans",
+    "ms gothic": "Hiragino Sans",
+    "yu mincho": "Hiragino Mincho ProN",
+    "ms mincho": "Hiragino Mincho ProN",
+    "malgun gothic": "Apple SD Gothic Neo",
+    batang: "Apple SD Gothic Neo",
+    gulim: "Apple SD Gothic Neo",
+    "liberation sans": "Helvetica Neue",
+    "liberation serif": "Times New Roman",
+    "liberation mono": "Menlo",
+    "dejavu sans": "Helvetica Neue",
+    "dejavu serif": "Times New Roman",
+    "dejavu sans mono": "Menlo",
+    ubuntu: "Helvetica Neue",
+  },
+  linux: {
+    "segoe ui": "Noto Sans",
+    "segoe ui symbol": "DejaVu Sans",
+    calibri: "Noto Sans",
+    cambria: "Liberation Serif",
+    consolas: "DejaVu Sans Mono",
+    menlo: "DejaVu Sans Mono",
+    monaco: "DejaVu Sans Mono",
+    "sf mono": "DejaVu Sans Mono",
+    "sf pro text": "Noto Sans",
+    "sf pro display": "Noto Sans",
+    helvetica: "Liberation Sans",
+    "helvetica neue": "Liberation Sans",
+    arial: "Liberation Sans",
+    "times new roman": "Liberation Serif",
+    georgia: "Liberation Serif",
+    "courier new": "Liberation Mono",
+    "microsoft yahei": "Noto Sans CJK SC",
+    simsun: "Noto Serif CJK SC",
+    nsimsun: "Noto Serif CJK SC",
+    simhei: "Noto Sans CJK SC",
+    dengxian: "Noto Sans CJK SC",
+    fangsong: "Noto Serif CJK SC",
+    kaiti: "Noto Serif CJK SC",
+    "kaiti sc": "Noto Serif CJK SC",
+    stkaiti: "Noto Serif CJK SC",
+    stsong: "Noto Serif CJK SC",
+    stfangsong: "Noto Serif CJK SC",
+    stheiti: "Noto Sans CJK SC",
+    stxihei: "Noto Sans CJK SC",
+    "pingfang sc": "Noto Sans CJK SC",
+    "pingfang hk": "Noto Sans CJK SC",
+    "songti sc": "Noto Serif CJK SC",
+    heiti: "Noto Sans CJK SC",
+    "heiti sc": "Noto Sans CJK SC",
+    "microsoft jhenghei": "Noto Sans CJK SC",
+    pmingliu: "Noto Serif CJK SC",
+    "yu gothic": "Noto Sans CJK JP",
+    "hiragino sans": "Noto Sans CJK JP",
+    "malgun gothic": "Noto Sans CJK KR",
+    "apple sd gothic neo": "Noto Sans CJK KR",
+    "apple symbols": "DejaVu Sans",
+  },
+};
+
+/**
+ * 系统自带等宽字体与原生平台的绑定：Windows 不自带 Menlo，macOS 默认不带 Consolas。
+ * 仅对这几个 OS 内建等宽字体做本机过滤，让主题字体栈按平台落到原生等宽字体。
+ */
+const MONO_BUILTIN_PLATFORM: Readonly<Record<string, NormalizedPlatform>> = {
+  menlo: "darwin",
+  consolas: "win32",
+  "dejavu sans mono": "linux",
+};
+
+/** 不暴露给 Word 字体菜单的内部字体名（即使本机存在也不写进 DOCX）。 */
+const INTERNAL_ONLY_FAMILIES = new Set(["sfmono-regular", ".sf ns mono", ".sf ns text", ".sf ns display"]);
+
+// 词尾 TC 标记（如 "Heiti TC" / "PingFang TC" / "noto-serif-tc"）。
+// Windows 系统字库没有任何以 TC 命名的字族（繁中标准为 Microsoft JhengHei / PMingLiU）；
+// macOS 原生标准字库仅保证 PingFang TC，Heiti TC 属于旧版遗留字体，LXGW WenKai TC、
+// Noto * TC、Source Han * TC 均为第三方字族，两端系统默认均未安装。
+const TC_REGION_SUFFIX_RE = /(?:^|[\s_-])tc$/i;
+const MACOS_NATIVE_TC_FAMILIES: ReadonlySet<string> = new Set(["pingfang tc"]);
+
 // ═══════════════════════════════════════════════════════════
 // 字族识别常量
 // ═══════════════════════════════════════════════════════════
@@ -188,6 +339,19 @@ function normalizePlatform(platform?: string): NormalizedPlatform {
 
 function profileFor(platform?: string): PlatformFontProfile {
   return PLATFORM_PROFILES[normalizePlatform(platform)];
+}
+
+/** CSS 里常见的连字符形式思源/Noto 字族（如 source-han-sans-sc）归一为空格分隔的 Word 族名。 */
+function canonicalWordFamilyName(family: string): string {
+  if (/^(?:source|noto)(?:[-_][a-z0-9]+)+$/i.test(family)) {
+    return family.replace(/[-_]+/g, " ").trim();
+  }
+  return family;
+}
+
+/** 把字体族名映射为指定平台语义最接近的原生字体（未命中保持原样）。 */
+function substitutePlatformFont(family: string, platform: NormalizedPlatform): string {
+  return PLATFORM_FONT_SUBSTITUTES[platform][family.toLowerCase()] ?? family;
 }
 
 function compactFontKey(name: string): string {
@@ -458,12 +622,42 @@ export function parseDocxFontStack(value: string | undefined, fallback: DocxFont
   const seenConcrete = new Set<string>();
   const generics: FontCategory[] = [];
   let initialRequested = false;
+  const aliases = options?.aliases;
 
-  const pushConcrete = (family: string): void => {
-    const key = family.toLowerCase();
-    if (!seenConcrete.has(key)) {
-      seenConcrete.add(key);
-      concrete.push(family);
+  const pushConcrete = (family: string, depth = 0): void => {
+    let canonical = canonicalWordFamilyName(family);
+    if (canonical === "") return;
+    const lowerRaw = canonical.toLowerCase();
+    if (INTERNAL_ONLY_FAMILIES.has(lowerRaw)) return;
+
+    // 非本机原生支持的 TC 区域后缀字族映射为当前平台默认中文字体（macOS 保留原生 PingFang TC）
+    if (
+      TC_REGION_SUFFIX_RE.test(canonical) &&
+      !(platform === "darwin" && MACOS_NATIVE_TC_FAMILIES.has(lowerRaw))
+    ) {
+      canonical = profile.cjkSans[0]!;
+    }
+    canonical = substitutePlatformFont(canonical, platform);
+    const lowerCanonical = canonical.toLowerCase();
+
+    // 跳过其他平台的内建等宽字体，交由后续候选或平台默认接管
+    if (
+      MONO_BUILTIN_PLATFORM[lowerCanonical] !== undefined &&
+      MONO_BUILTIN_PLATFORM[lowerCanonical] !== platform
+    ) {
+      return;
+    }
+
+    // 展开纯 local() 的 @font-face 虚拟别名，避免把别名直接写进 DOCX
+    const locals = depth < 3 ? aliases?.get(lowerCanonical) : undefined;
+    if (locals !== undefined && locals.length > 0) {
+      for (const local of locals) pushConcrete(local, depth + 1);
+      return;
+    }
+
+    if (!seenConcrete.has(lowerCanonical)) {
+      seenConcrete.add(lowerCanonical);
+      concrete.push(canonical);
     }
   };
 
@@ -553,8 +747,11 @@ export function parseDocxFontStack(value: string | undefined, fallback: DocxFont
   }
 
   const installedCjk = lookupAny(concrete.filter(isCjkFontFamily));
+  // 无本机索引时仍尊重字体栈（或平台替代表）中已明确给出的 CJK 字族，再退回类别默认 CJK 字体
+  const concreteCjk = fonts ? undefined : concrete.find((family) => isCjkFontFamily(family));
   let eastAsia =
     installedCjk ??
+    concreteCjk ??
     lookupAny(cjkCandidates) ??
     lookup(fallback.eastAsia) ??
     categoryCjkDefaults[0]!;
@@ -567,6 +764,91 @@ export function parseDocxFontStack(value: string | undefined, fallback: DocxFont
   const result: DocxFont = { ascii, eastAsia };
   if (fallback.cs !== undefined) result.cs = fallback.cs;
   return result;
+}
+
+/**
+ * 从 @font-face 声明里提取纯 local() 别名（含 url() 的 webfont 不展开——
+ * 带 url() 的网络字体在 Word 安装版中可能不存在同名实体字体，与 ColaMD-themes 取舍一致）。
+ */
+export function localFontFaceAlias(
+  fontFamily: string | undefined,
+  src: string | undefined
+): readonly [string, string[]] | undefined {
+  if (!fontFamily || !src || !/\blocal\s*\(/i.test(src) || /\burl\s*\(/i.test(src)) return undefined;
+  const stripQuotes = (value: string): string => {
+    const trimmed = value.trim();
+    const quoted =
+      (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2);
+    return (quoted ? trimmed.slice(1, -1) : trimmed).trim();
+  };
+  const alias = stripQuotes(fontFamily);
+  if (alias === "") return undefined;
+  const locals: string[] = [];
+  for (const match of src.matchAll(/\blocal\(\s*([^)]+?)\s*\)/gi)) {
+    const name = stripQuotes(match[1] ?? "");
+    if (name !== "" && name.toLowerCase() !== alias.toLowerCase()) locals.push(name);
+  }
+  if (locals.length === 0) return undefined;
+  return [alias.toLowerCase(), locals];
+}
+
+/**
+ * 跨平台字体替换备用名（写入 fontTable.xml 的 <w:altName>）：当打开文档的系统未安装原字体时，
+ * Word 优先用 altName 替代，减少 macOS 宋体类落到西文默认体、Windows 雅黑落到日文字体之类的版式漂移。
+ */
+const CROSS_PLATFORM_ALT_NAMES: Readonly<Record<string, string>> = {
+  "pingfang sc": "Microsoft YaHei",
+  "pingfang tc": "Microsoft YaHei",
+  "pingfang hk": "Microsoft YaHei",
+  "microsoft yahei": "PingFang SC",
+  "microsoft jhenghei": "PingFang SC",
+  dengxian: "PingFang SC",
+  "songti sc": "SimSun",
+  stsong: "SimSun",
+  simsun: "Songti SC",
+  "noto sans sc": "Microsoft YaHei",
+  "noto sans cjk sc": "Microsoft YaHei",
+  "noto serif sc": "SimSun",
+  "noto serif cjk sc": "Songti SC",
+  "source han sans sc": "Microsoft YaHei",
+  "source han serif sc": "SimSun",
+  "heiti sc": "Microsoft YaHei",
+  heiti: "Microsoft YaHei",
+  stheiti: "SimHei",
+  simhei: "PingFang SC",
+  "hiragino sans gb": "Microsoft YaHei",
+  "kaiti sc": "KaiTi",
+  stkaiti: "KaiTi",
+  kaiti: "Kaiti SC",
+  fangsong: "STFangsong",
+  stfangsong: "FangSong",
+  menlo: "Consolas",
+  consolas: "Menlo",
+  monaco: "Consolas",
+  "helvetica neue": "Arial",
+  "sf pro text": "Segoe UI",
+  "sf pro display": "Segoe UI",
+  "sf mono": "Consolas",
+  calibri: "Helvetica Neue",
+  cambria: "Times New Roman",
+  "segoe ui": "Helvetica Neue",
+  "segoe ui symbol": "Apple Symbols",
+  "apple symbols": "Segoe UI Symbol",
+  "liberation sans": "Arial",
+  "liberation serif": "Times New Roman",
+  "liberation mono": "Courier New",
+  "dejavu sans": "Segoe UI",
+  "dejavu serif": "Times New Roman",
+  "dejavu sans mono": "Consolas",
+};
+
+/** 返回指定字体的跨平台备用字体名（无已知映射时返回 undefined）。 */
+export function crossPlatformFontAltName(family: string): string | undefined {
+  const trimmed = family.trim();
+  const alt = CROSS_PLATFORM_ALT_NAMES[trimmed.toLowerCase()];
+  if (alt === undefined || alt.toLowerCase() === trimmed.toLowerCase()) return undefined;
+  return alt;
 }
 
 /** 转为 docx 库可写入 w:rFonts 的四槽位（可附带 w:hint 字体选择提示）。 */

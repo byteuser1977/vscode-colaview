@@ -1,7 +1,7 @@
 {
   "name": "vscode-colaview",
   "displayName": "ColaView MD",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "publisher": "bytechain",
   "description": "ColaMD Preview — Rich Markdown Preview & PDF/HTML Export for VSCode",
   "icon": "icon.png",
@@ -184,6 +184,7 @@
     "@bytechain.cn/colamd": "2.8.2",
     "css-tree": "^3.2.1",
     "docx": "^9.15.2",
+    "jszip": "^3.10.2",
     "katex": "^0.16.47",
     "mermaid": "^11.15.0",
     "pele": "^1.13.0",
